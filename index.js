@@ -8,13 +8,13 @@ const client = new Discord.Client({
     ],
 });
 
-client.on("messageCreate", async (message) => {
+// client.on("messageCreate", async (message) => {
      
-    console.log(message)
+//     console.log(message)
 
-    if (!message?.author.bot) {
-        message.channel.send(`ECHO ${message.content}`);
-    }
-});
+//     if (!message?.author.bot) {
+//         message.channel.send(`ECHO ${message.content}`);
+//     }
+// });
 
 client.login(token);
