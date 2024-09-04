@@ -1,0 +1,67 @@
+from django.db import models
+
+# Create your models here.
+class Badge(models.Model):
+    badge_name = models.CharField(max_length=200, null=False)
+    badge_points = models.IntegerField(null=False)
+    badge_description = models.CharField(max_length=200)
+    badge_req_code = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.badge_name
+    
+class Student(models.Model):
+    student_sid = models.CharField(max_length=16, primary_key=True)
+    student_discordid = models.CharField(max_length=200)
+    student_total_points = models.IntegerField(default=0)
+
+    def __str__(self):
+        return self.student_sid
+    
+class HasBadge(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.student}_{self.badge}"
+    
+class Task(models.Model):
+    task_name = models.CharField(max_length=200)
+    
+    def __str__(self):
+        return self.task_name
+    
+class TaskStatus(models.Model):
+    status_name = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.status_name
+    
+class DoneTask(models.Model):
+    task = models.ForeignKey(Task, on_delete=models.CASCADE)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    status = models.ForeignKey(TaskStatus, on_delete=models.RESTRICT)
+    score = models.IntegerField()
+
+    def __str__(self):
+        return f"{self.student}_{self.task}"
+
+class EventType(models.Model):
+    event_name = models.CharField(max_length=200)
+    
+
+    def __str__(self):
+        return self.event_name
+    
+class HasAttended(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    event = models.ForeignKey(EventType, on_delete=models.RESTRICT)
+    timestamp = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.student}_{self.event}_{self.timestamp}"
+
+
+
+
+
