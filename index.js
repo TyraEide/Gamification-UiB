@@ -12,6 +12,15 @@ const client = new Client({
     ],
 });
 
+//---------------------------------------------- Recording message type -------------------------------------------------------------------------------
+client.on("messageCreate", async (message) => {
+	
+	if(!message?.author.bot) {
+		message.author.send(`Message type: ${message.type}`);
+	}
+
+} );
+
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
 client.commands = new Collection();
 
@@ -56,14 +65,5 @@ client.on(Events.InteractionCreate, async interaction => {
 		}
 	}
 });
-
-//---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on("messageCreate", async (message) => {
-	
-	if(!message?.author.bot) {
-		message.author.send(`Message type: ${message.type}`);
-	}
-
-} );
 
 client.login(token);

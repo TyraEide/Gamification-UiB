@@ -8,7 +8,7 @@
     {% if ordered_badge_list %}
         <ul>
         {% for badge in ordered_badge_list %}
-            <li><a href="{%  url 'detail' badge.id %}">{{ badge.description_text }}</a></li>
+            <li><a href="{%  url 'detail' badge.id %}">{{ badge.badge_name }}</a></li>
         {% endfor %}
         </ul>
     {% else %}
