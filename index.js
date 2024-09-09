@@ -61,7 +61,7 @@ client.on(Events.InteractionCreate, async interaction => {
 client.on("messageCreate", async (message) => {
 	
 	if(!message?.author.bot) {
-		message.author.send(`Message type: ${message.type}`)
+		message.author.send(`Message type: ${message.type}`);
 	}
 
 } );
