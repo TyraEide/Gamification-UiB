@@ -57,4 +57,11 @@ client.on(Events.InteractionCreate, async interaction => {
 	}
 });
 
+//---------------------------------------------- Recording message type -------------------------------------------------------------------------------
+client.on("messageCreate", async (message) => {
+	
+	console.log(message.type)
+
+} );
+
 client.login(token);
