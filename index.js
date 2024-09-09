@@ -14,13 +14,14 @@ const client = new Client({
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on("messageCreate", async (message) => {
+client.on(Events.messageCreate, async (message) => {
 	
 	if(!message?.author.bot) {
-		message.author.send(`Message type: ${message.type}`);
+		await message.author.send(`Message type: ${message.type}`);
 	}
 
 } );
+
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
 client.commands = new Collection();
