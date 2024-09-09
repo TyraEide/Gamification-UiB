@@ -60,7 +60,9 @@ client.on(Events.InteractionCreate, async interaction => {
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
 client.on("messageCreate", async (message) => {
 	
-	console.log(message.type)
+	if(!message?.author.bot) {
+		message.author.send(`Message type: ${message.type}`)
+	}
 
 } );
 
