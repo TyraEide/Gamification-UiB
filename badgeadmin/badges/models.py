@@ -2,10 +2,10 @@ from django.db import models
 
 # Create your models here.
 class Badge(models.Model):
-    badge_name = models.CharField(max_length=200, null=False)
-    badge_points = models.IntegerField(null=False)
+    badge_name = models.CharField(max_length=200)
+    badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
-    badge_req_code = models.CharField(max_length=200)
+    badge_req_code = models.CharField(max_length=200, blank=True, null=True)
 
     def __str__(self):
         return self.badge_name
@@ -25,6 +25,9 @@ class HasBadge(models.Model):
     def __str__(self):
         return f"{self.student}_{self.badge}"
     
+    class Meta:
+        unique_together = ("student", "badge")
+    
 class Task(models.Model):
     task_name = models.CharField(max_length=200)
     
@@ -41,7 +44,7 @@ class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     status = models.ForeignKey(TaskStatus, on_delete=models.RESTRICT)
-    score = models.IntegerField()
+    score = models.IntegerField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.student}_{self.task}"
