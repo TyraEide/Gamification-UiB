@@ -16,7 +16,7 @@ const client = new Client({
 client.on(Events.MessageCreate, async message => {
 	
 	if(!message?.author.bot) {
-		console.log(`Message received:, ${message.content}`);
+		console.log(`Message received: ${message.content}`);
 		await message.author.send(`Messaage type: ${message.type}`);
 	}
 
