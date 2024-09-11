@@ -13,7 +13,7 @@ const client = new Client({
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on(Events.messageCreate, async (message) => {
+client.on(Events.MessageCreate, async message => {
 	
 	if(!message?.author.bot) {
 		console.log(`Message received:, ${message.content}`);
