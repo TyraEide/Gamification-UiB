@@ -8,9 +8,8 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-		GatewayIntentBits.MessageType,
-    ],
+        GatewayIntentBits.MessageContent
+    ]
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
