@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.template import loader
 from django.http import HttpResponse, Http404
 from .models import Badge, Task, DoneTask, HasBadge, Student
+from util import run_sql_command
 
 # Create your views here.
 def index(request):
@@ -14,21 +15,6 @@ def detail(request, badge_id):
     return render(request, "badges/detail.html", {"badge": badge})
 
 def award(request):
-    done_tasks = DoneTask.objects.all()
-    print("Tasks fetched", done_tasks)
-    students = Student.objects.all()
-    print("Students fetched", students)
-
-
-    for student in students:
-        student_tasks = done_tasks.filter(student_id=student)
-        for task in student_tasks:
-            b = HasBadge(student=student, task=task) #Should this be how verification is done?
-            b.save()
-
-    return render(request, "badges/award.html", {})
-
-def awardAlternative(request):
     badges = Badge.objects.all()
     print("Badges fetched", badges)
     students = Student.objects.all()
@@ -36,8 +22,8 @@ def awardAlternative(request):
 
     for badge in badges:
         for student in students:
-            #Run sql code with student as argument.
-            print()
+            if run_sql_command(command=badge.badge_req_code, params=[student.student_sid]) == "1":
+                print("Worked!")
 
     return render(request, "badges/award.html", {})
 

@@ -64,6 +64,12 @@ class HasAttended(models.Model):
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
 
+# This class gets filled by the Discord bot.
+# class DiscordPostEvent(models.Model):
+#     student_discordid
+#     event_type
+#     timestamp
+#     channel_id
 
 
 
