@@ -17,7 +17,7 @@ client.on(Events.MessageCreate, async message => {
 	
 	if(!message?.author.bot) {
 		console.log(`Message received: ${message.content}`);
-		await message.author.send(`Messaage type: ${message.type}`);
+		await message.author.send(`Message type: ${message.type}, message author: ${message.author}`);
 	}
 
 } );
