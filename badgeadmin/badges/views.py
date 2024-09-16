@@ -27,19 +27,3 @@ def award(request):
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return render(request, "badges/award.html", {})
-
-
-# def award1(request):
-#     student = Student.objects.get(student_sid="kid016")
-#     badge = Badge.objects.get(badge_name="Godkjent Lab2")
-#     b = HasBadge(student=student, badge=badge)
-#     b.save()
-#     return render(request, "badges/award.html", {})
-
-# def award2(request):
-#     student = Student.objects.get(student_sid="tfeide")
-#     badge = Badge.objects.get(badge_name="Godkjent Lab1")
-#     b = HasBadge(student=student, badge=badge)
-#     b.save()
-#     return render(request, "badges/award.html", {})
-

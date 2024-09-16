@@ -64,6 +64,12 @@ class HasAttended(models.Model):
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
 
+# This class is filled by the Discord bot.
+# Should the bot only store message events 
+class DiscordMessageEvent():
+    student_id = models.ForeignKey(Student.student_discordid, on_delete=models.CASCADE)
+
+
 # This class gets filled by the Discord bot.
 # class DiscordPostEvent(models.Model):
 #     student_discordid
