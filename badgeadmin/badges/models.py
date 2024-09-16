@@ -5,7 +5,7 @@ class Badge(models.Model):
     badge_name = models.CharField(max_length=200)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
-    badge_req_code = models.CharField(max_length=200, blank=True, null=True)
+    badge_req_code = models.CharField(max_length=200, blank=True, null=False)
 
     def __str__(self):
         return self.badge_name

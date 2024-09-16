@@ -17,13 +17,14 @@ def detail(request, badge_id):
 def award(request):
     badges = Badge.objects.all()
     print("Badges fetched", badges)
-    students = Student.objects.all()
-    print("Students fetched", students)
 
     for badge in badges:
-        for student in students:
-            if run_sql_command(command=badge.badge_req_code, params=[student.student_sid]) == "1":
-                print("Worked!")
+        students = run_sql_command(command=badge.badge_req_code)
+        print("Students fetched:", students)
+
+        for student_sid in students:
+            student = Student.objects.get(student_sid=student_sid[0])
+            HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return render(request, "badges/award.html", {})
 
