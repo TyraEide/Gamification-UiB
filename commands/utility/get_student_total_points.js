@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const db = require('./badgeadmin/db.sqlite3');
+const db = require('../database');
 
 module.exports = {
     data: new SlashCommandBuilder()
