@@ -8,19 +8,19 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-		GatewayIntentBits.MessageType,
-    ],
+        GatewayIntentBits.MessageContent
+    ]
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on("messageCreate", async (message) => {
+client.on(Events.ThreadCreate, async message => {
 	
 	if(!message?.author.bot) {
-		message.author.send(`Message type: ${message.type}`);
+		await message.author.send(`Thread successfully created.`);
 	}
 
 } );
+
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
 client.commands = new Collection();
