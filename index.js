@@ -13,8 +13,12 @@ const client = new Client({
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on(Events.ThreadCreate, async message => {
+client.on(Events.MessageCreate, async message => {
 	
+	if(message?.thread) {
+		// Find first message author
+	}
+
 	if(!message?.author.bot) {
 		await message.author.send(`Thread successfully created.`);
 	}
