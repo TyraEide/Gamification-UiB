@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.template import loader
 from django.http import HttpResponse, Http404
 from .models import Badge, Task, DoneTask, HasBadge, Student
-from util import run_sql_command
+from util import run_select_students
 
 # Create your views here.
 def index(request):
@@ -19,7 +19,7 @@ def award(request):
     print("Badges fetched", badges)
 
     for badge in badges:
-        students = run_sql_command(command=badge.badge_req_code)
+        students = run_select_students(command=badge.badge_req_code)
         print("Students fetched:", students)
 
         for student_sid in students:
@@ -27,3 +27,6 @@ def award(request):
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return render(request, "badges/award.html", {})
+
+# def create_badge(request):
+#     return render(request)
