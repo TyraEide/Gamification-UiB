@@ -50,7 +50,7 @@ for (const folder of commandFolders) {
 			console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
 		}
 	}
-	console.log(client.commands)
+	console.log(client.commands);
 }
 
 // Lines 37-57 source: https://discordjs.guide/creating-your-bot/command-handling.html#executing-commands
