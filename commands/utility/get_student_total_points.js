@@ -5,10 +5,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('get_student_total_points')
         .setDescription('Gets the total amount of points for a given student.')
-        .addStringOption(options =>
-            options.setName('student')
-                .setDescription('Discord id of the student to get the total points for.')
-        ),
+        ,
     async execute(interaction) {
         interaction.deferReply();
         student_id = interaction.options.getString('student');
