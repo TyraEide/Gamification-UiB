@@ -17,10 +17,10 @@ module.exports = {
                 console.error(err.message);
             }
             if (row) {
-                interaction.editReply(`Found something!`)
-                console.log(`${row.student_total_points} total points:`);
+                console.log(`${row}`)
+                interaction.editReply(`${row.student_total_points}`)
             } else {
-                interaction.editReply(`No student with the id found.`);
+                interaction.editReply(`No student with the id ${student_id} found.`);
             }
         });
     }
