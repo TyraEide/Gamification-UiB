@@ -39,10 +39,8 @@ for (const folder of commandFolders) {
     const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
 	console.log(commandFiles);
     for (const file of commandFiles) {
-		console.log(file);
 		const filePath = path.join(commandsPath, file);
 		const command = require(filePath);
-		console.log(command);
 		// Set a new item in the Collection with the key as the command name and the value as the exported module
 		if ('data' in command && 'execute' in command) {
 			client.commands.set(command.data.name, command);
@@ -50,7 +48,6 @@ for (const folder of commandFolders) {
 			console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
 		}
 	}
-	console.log(client.commands);
 }
 
 // Lines 37-57 source: https://discordjs.guide/creating-your-bot/command-handling.html#executing-commands
