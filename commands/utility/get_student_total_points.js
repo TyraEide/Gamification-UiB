@@ -12,7 +12,7 @@ module.exports = {
     async execute(interaction) {
         interaction.deferReply();
         student_id = interaction.options.getString('student');
-        await db.query('SELECT student_total_points FROM badges_student WHERE student_discordid = ?', [student_id], (err, row) => {
+        db.get('SELECT student_total_points FROM badges_student WHERE student_discordid = ?', [student_id], (err, row) => {
             if (err) {
                 console.error(err.message);
             }
