@@ -17,7 +17,6 @@ module.exports = {
                 console.error(err.message);
             }
             if (row) {
-                console.log(`${row}`)
                 interaction.editReply(`${row.student_total_points}`)
             } else {
                 interaction.editReply(`No student with the id ${student_id} found.`);
