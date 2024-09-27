@@ -17,7 +17,7 @@ module.exports = {
                 console.error(err.message);
             }
             if (row) {
-                interaction.reply('{student_id} total points: {response}');
+                interaction.reply(row[0] + ' total points: ' + row[1]);
             } else {
                 interaction.reply('No student with the id {student_id} found.');
             }
