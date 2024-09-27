@@ -10,17 +10,17 @@ module.exports = {
                 .setDescription('Discord id of the student to get the total points for.')
         ),
     async execute(interaction) {
-        interaction.deferReply();
-        student_id = interaction.options.getString('student');
+        await interaction.deferReply();
+        const student_id = interaction.options.getString('student');
         db.get('SELECT student_total_points FROM badges_student WHERE student_discordid = ?', [student_id], (err, row) => {
             if (err) {
                 console.error(err.message);
             }
             if (row) {
-                interaction.reply('Found something!')
-                console.log('${row[0]} total points: ${row[1]}');
+                interaction.reply(`Found something!`)
+                console.log(`${row[0]} total points: ${row[1]}`);
             } else {
-                interaction.reply('No student with the id found.');
+                interaction.reply(`No student with the id found.`);
             }
         });
     }
