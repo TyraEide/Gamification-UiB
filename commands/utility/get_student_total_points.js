@@ -18,7 +18,7 @@ module.exports = {
             }
             if (row) {
                 interaction.editReply(`Found something!`)
-                console.log(`${row[0]} total points: ${row[1]}`);
+                console.log(`${row.student_total_points} total points:`);
             } else {
                 interaction.editReply(`No student with the id found.`);
             }
