@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
+const { Console } = require('node:console');
 
 
 const client = new Client({
@@ -13,8 +14,12 @@ const client = new Client({
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on(Events.ThreadCreate, async message => {
+client.on(Events.MessageCreate, async message => {
 	
+	if(message?.thread) {
+		// Find first message author
+	}
+
 	if(!message?.author.bot) {
 		await message.author.send(`Thread successfully created.`);
 	}
