@@ -1,12 +1,13 @@
 import requests
 import os
 from dotenv import load_dotenv
+from badges.models import Student
 
-def get_posts():
+def add_allstudents_to_database():
     load_dotenv()
     # Define the API endpoint URL
     course_id = '33095'
-    url = 'https://mitt.uib.no/api/v1/courses/'
+    url = f'https://mitt.uib.no/api/v1/courses/{course_id}/users'
 
     try:
         # Make a GET request to the API endpoint using requests.get()
@@ -19,7 +20,9 @@ def get_posts():
                 response = requests.get(response.links['next']['url'], headers={'Authorization': 'Bearer ' + os.environ.get('AUTHTOKEN')})
                 posts += response.json()
             for p in posts:
-                print(p.get('name'), p.get('id'))
+                student_sid = p['sis_user_id']
+                student_mittuibid = p['id']
+                Student.objects.get_or_create(student_sid=student_sid, student_mittuibid=student_mittuibid)
             return posts
         else:
             print('Error:', response.status_code)
@@ -30,5 +33,5 @@ def get_posts():
         # Handle any network-related errors or exceptions
         print('Error:', e)
         return None
-
-get_posts()
+    
+add_allstudents_to_database()

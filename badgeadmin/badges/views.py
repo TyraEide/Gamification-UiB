@@ -3,6 +3,7 @@ from django.template import loader
 from django.http import HttpResponse, Http404
 from .models import Badge, Task, DoneTask, HasBadge, Student
 from util import run_select_students
+from mittuib import add_allstudents_to_database
 
 # Create your views here.
 def index(request):
@@ -27,6 +28,12 @@ def award(request):
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return render(request, "badges/award.html", {})
+
+# Register all students from the course in the database
+def register(request):
+    add_allstudents_to_database()
+    return render(request, 'badges/register.html', {})
+
 
 # def create_badge(request):
 #     return render(request)

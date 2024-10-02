@@ -12,7 +12,8 @@ class Badge(models.Model):
     
 class Student(models.Model):
     student_sid = models.CharField(max_length=16, primary_key=True)
-    student_discordid = models.CharField(max_length=200)
+    student_mittuibid = models.CharField(max_length=16, blank=True, null=True)
+    student_discordid = models.CharField(max_length=32, blank=True, null=True)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
