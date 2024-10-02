@@ -4,6 +4,7 @@ from django.http import HttpResponse, Http404
 from .models import Badge, Task, DoneTask, HasBadge, Student
 from util import run_select_students
 from mittuib import add_allstudents_to_database
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 def index(request):
@@ -30,6 +31,7 @@ def award(request):
     return render(request, "badges/award.html", {})
 
 # Register all students from the course in the database
+@login_required
 def register(request):
     add_allstudents_to_database()
     return render(request, 'badges/register.html', {})
