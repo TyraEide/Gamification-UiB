@@ -31,6 +31,7 @@ class HasBadge(models.Model):
     
 class Task(models.Model):
     task_name = models.CharField(max_length=200)
+    task_mittuibid = models.CharField(max_length=16, blank=True, null=True)
     
     def __str__(self):
         return self.task_name
