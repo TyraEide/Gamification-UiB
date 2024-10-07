@@ -3,7 +3,7 @@ from django.template import loader
 from django.http import HttpResponse, Http404
 from .models import Badge, Task, DoneTask, HasBadge, Student
 from util import run_select_students
-from mittuib import add_allstudents_to_database
+import mittuib
 
 # Create your views here.
 def index(request):
@@ -31,9 +31,13 @@ def award(request):
 
 # Register all students from the course in the database
 # TODO: Make login required
-def register(request):
-    add_allstudents_to_database()
-    return render(request, 'badges/register.html', {})
+def register_students(request):
+    mittuib.register_students()
+    return render(request, 'badges/script.html', {})
+
+def register_donetask(request):
+    mittuib.register_donetask()
+    return render(request, 'badges/script.html', {})
 
 
 # def create_badge(request):
