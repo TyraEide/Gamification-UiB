@@ -1,7 +1,7 @@
 import requests
 import os
 from dotenv import load_dotenv
-from badges.models import Student, Task, DoneTask, TaskStatus
+from badges.models import Student, Task, DoneTask
 
 def register_students():
     load_dotenv()
@@ -69,7 +69,6 @@ def register_donetask():
                                 student=Student.objects.get(student_mittuibid=student_mittuibid), 
                                 task=Task.objects.get(task_mittuibid=task_mittuibid),
                                 defaults={
-                                'status': TaskStatus.objects.get(status_name=status_name),
                                 'score': p['score']
                                 }
                             )

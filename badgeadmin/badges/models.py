@@ -37,16 +37,9 @@ class Task(models.Model):
     def __str__(self):
         return self.task_name
     
-class TaskStatus(models.Model):
-    status_name = models.CharField(max_length=200)
-
-    def __str__(self):
-        return self.status_name
-    
 class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    status = models.ForeignKey(TaskStatus, on_delete=models.RESTRICT, blank=True, null=True)
     score = models.IntegerField(blank=True, null=True)
 
     def __str__(self):
