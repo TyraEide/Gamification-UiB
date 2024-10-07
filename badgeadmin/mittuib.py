@@ -42,12 +42,6 @@ def register_donetask():
     course_id = os.environ.get('COURSE_ID')
     authtoken = os.environ.get('AUTHTOKEN')
 
-    student_ids = Student.objects.values_list('student_mittuibid', flat=True)
-    assignment_ids = Task.objects.values_list('task_mittuibid', flat=True)
-
-    print(student_ids)
-    print(assignment_ids)
-
     try:
             url = f'https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/'
             # Make a GET request to the API endpoint using requests.get()
@@ -61,21 +55,30 @@ def register_donetask():
                     posts += response.json()
 
                 for p in posts:
-                    print(p['assignment_id'])
                     student_mittuibid = p['user_id']
+                    task_mittuibid = p['assignment_id']
 
-                    try:
-                        DoneTask.objects.get_or_create(
-                            student=Student.objects.get(student_mittuibid=student_mittuibid), 
-                            task=Task.objects.get(task_mittuibid=p['assignment_id']), 
-                            status=TaskStatus.objects.get(status_name='Levert')
-                        )
-                    except Student.DoesNotExist as e:
-                        print('Error:', e)
-                        continue
-                    except Task.DoesNotExist as e:
-                        print('Error', e)
-                        continue
+                    if p['workflow_state'] != 'unsubmitted':
+                        if p['grade'] == 'complete':
+                            status_name = 'Fullført'
+                        else:
+                            status_name = 'Levert'
+                        
+                        try:
+                            DoneTask.objects.update_or_create(
+                                student=Student.objects.get(student_mittuibid=student_mittuibid), 
+                                task=Task.objects.get(task_mittuibid=task_mittuibid),
+                                defaults={
+                                'status': TaskStatus.objects.get(status_name=status_name),
+                                'score': p['score']
+                                }
+                            )
+                        except Student.DoesNotExist as e:
+                            print('Error:', e)
+                            continue
+                        except Task.DoesNotExist as e:
+                            print('Error:', e)
+                            continue
             else:
                 print('Error:', response.status_code)
                 return None

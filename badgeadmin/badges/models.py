@@ -29,8 +29,9 @@ class HasBadge(models.Model):
     class Meta:
         unique_together = ("student", "badge")
     
+#TODO: Should you be able to create badges for a task that isn't registered in mitt yet?
 class Task(models.Model):
-    task_name = models.CharField(max_length=200)
+    task_name = models.CharField(max_length=200, unique=True)
     task_mittuibid = models.CharField(max_length=16, blank=True, null=True)
     
     def __str__(self):
@@ -45,11 +46,14 @@ class TaskStatus(models.Model):
 class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    status = models.ForeignKey(TaskStatus, on_delete=models.RESTRICT)
+    status = models.ForeignKey(TaskStatus, on_delete=models.RESTRICT, blank=True, null=True)
     score = models.IntegerField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.student}_{self.task}"
+    
+    class Meta:
+        unique_together = ("task", "student")
 
 class EventType(models.Model):
     event_name = models.CharField(max_length=200)
