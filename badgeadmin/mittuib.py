@@ -59,11 +59,6 @@ def register_donetask():
                     task_mittuibid = p['assignment_id']
 
                     if p['workflow_state'] != 'unsubmitted':
-                        if p['grade'] == 'complete':
-                            status_name = 'Fullført'
-                        else:
-                            status_name = 'Levert'
-                        
                         try:
                             DoneTask.objects.update_or_create(
                                 student=Student.objects.get(student_mittuibid=student_mittuibid), 
