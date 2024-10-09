@@ -1,25 +1,72 @@
 <!DOCTYPE html>
 <html>
     <head>
+        {% load static %}
         <meta charset="utf-8">
         <title>Select {{ type }} to change | Gamification System</title>
+        <link rel="stylesheet" type="text/css" href="{% static 'css/base.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'css/changelists.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'css/responsive.css' %}">
     </head>
     <body>
-    <h1>Select {{ type }} to change</h1>
-    <a href="{% url type|add:'s:add' %}" class="button-link"> Add {{ type|lower }} + </a>
-    {% if content %}
-        <ul>
-        {% for c in content %}
-            <li><a href="{%  url type|add:'s:detail' c.id %}">{{ c.name }}</a></li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-    <hr>
-    {% if content|length == 1%}
-        <p>{{ content|length }} {{ type }}</p>
-    {% else %}
-        <p>{{ content|length }} {{ type }}s</p>
-    {% endif %}
-    <hr>
+        <!-- Container -->
+        <div id="container">
+        <div id="main shifted" id="main">
+            <main id="content-start" class="content" tabindex="-1">
+                <!-- Content -->
+                 <div id="content" class>
+                    <h1>Select {{ type }} to change</h1>
+                    <div id="content-main">
+                        <ul class="object-tools">
+                            <li>
+                                <a href="{% url type|add:'s:add' %}" class="addlink"> Add {{ type|lower }} </a>
+                            </li>
+                        </ul>
+                        <div class="module" id="changelist">
+                            <div class="changelist-form-container">
+                                <form id="changelist-form" method="post" novalidate="">
+                                    {% csrf_token %}
+                                    {% if content %}
+                                    <div class="results">
+                                        <table id="results_list">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" class="sortable column-__str__">
+                                                        <div class="text">
+                                                            <a href="?o=1">{{ type|upper }}</a>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for c in content %}
+                                                <tr>
+                                                    <th class="field-__str__">
+                                                        <a href="{%  url type|add:'s:detail' c.id %}">{{ c.name }}</a>
+                                                    </th>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endif %}
+                                    <p class="paginator">
+                                        {% if content|length == 1%}
+                                            {{ content|length }} {{ type }}
+                                        {% else %}
+                                            {{ content|length }} {{ type }}s
+                                        {% endif %}
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- END Content -->
+            </main>
+        </div>
+        </div>
+        <!-- END Container -->
     </body>
 </html>
