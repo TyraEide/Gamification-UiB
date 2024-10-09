@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Select {{ type }} to change | Gamification System</title>
+    </head>
+    <body>
+    <h1>Select {{ type }} to change</h1>
+    <a href="{% url type|add:'s:add' %}" class="button-link"> Add {{ type|lower }} + </a>
+    {% if content %}
+        <ul>
+        {% for c in content %}
+            <li><a href="{%  url type|add:'s:detail' c.id %}">{{ c.name }}</a></li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    <hr>
+    {% if content|length == 1%}
+        <p>{{ content|length }} {{ type }}</p>
+    {% else %}
+        <p>{{ content|length }} {{ type }}s</p>
+    {% endif %}
+    <hr>
+    </body>
+</html>
