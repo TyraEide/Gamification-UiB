@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.template import loader
 from django.http import HttpResponse, Http404
-from .models import Badge, Task, DoneTask, HasBadge, Student
+from gamification.models import Badge, Task, DoneTask, HasBadge, Student
 from util import run_select_students
 import mittuib
 
@@ -39,6 +39,12 @@ def register_donetask(request):
     mittuib.register_donetask()
     return render(request, 'badges/script.html', {})
 
+def tasks_index(request):
+    return render(request, 'badges/tasks/index.html', {})
+
+def tasks_detail(request, task_id):
+    task = get_object_or_404(Task, pk=task_id)
+    return render(request, 'badges/tasks/detail.html', {})
 
 # def create_badge(request):
 #     return render(request)

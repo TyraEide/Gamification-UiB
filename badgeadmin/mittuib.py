@@ -1,7 +1,7 @@
 import requests
 import os
 from dotenv import load_dotenv
-from badges.models import Student, Task, DoneTask
+from gamification.models import Student, Task, DoneTask
 
 def register_students():
     load_dotenv()
