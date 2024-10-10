@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'badges.apps.BadgesConfig',
     'gamification.apps.GamificationConfig',
     'tasks.apps.TasksConfig',
+    'events.apps.EventsConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

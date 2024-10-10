@@ -49,15 +49,20 @@ class DoneTask(models.Model):
         unique_together = ("task", "student")
 
 class EventType(models.Model):
-    event_name = models.CharField(max_length=200)
+    type_name = models.CharField(max_length=200)
     
 
     def __str__(self):
         return self.event_name
     
+class Event(models.Model):
+    event_name = models.CharField(max_length=32)
+    event_time = models.DateTimeField()
+    event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
+
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    event = models.ForeignKey(EventType, on_delete=models.RESTRICT)
+    event = models.ForeignKey(Event, on_delete=models.RESTRICT)
     timestamp = models.DateTimeField()
 
     def __str__(self):
