@@ -3,7 +3,7 @@
     <head>
         {% load static %}
         <meta charset="utf-8">
-        <title>Select {{ type }} to change | Gamification System</title>
+        <title>Select event to change | Gamification System</title>
         <link rel="stylesheet" type="text/css" href="{% static 'css/base.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'css/changelists.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'css/responsive.css' %}">
@@ -11,7 +11,7 @@
     <body>
         <!-- Container -->
         <div id="container">
-        <div id="main shifted" id="main">
+        <div id="main" id="main">
             <main id="content-start" class="content" tabindex="-1">
                 <!-- Content -->
                  <div id="content" class>
@@ -25,7 +25,7 @@
                                 <a href="" class="addlink"> Add multiple events </a>
                             </li>
                             <li>
-                                <a href="" class="addlink"> Import events from mittUiB </a>
+                                <a href="{% url 'events:import' %}" class="addlink"> Import events from mittUiB </a>
                             </li>
                         </ul>
                         <div class="module" id="changelist">

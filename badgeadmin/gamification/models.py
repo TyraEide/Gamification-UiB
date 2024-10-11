@@ -57,7 +57,8 @@ class EventType(models.Model):
     
 class Event(models.Model):
     event_name = models.CharField(max_length=32)
-    event_time = models.DateTimeField()
+    event_start = models.DateTimeField()
+    event_end = models.DateTimeField()
     event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
 
 class HasAttended(models.Model):

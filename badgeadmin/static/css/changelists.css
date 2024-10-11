@@ -63,13 +63,36 @@
     text-align: center;
 }
 
+#changelist table thead th .text p {
+    display: block;
+    padding: 8px 10px;
+    line-height: normal;
+    margin: 0;
+}
+
 #changelist table tbody td.action-checkbox {
     text-align: center;
+}
+
+#changelist table tbody th p {
+    display: block;
+    padding-left: 0px;
+    line-height: normal;
+    margin: 0;
+}
+
+#changelist table tbody th p.subscript {
+    padding: 0px;
+    display: inline;
+    font-size: 0.6875rem;
+    line-height: normal;
+    color: #666;
 }
 
 #changelist table tfoot {
     color: var(--body-quiet-color);
 }
+
 
 /* TOOLBAR */
 
