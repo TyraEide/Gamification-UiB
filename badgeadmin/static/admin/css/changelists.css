@@ -70,6 +70,7 @@
     margin: 0;
 }
 
+
 #changelist table tbody td.action-checkbox {
     text-align: center;
 }
@@ -89,10 +90,10 @@
     color: #666;
 }
 
+
 #changelist table tfoot {
     color: var(--body-quiet-color);
 }
-
 
 /* TOOLBAR */
 

@@ -19,7 +19,9 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include("gamification.urls")),
     path('badges/', include("badges.urls")),
     path('tasks/', include("tasks.urls")),
     path('events/', include("events.urls")),
+    path('accounts/', include("django.contrib.auth.urls")),
 ]

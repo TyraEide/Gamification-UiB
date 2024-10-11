@@ -7,7 +7,7 @@ import mittuib
 def index(request):
     content = [{"id": badge.pk, "name": badge.badge_name} for badge in Badge.objects.all()]
     type = "badge"
-    return render(request, "index.html", {"content": content, "type": type})
+    return render(request, "index.html", {"title": "Badges"})
 
 def detail(request, badge_id):
     badge = get_object_or_404(Badge, pk=badge_id)
