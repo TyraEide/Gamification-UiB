@@ -8,7 +8,7 @@ from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 
 # Create your views here.
-def index(request):
+def change_list(request):
     model_admin = BadgeAdmin(Badge, gamification_site)
     try:
         cl = GamificationChangeList(

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from gamification.models import Student, Task, DoneTask, Event
 from dateutil.rrule import rrulestr
 from dateutil import parser
-from datetime import datetime
+from django.utils.dateparse import parse_datetime
 
 def register_students():
     load_dotenv()
@@ -106,17 +106,14 @@ def import_events():
                 result = []
                 for p in posts:
                     event_name = p['title']
-                    event_start = parser.isoparse(p['start_at'])
-                    event_end = parser.isoparse(p['end_at'])
-                    # if (p['rrule']):
-                    #     rrule = rrulestr(p['rrule'], dtstart=event_start)
-                    #     for occ in rrule:
-                    #         occ_start = datetime.combine(occ.date(), event_start.timetz())
-                    #         occ_end = datetime.combine(occ.date(), event_end.timetz())
-                    #         result.append({"event_name": event_name, "event_start": occ_start, "event_end": occ_end})
-
-                    # else:
-                    result.append({"event_name": event_name, "event_start": event_start, "event_end": event_end})
+                    event_start = p['start_at']
+                    event_end = p['end_at']
+                    result.append(
+                        {
+                            "event_name": event_name, 
+                            "event_start": event_start, 
+                            "event_end": event_end, 
+                        })
                 return result
             else:
                 print('Error:', response.status_code)
