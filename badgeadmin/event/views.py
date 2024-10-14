@@ -5,7 +5,7 @@ import mittuib
 from gamification.admin import EventAdmin
 from gamification.models import Event
 from sites import gamification_site
-from django.contrib.admin.views.main import ChangeList
+from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 
 
@@ -13,7 +13,7 @@ from django.contrib.admin.options import IncorrectLookupParameters
 def index(request):
     model_admin = EventAdmin(Event, gamification_site)
     try:
-        cl = ChangeList(
+        cl = GamificationChangeList(
             request, Event,
             model_admin.list_display,
             model_admin.list_display_links, model_admin.list_filter,

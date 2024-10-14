@@ -4,14 +4,14 @@ from util import run_select_students
 import mittuib
 from sites import gamification_site
 from gamification.admin import BadgeAdmin
-from django.contrib.admin.views.main import ChangeList
+from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 
 # Create your views here.
 def index(request):
     model_admin = BadgeAdmin(Badge, gamification_site)
     try:
-        cl = ChangeList(
+        cl = GamificationChangeList(
             request, Badge,
             model_admin.list_display,
             model_admin.list_display_links, model_admin.list_filter,

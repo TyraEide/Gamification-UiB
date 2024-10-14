@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from gamification.models import Task
 from sites import gamification_site
 from django.contrib import admin
-from django.contrib.admin.views.main import ChangeList
+from gamification.gamification_changelist import GamificationChangeList
 from gamification.admin import TaskAdmin
 from django.contrib.admin.options import IncorrectLookupParameters
 
@@ -11,7 +11,7 @@ from django.contrib.admin.options import IncorrectLookupParameters
 def index(request):
     model_admin = TaskAdmin(Task, gamification_site)
     try:
-        cl = ChangeList(
+        cl = GamificationChangeList(
             request, Task,
             model_admin.list_display,
             model_admin.list_display_links, model_admin.list_filter,

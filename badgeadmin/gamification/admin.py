@@ -18,6 +18,9 @@ admin.site.register(Event)
 class BadgeAdmin(admin.ModelAdmin):
     list_display = ['badge_name', 'badge_points']
     search_fields = ['badge_name']
+
+    def url_for_result(self, result):
+        return ""
     
 class TaskAdmin(admin.ModelAdmin):
     list_display = ['task_name']
