@@ -32,10 +32,10 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'badges.apps.BadgesConfig',
+    'badge.apps.BadgeConfig',
     'gamification.apps.GamificationConfig',
-    'tasks.apps.TasksConfig',
-    'events.apps.EventsConfig',
+    'task.apps.TaskConfig',
+    'event.apps.EventConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
