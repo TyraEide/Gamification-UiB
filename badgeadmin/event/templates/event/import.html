@@ -23,6 +23,7 @@
           <form id="changelist-form" method="post" novalidate>
               {% csrf_token %}
               <div class="actions">
+                <select></select>
                   <button type="submit" class="button" title="Import the selected events" name="index">Import</button>
                   <span class="action-counter" data-actions-icnt="{{ items|length }}"></span>
               </div>
