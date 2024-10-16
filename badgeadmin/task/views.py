@@ -25,7 +25,7 @@ def change_list(request):
     except IncorrectLookupParameters:
         cl = None
     is_popup = '_popup' in request.GET
-    title = "Task"
+    title = "Select task to change"
     
     context = {
         "is_popup": is_popup,

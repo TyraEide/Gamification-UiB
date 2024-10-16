@@ -24,13 +24,13 @@ def change_list(request):
             model_admin.list_select_related, model_admin.list_per_page,
             model_admin.list_max_show_all, model_admin.list_editable,
             model_admin,
-            model_admin.sortable_by, ''
+            model_admin.sortable_by, '',
         )
         cl.formset = None
     except IncorrectLookupParameters:
         cl = None
     is_popup = '_popup' in request.GET
-    title = "Event"
+    title = "Select event to change"
     
     context = {
         "is_popup": is_popup,
