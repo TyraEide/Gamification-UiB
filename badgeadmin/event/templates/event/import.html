@@ -1,0 +1,78 @@
+{% extends "gamification/base_site.html" %}
+{% load i18n static tags %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+  <script src="{% static 'admin/js/actions.js' %}"></script>
+  <script src="{% url 'admin:jsi18n' %}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'event:change_list' %}">Event</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module" id="changelist">
+      <div class="changelist-form-container">
+          <form id="changelist-form" method="post" novalidate>
+              {% csrf_token %}
+              <div class="actions">
+                <select></select>
+                  <button type="submit" class="button" title="Import the selected events" name="index">Import</button>
+                  <span class="action-counter" data-actions-icnt="{{ items|length }}"></span>
+              </div>
+              <div class="results">
+                  <table id="result_list">
+                      <thead>
+                          <tr>
+                              <th scope="col" class="action-checkbox-column">
+                                  <div class="text">
+                                      <span>
+                                          <input type="checkbox" id="action-toggle" aria-label="Select all objects on this page for an action">
+                                      </span>
+                                  </div>
+                                  <div class="clear"></div>
+                              </th>
+                              <th scope="col" class="sortable column-__str__">
+                                  <div class="text">
+                                      <p>EVENTS</p>
+                                  </div>
+                                  <div class="clear"></div>
+                              </th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for item in items %}
+                          <tr>
+                              <td class="action-checkbox">
+                                  <input type="checkbox" name="_selected_action" value="{{ item }}" class="action-select" aria-label="Select this event for importing">
+                              </td>
+                              <th class="field-__str__">
+                                  <p>{{ item.event_name }}</p>
+                                  <p class="subscript">{{ item.event_start|format_time|date:"d M Y H:i" }} - {{ item.event_end|format_time|date:"d M Y H:i" }}</p>
+                              </th>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+              <p class="paginator">
+                  {% if items|length == 1%}
+                      {{ items|length }} event
+                  {% else %}
+                      {{ items|length }} events
+                  {% endif %}
+              </p>
+
+          </form>
+      </div>
+  </div>
+</div>
+
+{% endblock %}
