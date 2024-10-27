@@ -13,6 +13,8 @@ const client = new Client({
     ]
 });
 
+module.exports = client;
+
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
 // client.on(Events.MessageCreate, async message => {
 	
@@ -73,5 +75,3 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 client.login(token);
-
-module.exports = client;
