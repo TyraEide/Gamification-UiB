@@ -22,15 +22,6 @@ module.exports = {
                     console.log(row)
                     let student_id = row.student_id
                     let badge_id = row.badge_id
-                    db.get('SELECT student_discordid FROM gamification_students WHERE student_sid = ?', [student_id], (err, row) => {
-                        if (err) {
-                            console.error(err.message);
-                        }
-                        if (row) {
-                            user = client.users.fetch(`${row.student_discordid}`);
-                            user.send("Hello!");
-                        }
-                    });
                 }
                 interaction.editReply(`Found something!`);
             }
