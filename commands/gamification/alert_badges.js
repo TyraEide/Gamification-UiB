@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
-const client = require('../../index');
 
 module.exports = {
     data: new SlashCommandBuilder()
