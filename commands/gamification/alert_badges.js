@@ -19,6 +19,6 @@ module.exports = {
             }
         }
 
-        await interaction.reply(unalerted_hasbadges);
+        await interaction.editReply(unalerted_hasbadges);
     }
 }
