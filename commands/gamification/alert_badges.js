@@ -5,8 +5,6 @@ const client = require('../../index');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('alert_badges')
-        .setDescription('Alerts the student that they have received a badge.')
-        .setDMPermission(false)
-        .setDefaultMemberPermissions(0),
+        .setDescription('Alerts the student that they have received a badge.'),
     async execute(interaction) {}
 }
