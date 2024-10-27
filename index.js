@@ -74,4 +74,4 @@ client.on(Events.InteractionCreate, async interaction => {
 
 client.login(token);
 
-module.exports = { client };
+module.exports = client;
