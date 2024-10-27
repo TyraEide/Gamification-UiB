@@ -16,6 +16,9 @@ module.exports = {
                 for (let row in rows) {
                     unalerted_hasbadges += row;
                 }
+                if (_.isEmpty(unalerted_hasbadges)) {
+                    interaction.editReply(`No badges to alert.`);
+                }
                 interaction.editReply(unalerted_hasbadges);
             } else {
                 interaction.editReply(`No badges to alert.`);
