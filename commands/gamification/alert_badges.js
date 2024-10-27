@@ -8,7 +8,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
         const unalerted_hasbadges = {};
-        db.all('SELECT * FROM gamification_hasbadge WHERE alerted = False'), [], (err, rows) => {
+        db.all('SELECT * FROM gamification_hasbadge WHERE alerted = False', [], (err, rows) => {
             if (err) {
                 console.error(err.message);
             }
@@ -16,12 +16,10 @@ module.exports = {
                 for (let row in rows) {
                     unalerted_hasbadges += row;
                 }
-                console.log('Alerted all badges.')
                 interaction.editReply(unalerted_hasbadges);
             } else {
-                console.log('No badges to alert.')
                 interaction.editReply(`No badges to alert.`);
             }
-        }
+        });
     }
 }
