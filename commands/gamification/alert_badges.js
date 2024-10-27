@@ -17,8 +17,7 @@ module.exports = {
                     unalerted_hasbadges += row;
                 }
             }
+            interaction.editReply(unalerted_hasbadges);
         }
-
-        await interaction.editReply(unalerted_hasbadges);
     }
 }
