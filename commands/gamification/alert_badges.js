@@ -22,16 +22,15 @@ module.exports = {
                     console.log(row)
                     let student_id = row.student_id
                     let badge_id = row.badge_id
-                    let student_discordid = db.get('SELECT student_discordid FROM gamification_students WHERE student_sid = ?', [student_id], (err, row));
-                    
-                    user = client.users.fetch(`${student_discordid}`);
-                    user.send("Hello!");
-
-                    // db.run('UPDATE gamification_hasbadge SET alerted = 1 WHERE badge_id = ? AND student_id = ?', [badge_id, student_id], (err, row) => {
-                    //     if (err) {
-                    //         console.error(err.message);
-                    //     }
-                    // });
+                    db.get('SELECT student_discordid FROM gamification_students WHERE student_sid = ?', [student_id], (err, row) => {
+                        if (err) {
+                            console.error(err.message);
+                        }
+                        if (row) {
+                            user = client.users.fetch(`${row.student_discordid}`);
+                            user.send("Hello!");
+                        }
+                    });
                 }
                 interaction.editReply(`Found something!`);
             }
