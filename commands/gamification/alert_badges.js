@@ -16,8 +16,10 @@ module.exports = {
                 for (let row in rows) {
                     unalerted_hasbadges += row;
                 }
+                interaction.editReply(unalerted_hasbadges);
+            } else {
+                interaction.editReply('No badges to alert.');
             }
-            interaction.editReply(unalerted_hasbadges);
         }
     }
 }
