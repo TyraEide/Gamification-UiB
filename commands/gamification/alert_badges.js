@@ -8,7 +8,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
         const unalerted_hasbadges = {};
-        db.all('SELECT * FROM gamification_hasbadge WHERE alerted = False', [], (err, rows) => {
+        db.all('SELECT * FROM gamification_hasbadge WHERE alerted = 0', [], (err, rows) => {
             if (err) {
                 console.error(err.message);
             } 
