@@ -27,7 +27,7 @@ module.exports = {
                     let user = await members.find(member => member.user.username === `${student_discordid}`);
                     await user.send(`Congratulations :tada:${student_discordid}:tada:, you just received the badge ${badge_name}. Keep up the good work! :partying_face:`);
                     
-                    await execute(db, 'UPDATE gamification_hasbadge SET alerted = 1 WHERE student = ? AND badge = ?', [student_id, badge_id]);
+                    await execute(db, 'UPDATE gamification_hasbadge SET alerted = 1 WHERE student_id = ? AND badge_id = ?', [student_id, badge_id]);
                 }
             }
         } catch (err) {
