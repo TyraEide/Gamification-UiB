@@ -21,6 +21,7 @@ module.exports = {
             if (unalerted_badges.length == 0) {
                 interaction.followUp(`No badges to alert.`);
             } else {
+                console.log("Fetching all members...")
                 const members = await interaction.guild.members.fetch();
                 console.log(members);
                 for (let unalerted_badge of unalerted_badges) {
