@@ -13,8 +13,6 @@ const client = new Client({
     ]
 });
 
-module.exports = client;
-
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
 // client.on(Events.MessageCreate, async message => {
 	

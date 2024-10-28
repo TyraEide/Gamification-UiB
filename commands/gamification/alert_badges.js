@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
-const client = require('../../index');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -27,7 +26,7 @@ module.exports = {
                             console.error(err.message);
                         }
                         if (row) {
-                            user = client.users.fetch(`${row.student_discordid}`);
+                            user = interaction.member.guild.members.fetch(`${row.student_discordid}`);
                             user.send("Hello!");
                         }
                     });
