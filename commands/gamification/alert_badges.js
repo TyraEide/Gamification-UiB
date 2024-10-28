@@ -33,6 +33,7 @@ module.exports = {
                         console.log(`Fetching user ${student_discordid}...`);
                         let user = await members.find(member => member.user.username === `${student_discordid}`);
                         console.log(user);
+                        await user.send("Success!")
                     } catch (err) {
                         console.error(err);
                     }
