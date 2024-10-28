@@ -21,7 +21,7 @@ module.exports = {
                     console.log(row);
                     let student_id = row.student_id;
                     let badge_id = row.badge_id;
-                    db.get('SELECT student_discordid FROM gamification_students WHERE student_sid = ?', [student_id], (err, row) => {
+                    db.get('SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id], (err, row) => {
                         if (err) {
                             console.error(err.message);
                         }
