@@ -17,6 +17,7 @@ module.exports = {
             if (rows.length == 0) {
                 interaction.editReply(`No badges to alert.`);
             } else {
+                const members = interaction.guild.members.fetch();
                 for (let row of rows) {
                     console.log(row);
                     let student_id = row.student_id;
@@ -26,8 +27,9 @@ module.exports = {
                             console.error(err.message);
                         }
                         if (row) {
-                            let user = interaction.member.guild.members.fetch(`${row.student_discordid}`);
+                            const user = members.find(member => member.user.username === 'brukernavn');
                             console.log(user);
+
                         }
                     });
                 }
