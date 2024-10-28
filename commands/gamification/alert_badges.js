@@ -11,7 +11,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
         await interaction.editReply('Alerting students of acheived badges.')
-        
+        console.log("moving on.")
         // Get all unalerted badges from database
         try {
             const unalerted_badges = await fetchAll(db, 'SELECT * FROM gamification_hasbadge WHERE alerted = 0');
@@ -39,7 +39,5 @@ module.exports = {
         } catch (err) {
             console.error(err);
         }
-        
-        
     }
 }
