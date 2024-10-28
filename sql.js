@@ -1,6 +1,6 @@
 // All code from https://www.sqlitetutorial.net/sqlite-nodejs
 
-export const execute = async (db, sql, params = []) => {
+const execute = async (db, sql, params = []) => {
 if (params && params.length > 0) {
     return new Promise((resolve, reject) => {
     db.run(sql, params, (err) => {
@@ -17,7 +17,7 @@ return new Promise((resolve, reject) => {
 });
 };
 
-export const fetchAll = async (db, sql, params) => {
+const fetchAll = async (db, sql, params) => {
 return new Promise((resolve, reject) => {
     db.all(sql, params, (err, rows) => {
     if (err) reject(err);
@@ -26,7 +26,7 @@ return new Promise((resolve, reject) => {
 });
 };
   
-export const fetchFirst = async (db, sql, params) => {
+const fetchFirst = async (db, sql, params) => {
 return new Promise((resolve, reject) => {
     db.get(sql, params, (err, row) => {
     if (err) reject(err);
@@ -35,4 +35,4 @@ return new Promise((resolve, reject) => {
 });
 };
   
-
+module.exports = { execute, fetchAll, fetchFirst }
