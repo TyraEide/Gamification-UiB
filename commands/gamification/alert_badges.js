@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
+const { execute, fetchFirst, fetchAll } = require('../../sql');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -9,29 +10,36 @@ module.exports = {
         .setDefaultMemberPermissions(0),
     async execute(interaction) {
         await interaction.deferReply();
-        db.all('SELECT * FROM gamification_hasbadge WHERE alerted = 0', [], (err, rows) => {
-            if (err) {
-                console.error(err.message);
-            } 
-            if (rows.length == 0) {
-                interaction.editReply(`No badges to alert.`);
+        await interaction.editReply('Alerting students of acheived badges.')
+        
+        // Get all unalerted badges from database
+        try {
+            const unalerted_badges = await fetchAll(db, 'SELECT * FROM gamification_hasbadge WHERE alerted = 0');
+
+            // Go through badges and alert students + set alerted = true in database
+            if (unalerted_badges.length == 0) {
+                interaction.followUp(`No badges to alert.`);
             } else {
-                const members = interaction.guild.members.fetch();
+                const members = await interaction.guild.members.fetch();
                 console.log(members);
-                for (let row of rows) {
-                    let student_id = row.student_id;
-                    let badge_id = row.badge_id;
-                    db.get('SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id], (err, row) => {
-                        if (err) {
-                            console.error(err.message);
-                        }
-                        if (row) {
-                        
-                        }
-                    });
+                for (let unalerted_badge of unalerted_badges) {
+                    let student_id = unalerted_badge.student_id;
+                    let badge_id = unalerted_badge.badge_id;
+
+                    try {
+                        let student_discordid = await execute('SELECT student_discordid FROM gamification_student WHERE student_sid = ?', db, [student_id]);
+                        let user = await members.find(member => member.user.username === `${student_discordid}`);
+                        console.log(user);
+                    } catch (err) {
+                        console.error(err);
+                    }
+                    
                 }
-                interaction.editReply(`Found something!`);
             }
-        });
+        } catch (err) {
+            console.error(err);
+        }
+        
+        
     }
 }
