@@ -26,8 +26,8 @@ module.exports = {
                             console.error(err.message);
                         }
                         if (row) {
-                            user = interaction.member.guild.members.fetch(`${row.student_discordid}`);
-                            user.send("Hello!");
+                            let user = interaction.member.guild.members.fetch(`${row.student_discordid}`);
+                            console.log(user);
                         }
                     });
                 }
