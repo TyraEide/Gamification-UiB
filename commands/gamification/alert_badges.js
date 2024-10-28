@@ -30,6 +30,7 @@ module.exports = {
 
                     try {
                         let student_discordid = await execute(db, 'SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id]);
+                        console.log(`Fetching user ${student_discordid}...`);
                         let user = await members.find(member => member.user.username === `${student_discordid}`);
                         console.log(user);
                     } catch (err) {
