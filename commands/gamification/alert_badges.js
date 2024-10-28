@@ -10,7 +10,7 @@ module.exports = {
         .setDefaultMemberPermissions(0),
     async execute(interaction) {
         await interaction.deferReply();
-        await interaction.editReply('Alerting students of acheived badges.')
+        await interaction.followUp('Alerting students of acheived badges.')
         // Get all unalerted badges from database
         try {
             const unalerted_badges = await fetchAll(db, 'SELECT * FROM gamification_hasbadge WHERE alerted = 0');
