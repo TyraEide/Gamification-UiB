@@ -27,17 +27,14 @@ module.exports = {
                 for (let unalerted_badge of unalerted_badges) {
                     let student_id = unalerted_badge.student_id;
                     let badge_id = unalerted_badge.badge_id;
+                    let { student_discordid } = await fetchFirst(db, 'SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id]);
+                    let { badge_name } = await fetchFirst(db, 'SELECT badge_name FROM gamification_badge WHERE badge_id = ?', [badge_id]);
+                    console.log(`Fetching user ${student_discordid}...`);
+                    let user = await members.find(member => member.user.username === `${student_discordid}`);
+                    console.log(user);
+                    await user.send(`:tada: Congratulations ${student_discordid}, you just received the badge ${badge_name}. Keep up the good work! :partying_face:`);
 
-                    try {
-                        let { student_discordid } = await fetchFirst(db, 'SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id]);
-                        console.log(`Fetching user ${student_discordid}...`);
-                        let user = await members.find(member => member.user.username === `${student_discordid}`);
-                        console.log(user);
-                        await user.send("Success!")
-                    } catch (err) {
-                        console.error(err);
-                    }
-                    
+                    await execute(db, 'UPDATE alerted SET 1 WHERE student = ? AND badge = ?', [student_id, badge_id]);
                 }
             }
         } catch (err) {
