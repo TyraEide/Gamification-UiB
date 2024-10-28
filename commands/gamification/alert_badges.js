@@ -10,7 +10,6 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
         db.all('SELECT * FROM gamification_hasbadge WHERE alerted = 0', [], (err, rows) => {
-            console.log(rows);
             if (err) {
                 console.error(err.message);
             } 
@@ -18,8 +17,8 @@ module.exports = {
                 interaction.editReply(`No badges to alert.`);
             } else {
                 const members = interaction.guild.members.fetch();
+                console.log(members);
                 for (let row of rows) {
-                    console.log(row);
                     let student_id = row.student_id;
                     let badge_id = row.badge_id;
                     db.get('SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id], (err, row) => {
