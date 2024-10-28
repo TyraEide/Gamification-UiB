@@ -27,9 +27,7 @@ module.exports = {
                             console.error(err.message);
                         }
                         if (row) {
-                            const user = members.find(member => member.user.username === 'brukernavn');
-                            console.log(user);
-
+                        
                         }
                     });
                 }
