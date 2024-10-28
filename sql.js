@@ -1,4 +1,3 @@
-const db = require('./utils/database');
 // All code from https://www.sqlitetutorial.net/sqlite-nodejs
 
 const execute = async (db, sql, params = []) => {

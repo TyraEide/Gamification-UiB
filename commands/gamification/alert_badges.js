@@ -29,7 +29,7 @@ module.exports = {
                     let badge_id = unalerted_badge.badge_id;
 
                     try {
-                        let student_discordid = await execute('SELECT student_discordid FROM gamification_student WHERE student_sid = ?', db, [student_id]);
+                        let student_discordid = await execute(db, 'SELECT student_discordid FROM gamification_student WHERE student_sid = ?', [student_id]);
                         let user = await members.find(member => member.user.username === `${student_discordid}`);
                         console.log(user);
                     } catch (err) {
