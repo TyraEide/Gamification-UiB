@@ -18,11 +18,20 @@ module.exports = {
         await interaction.deferReply();
         const number = interaction.options.getInteger('number') ?? 3;
 
-        const students = await fetchAll(db, 'SELECT student_discordid FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
-        console.log(students[0])
+        const students = await fetchAll(db, 'SELECT student_discordid,  FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
         const leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:**`
-        
+        const student_ids = []
+        const members = await interaction.guild.members.fetch();
+        for (let student of students) {
+            let user = await members.find(member => member.user.username === `${student.student_discordid}`);
+            student_ids.push(user ? user.id : null);
+        }
+
         // Gi medalje til top 3
-        await interaction.editReply('Done.');
+        if (students[0]) {
+            leaderboard += `1. :first_place: **<@${student_ids[0]}>** - ${students[0].student_total_points}\n`
+        }
+
+        await interaction.editReply(leaderboard);
     }
 }
