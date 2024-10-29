@@ -9,22 +9,23 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent
+        GatewayIntentBits.MessageContent,
+		GatewayIntentBits.GuildMembers,
     ]
 });
 
 //---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-client.on(Events.MessageCreate, async message => {
+// client.on(Events.MessageCreate, async message => {
 	
-	if(message?.thread) {
-		// Find first message author
-	}
+// 	if(message?.thread) {
+// 		// Find first message author
+// 	}
 
-	if(!message?.author.bot) {
-		await message.author.send(`Thread successfully created.`);
-	}
+// 	if(!message?.author.bot) {
+// 		await message.author.send(`Thread successfully created.`);
+// 	}
 
-} );
+// } );
 
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------

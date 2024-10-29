@@ -22,6 +22,7 @@ class Student(models.Model):
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
+    alerted = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.student}_{self.badge}"
