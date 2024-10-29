@@ -19,10 +19,10 @@ module.exports = {
         const number = interaction.options.getInteger('number') ?? 3;
 
         const { students } = await fetchAll(db, 'SELECT student_discordid FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
+        console.log(students)
         const leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:**`
         
         // Gi medalje til top 3
-        console.log(students);
         await interaction.editReply('Done.');
     }
 }
