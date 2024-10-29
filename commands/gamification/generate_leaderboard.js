@@ -1,0 +1,28 @@
+const { SlashCommandBuilder } = require('discord.js');
+const db = require('../../utils/database');
+const { execute, fetchFirst, fetchAll } = require('../../sql');
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('generate_leaderboard')
+        .setDescription('Generate a leaderboard of the top X students. Default is 3.')
+        .setDMPermission(false)
+        .setDefaultMemberPermissions(0)
+        .addIntegerOption(option =>
+            option.setName('number')
+                .setDescription('The number of students to include in the leaderboard. Minimum is 3, maximum 10.')
+                .setMaxValue(10)
+                .setMinValue(3)
+        ),
+    async execute(interaction) {
+        await interaction.deferReply();
+        const number = interaction.options.getInteger('number') ?? 3;
+
+        const { students } = await fetchAll(db, 'SELECT student_discordid FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
+        const leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:**`
+        
+        // Gi medalje til top 3
+        console.log(students);
+        await interaction.editReply('Done.');
+    }
+}
