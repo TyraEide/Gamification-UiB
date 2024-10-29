@@ -18,7 +18,7 @@ module.exports = {
         await interaction.deferReply();
         const number = interaction.options.getInteger('number') ?? 3;
 
-        const students = await fetchAll(db, 'SELECT student_discordid,  FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
+        const students = await fetchAll(db, 'SELECT student_discordid, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
         const leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:**`
         const student_ids = []
         const members = await interaction.guild.members.fetch();
