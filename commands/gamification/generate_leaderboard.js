@@ -29,7 +29,7 @@ module.exports = {
 
         // Gi medalje til top 3
         if (students[0]) {
-            leaderboard += `1. :first_place: **<@${student_ids[0]}>** - ${students[0].student_total_points}\n`
+            leaderboard += `\n1. :first_place: **<@${student_ids[0]}>** - ${students[0].student_total_points}`
         }
 
         await interaction.editReply(leaderboard);
