@@ -17,3 +17,4 @@ def index(request):
                    "is_nav_sidebar_enabled": False,
                    "title": title,
                    "app_list": app_list})
+

@@ -1,0 +1,10 @@
+{% extends "gamification/change_list.html" %}
+
+{% block object-tools-items %}
+    <li>
+        <a href="{% url 'studentid:add' %}" class="addlink">Add studentID</a>
+    </li>
+    <li>
+        <a href="{%url 'studentid:import' %}" class="addlink">Import studentIDs from mittuib</a>
+    </li>
+{% endblock %}

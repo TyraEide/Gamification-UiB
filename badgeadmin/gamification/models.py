@@ -13,18 +13,18 @@ class Badge(models.Model):
 
 class StudentID(models.Model):
     sid = models.CharField(max_length=16, primary_key=True)
+    mittuib_id = models.CharField(max_length=16)
 
     def __str__(self):
         return self.sid
 
 class Student(models.Model):
-    student_sid = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
-    student_mittuibid = models.CharField(max_length=16)
-    student_discordid = models.CharField(max_length=32)
+    student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
+    student_discord_username = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
-        return self.student_sid
+        return self.student_id
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
