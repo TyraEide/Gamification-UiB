@@ -1,17 +1,17 @@
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from gamification.models import StudentID
-from django.utils import timezone
 import mittuib
 from gamification.admin import StudentIDAdmin
 from sites import gamification_site
 from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 import json
-from django.utils.dateparse import parse_datetime
+from django.contrib.auth.decorators import login_required
 
 
 # Create your views here.
+@login_required
 def change_list(request):
     model_admin = StudentIDAdmin(StudentID, gamification_site)
     try:
@@ -41,12 +41,15 @@ def change_list(request):
     context.update(gamification_site.each_context(request))
     return render(request, "studentid/change_list.html", context)
 
+@login_required
 def add(request):
     return render(request, "event/add.html")
 
+@login_required
 def edit(request):
     return render(request, "event/add.html")
 
+@login_required
 def import_studentids(request):
     if request.method == 'GET':
         studentids = mittuib.import_studentids()
@@ -68,9 +71,7 @@ def import_studentids(request):
     if request.method == 'POST':
         form_data = request.POST.getlist('_selected_action')
         for data_str in form_data:
-            print(data_str)
             json_str = data_str.replace("'", '"')
-            print(json_str)
             data = json.loads(json_str)
             StudentID.objects.get_or_create(
                 sid=data['sid'], 
@@ -78,6 +79,3 @@ def import_studentids(request):
             )
 
         return redirect(reverse('studentid:change_list'))
-
-def importing(request):
-    return render(request, "badge/add.html", {})

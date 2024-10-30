@@ -5,8 +5,10 @@ from gamification.admin import StudentAdmin
 from sites import gamification_site
 from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
+@login_required
 def change_list(request):
     model_admin = StudentAdmin(Student, gamification_site)
     try:
@@ -36,8 +38,10 @@ def change_list(request):
     context.update(gamification_site.each_context(request))
     return render(request, "student/change_list.html", context)
 
+@login_required
 def add(request):
     return redirect(reverse('student:change_list'))
 
-def import_studentids(request):
+@login_required
+def edit(request):
     return redirect(reverse('student:change_list'))
