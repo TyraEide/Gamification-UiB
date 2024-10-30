@@ -53,7 +53,6 @@ def edit(request):
 def import_studentids(request):
     if request.method == 'GET':
         studentids = mittuib.import_studentids()
-        print(studentids)
         items = [
             {
                 "sid": studentid["sid"], 
