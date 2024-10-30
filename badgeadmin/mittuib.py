@@ -12,7 +12,7 @@ def import_studentids():
     course_id = os.environ.get('COURSE_ID')
     authtoken = os.environ.get('AUTHTOKEN')
 
-    url = f'https://mitt.uib.no/api/v1/courses/{course_id}/student'
+    url = f'https://mitt.uib.no/api/v1/courses/{course_id}/students'
 
     try:
         # Make a GET request to the API endpoint using requests.get()
@@ -26,9 +26,10 @@ def import_studentids():
                 posts += response.json()
             result = []
             for p in posts:
-                print(p)
                 sid = p['sis_user_id']
                 mittuib_id = p['id']
+                if (not sid or not mittuib_id):
+                    continue
                 result.append(
                     {
                         "sid": sid, 
