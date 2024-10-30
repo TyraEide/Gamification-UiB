@@ -34,7 +34,7 @@ class StudentAdmin(admin.ModelAdmin):
     search_fields = ['student_id', 'student_discord_username']
 
 class StudentIDAdmin(admin.ModelAdmin):
-    pass
+    search_fields = ['sid']
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)

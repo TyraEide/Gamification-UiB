@@ -58,8 +58,8 @@ def register_hasbadge(request):
 
 @login_required
 def add(request):
-    return render(request, "badge/add.html", {})
+    return redirect(reverse("badge:change_list"))
 
 @login_required
 def edit(request):
-    return render(request, "badge/add.html", {})
+    return redirect(reverse("badge:change_list"))

@@ -1,4 +1,5 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from gamification.models import Task
 from sites import gamification_site
 from gamification.gamification_changelist import GamificationChangeList
@@ -39,8 +40,8 @@ def change_list(request):
 
 @login_required
 def add(request):
-    return render(request, "task/add.html")
+    return redirect(reverse("task:change_list"))
 
 @login_required
 def edit(request):
-    return render(request, "task/add.html")
+    return redirect(reverse("task:change_list"))
