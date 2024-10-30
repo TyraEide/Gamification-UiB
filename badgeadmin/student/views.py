@@ -1,4 +1,5 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from gamification.models import Student, StudentID
 from gamification.admin import StudentAdmin
 from sites import gamification_site
@@ -23,7 +24,7 @@ def change_list(request):
     except IncorrectLookupParameters:
         cl = None
     is_popup = '_popup' in request.GET
-    title = "Select event to change"
+    title = "Select student to change"
     
     context = {
         "is_popup": is_popup,
@@ -36,7 +37,7 @@ def change_list(request):
     return render(request, "student/change_list.html", context)
 
 def add(request):
-    return request
+    return redirect(reverse('student:change_list'))
 
 def import_studentids(request):
-    return request
+    return redirect(reverse('student:change_list'))

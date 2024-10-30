@@ -20,9 +20,6 @@ class BadgeAdmin(admin.ModelAdmin):
     list_display = ['badge_name', 'badge_points']
     search_fields = ['badge_name']
 
-    def url_for_result(self, result):
-        return ""
-    
 class TaskAdmin(admin.ModelAdmin):
     list_display = ['task_name']
     search_fields = ['task_name']
@@ -33,11 +30,14 @@ class EventAdmin(admin.ModelAdmin):
     list_filter = ['event_type']
 
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ['student_sid', 'student_discordid', 'student_total_points']
-    search_fields = ['student_sid', 'student_discordid']
+    list_display = ['student_id', 'student_discord_username', 'student_total_points']
+    search_fields = ['student_id', 'student_discord_username']
+
+class StudentIDAdmin(admin.ModelAdmin):
+    pass
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
 gamification_site.register(Student, StudentAdmin)
-gamification_site.register(StudentID)
+gamification_site.register(StudentID, StudentIDAdmin)

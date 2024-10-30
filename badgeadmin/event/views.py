@@ -4,7 +4,6 @@ from gamification.models import Event, EventType
 from django.utils import timezone
 import mittuib
 from gamification.admin import EventAdmin
-from gamification.models import Event
 from sites import gamification_site
 from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
