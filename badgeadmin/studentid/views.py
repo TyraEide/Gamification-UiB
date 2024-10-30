@@ -49,12 +49,13 @@ def edit(request):
 
 def import_studentids(request):
     if request.method == 'GET':
-        events = mittuib.import_studentids()
+        studentids = mittuib.import_studentids()
+        print(studentids)
         items = [
             {
-                "sid": event["sid"], 
-                "mittuib_id": event["mittuib_id"]
-            } for event in events]
+                "sid": studentid["sid"], 
+                "mittuib_id": studentid["mittuib_id"]
+            } for studentid in studentids]
         is_popup = '_popup' in request.GET
         title = "Import student IDs from MittUiB"
         context = {
@@ -73,7 +74,7 @@ def import_studentids(request):
             data = json.loads(json_str)
             StudentID.objects.get_or_create(
                 sid=data['sid'], 
-                mittuib_id=parse_datetime(data['mittuib_id'])
+                mittuib_id=data['mittuib_id']
             )
 
         return redirect(reverse('studentid:change_list'))
