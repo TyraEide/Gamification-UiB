@@ -43,11 +43,11 @@ def change_list(request):
 
 @login_required
 def add(request):
-    return render(request, "event/add.html")
+    return redirect(reverse("studentid:change_list"))
 
 @login_required
 def edit(request):
-    return render(request, "event/add.html")
+    return redirect(reverse("studentid:change_list"))
 
 @login_required
 def import_studentids(request):
