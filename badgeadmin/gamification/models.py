@@ -11,11 +11,14 @@ class Badge(models.Model):
     def __str__(self):
         return self.badge_name
 
-class ClaimableStudent(models.Model):
-    claimable_sid = models.CharField(max_length=16, primary_key=True)
+class StudentID(models.Model):
+    sid = models.CharField(max_length=16, primary_key=True)
+
+    def __str__(self):
+        return self.sid
 
 class Student(models.Model):
-    student_sid = models.OneToOneField(ClaimableStudent, on_delete=models.CASCADE, primary_key=True)
+    student_sid = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
     student_mittuibid = models.CharField(max_length=16)
     student_discordid = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
