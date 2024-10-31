@@ -34,6 +34,7 @@ class StudentAdmin(admin.ModelAdmin):
     search_fields = ['student_id', 'student_discord_username']
 
 class StudentIDAdmin(admin.ModelAdmin):
+    list_display = ['sid', 'mittuib_id']
     search_fields = ['sid']
 
 gamification_site.register(Badge, BadgeAdmin)
