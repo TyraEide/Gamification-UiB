@@ -24,7 +24,7 @@ class Student(models.Model):
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
-        return self.student_id
+        return f"{self.student_id}"
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
