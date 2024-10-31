@@ -28,7 +28,9 @@ def import_studentids():
             for p in posts:
                 sid = p['sis_user_id']
                 mittuib_id = p['id']
-                if (not sid or not mittuib_id):
+                if (not sid):
+                    sid = f"TestStudent_{mittuib_id}"
+                if (not mittuib_id):
                     continue
                 result.append(
                     {
@@ -71,7 +73,7 @@ def register_donetask():
                     if p['workflow_state'] != 'unsubmitted':
                         try:
                             DoneTask.objects.update_or_create(
-                                student=Student.objects.get(student_mittuibid=student_mittuibid), 
+                                student=Student.objects.get(student_id__mittuib_id=student_mittuibid), 
                                 task=Task.objects.get(task_mittuibid=task_mittuibid),
                                 defaults={
                                 'score': p['score']

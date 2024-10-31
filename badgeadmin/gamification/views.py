@@ -23,4 +23,4 @@ def index(request):
 @login_required
 def register_donetask(request):
     mittuib.register_donetask()
-    return redirect(reverse('gamification:index'))
+    return redirect(reverse('index'))
