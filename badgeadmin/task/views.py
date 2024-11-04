@@ -1,13 +1,14 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from gamification.models import Task
 from sites import gamification_site
-from django.contrib import admin
 from gamification.gamification_changelist import GamificationChangeList
 from gamification.admin import TaskAdmin
 from django.contrib.admin.options import IncorrectLookupParameters
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
-
+@login_required
 def change_list(request):
     model_admin = TaskAdmin(Task, gamification_site)
     try:
@@ -37,12 +38,10 @@ def change_list(request):
     context.update(gamification_site.each_context(request))
     return render(request, "task/change_list.html", context)
 
-def detail(request, task_id):
-    task = get_object_or_404(Task, pk=task_id)
-    return render(request, "task/detail.html", {"task": task})
-
+@login_required
 def add(request):
-    return render(request, "task/add.html")
+    return redirect(reverse("task:change_list"))
 
+@login_required
 def edit(request):
-    return render(request, "task/add.html")
+    return redirect(reverse("task:change_list"))

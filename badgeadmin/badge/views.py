@@ -1,4 +1,5 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from gamification.models import Badge, HasBadge, Student
 from util import run_select_students
 import mittuib
@@ -6,8 +7,10 @@ from sites import gamification_site
 from gamification.admin import BadgeAdmin
 from gamification.gamification_changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
+@login_required
 def change_list(request):
     model_admin = BadgeAdmin(Badge, gamification_site)
     try:
@@ -37,11 +40,9 @@ def change_list(request):
     context.update(gamification_site.each_context(request))
     return render(request, "badge/change_list.html", context)
 
-def detail(request, badge_id):
-    badge = get_object_or_404(Badge, pk=badge_id)
-    return render(request, "badge/detail.html", {"badge": badge})
-
-def award(request):
+# Move to app hasBadge instead
+@login_required
+def register_hasbadge(request):
     badges = Badge.objects.all()
     print("Badges fetched", badges)
 
@@ -53,22 +54,12 @@ def award(request):
             student = Student.objects.get(student_sid=student_sid[0])
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
-    return render(request, "badge/award.html", {})
+    return redirect(reverse('badge:change_list'))
 
-# Register all students from the course in the database
-# TODO: Make login required
-def register_students(request):
-    mittuib.register_students()
-    return render(request, 'badge/script.html', {})
-
-def register_donetask(request):
-    mittuib.register_donetask()
-    return render(request, 'badge/script.html', {})
-
+@login_required
 def add(request):
-    return render(request, "badge/add.html", {})
+    return redirect(reverse("badge:change_list"))
 
+@login_required
 def edit(request):
-    return render(request, "badge/add.html", {})
-# def create_badge(request):
-#     return render(request)
+    return redirect(reverse("badge:change_list"))

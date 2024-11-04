@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import UniqueConstraint
 
 # Create your models here.
 class Badge(models.Model):
@@ -9,15 +10,21 @@ class Badge(models.Model):
 
     def __str__(self):
         return self.badge_name
-    
+
+class StudentID(models.Model):
+    sid = models.CharField(max_length=16, primary_key=True)
+    mittuib_id = models.CharField(max_length=16)
+
+    def __str__(self):
+        return self.sid
+
 class Student(models.Model):
-    student_sid = models.CharField(max_length=16, primary_key=True)
-    student_mittuibid = models.CharField(max_length=16, blank=True, null=True)
-    student_discordid = models.CharField(max_length=32, blank=True, null=True)
+    student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
+    student_discord_username = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
-        return self.student_sid
+        return f"{self.student_id}"
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
@@ -28,7 +35,7 @@ class HasBadge(models.Model):
         return f"{self.student}_{self.badge}"
     
     class Meta:
-        unique_together = ("student", "badge")
+        UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
     
 #TODO: Should you be able to create badges for a task that isn't registered in mitt yet?
 class Task(models.Model):
@@ -47,7 +54,7 @@ class DoneTask(models.Model):
         return f"{self.student}_{self.task}"
     
     class Meta:
-        unique_together = ("task", "student")
+        UniqueConstraint(fields=['task', 'student'], name='do_task_once')
 
 class EventType(models.Model):
     type_name = models.CharField(max_length=200)
@@ -61,6 +68,9 @@ class Event(models.Model):
     event_end = models.DateTimeField()
     event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
 
+    class Meta:
+        UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     event = models.ForeignKey(Event, on_delete=models.RESTRICT)
@@ -68,16 +78,3 @@ class HasAttended(models.Model):
 
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
-
-# This class is filled by the Discord bot.
-# Should the bot only store message events 
-class DiscordMessageEvent():
-    student_id = models.ForeignKey(Student, on_delete=models.CASCADE)
-
-
-# This class gets filled by the Discord bot.
-# class DiscordPostEvent(models.Model):
-#     student_discordid
-#     event_type
-#     timestamp
-#     channel_id

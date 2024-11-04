@@ -1,6 +1,8 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from sites import gamification_site
+import mittuib
 
 
 # Create your views here.
@@ -17,3 +19,8 @@ def index(request):
                    "is_nav_sidebar_enabled": False,
                    "title": title,
                    "app_list": app_list})
+
+@login_required
+def register_donetask(request):
+    mittuib.register_donetask()
+    return redirect(reverse('index'))

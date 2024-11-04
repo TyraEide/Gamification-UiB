@@ -3,11 +3,12 @@ from django.db.models.query import QuerySet
 from django.http import HttpRequest
 from django.template.response import TemplateResponse
 from sites import gamification_site
-from .models import Badge, Student, HasBadge, Task, DoneTask, EventType, HasAttended, Event
+from .models import Badge, StudentID, Student, HasBadge, Task, DoneTask, EventType, HasAttended, Event
 
 # Register your models here.
 admin.site.register(Badge)
 admin.site.register(Task)
+admin.site.register(StudentID)
 admin.site.register(Student)
 admin.site.register(HasBadge)
 admin.site.register(DoneTask)
@@ -19,9 +20,6 @@ class BadgeAdmin(admin.ModelAdmin):
     list_display = ['badge_name', 'badge_points']
     search_fields = ['badge_name']
 
-    def url_for_result(self, result):
-        return ""
-    
 class TaskAdmin(admin.ModelAdmin):
     list_display = ['task_name']
     search_fields = ['task_name']
@@ -31,6 +29,16 @@ class EventAdmin(admin.ModelAdmin):
     search_fields = ['event_name', 'event_type']
     list_filter = ['event_type']
 
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ['student_id', 'student_discord_username', 'student_total_points']
+    search_fields = ['student_id', 'student_discord_username']
+
+class StudentIDAdmin(admin.ModelAdmin):
+    list_display = ['sid', 'mittuib_id']
+    search_fields = ['sid']
+
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
+gamification_site.register(Student, StudentAdmin)
+gamification_site.register(StudentID, StudentIDAdmin)

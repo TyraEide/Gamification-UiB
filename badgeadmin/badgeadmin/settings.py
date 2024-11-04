@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     'gamification.apps.GamificationConfig',
     'task.apps.TaskConfig',
     'event.apps.EventConfig',
+    'student.apps.StudentConfig',
+    'studentid.apps.StudentidConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

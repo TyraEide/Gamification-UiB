@@ -24,6 +24,8 @@ urlpatterns = [
     path('badge/', include("badge.urls")),
     path('task/', include("task.urls")),
     path('event/', include("event.urls")),
+    path('student/', include("student.urls")),
+    path('studentid/', include("studentid.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="gamification/registration/login.html"), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(template_name="gamification/registration/logged_out.html"), name="logout"),
     path(

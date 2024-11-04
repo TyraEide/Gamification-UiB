@@ -6,7 +6,7 @@ from dateutil.rrule import rrulestr
 from dateutil import parser
 from django.utils.dateparse import parse_datetime
 
-def register_students():
+def import_studentids():
     load_dotenv()
     
     course_id = os.environ.get('COURSE_ID')
@@ -24,11 +24,20 @@ def register_students():
             while 'next' in response.links:
                 response = requests.get(response.links['next']['url'], headers={'Authorization': 'Bearer ' + authtoken})
                 posts += response.json()
+            result = []
             for p in posts:
-                student_sid = p['sis_user_id']
-                student_mittuibid = p['id']
-                Student.objects.get_or_create(student_sid=student_sid, student_mittuibid=student_mittuibid)
-            return posts
+                sid = p['sis_user_id']
+                mittuib_id = p['id']
+                if (not sid):
+                    sid = f"TestStudent_{mittuib_id}"
+                if (not mittuib_id):
+                    continue
+                result.append(
+                    {
+                        "sid": sid, 
+                        "mittuib_id": mittuib_id
+                    })
+            return result
         else:
             print('Error:', response.status_code)
             return None
@@ -64,7 +73,7 @@ def register_donetask():
                     if p['workflow_state'] != 'unsubmitted':
                         try:
                             DoneTask.objects.update_or_create(
-                                student=Student.objects.get(student_mittuibid=student_mittuibid), 
+                                student=Student.objects.get(student_id__mittuib_id=student_mittuibid), 
                                 task=Task.objects.get(task_mittuibid=task_mittuibid),
                                 defaults={
                                 'score': p['score']
