@@ -22,7 +22,7 @@ def change_list(request):
             model_admin.list_select_related, model_admin.list_per_page,
             model_admin.list_max_show_all, model_admin.list_editable,
             model_admin,
-            model_admin.sortable_by, ''
+            model_admin.sortable_by
         )
         cl.formset = None
     except IncorrectLookupParameters:
