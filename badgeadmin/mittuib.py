@@ -100,8 +100,10 @@ def import_events():
     
     course_id = os.environ.get('COURSE_ID')
     authtoken = os.environ.get('AUTHTOKEN')
+
     if (course_id == None):
-        TypeError("nothing loaded")
+        raise TypeError("Nothing loaded.")
+
 
     try:
             url = f'https://mitt.uib.no/api/v1/calendar_events/'
