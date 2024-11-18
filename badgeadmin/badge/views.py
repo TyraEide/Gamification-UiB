@@ -15,14 +15,20 @@ def change_list(request):
     model_admin = BadgeAdmin(Badge, gamification_site)
     try:
         cl = GamificationChangeList(
-            request, Badge,
+            request,
+            Badge,
             model_admin.list_display,
-            model_admin.list_display_links, model_admin.list_filter,
-            model_admin.date_hierarchy, model_admin.search_fields,
-            model_admin.list_select_related, model_admin.list_per_page,
-            model_admin.list_max_show_all, model_admin.list_editable,
+            model_admin.list_display_links, 
+            model_admin.list_filter,
+            model_admin.date_hierarchy, 
+            model_admin.search_fields,
+            model_admin.list_select_related, 
+            model_admin.list_per_page,
+            model_admin.list_max_show_all, 
+            model_admin.list_editable,
             model_admin,
-            model_admin.sortable_by
+            model_admin.sortable_by, 
+            '',
         )
         cl.formset = None
     except IncorrectLookupParameters:
