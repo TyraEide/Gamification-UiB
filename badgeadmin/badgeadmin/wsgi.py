@@ -12,8 +12,6 @@ import os
 from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'badgeadmin.settings')
-
-def application(environ, start_response):
-    os.environ['AUTHTOKEN'] = environ.get('AUTHTOKEN', '')
-    os.environ['COURSE_ID'] = environ.get('COURSE_ID', '')
-    return get_wsgi_application()(environ, start_response)
+os.environ['AUTHTOKEN'] = os.environ.get('AUTHTOKEN')
+os.environ['COURSE_ID'] = os.environ.get('COURSE_ID')
+application = get_wsgi_application()
