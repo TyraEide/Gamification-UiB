@@ -100,7 +100,7 @@ def import_events():
     
     course_id = os.environ.get('COURSE_ID')
     authtoken = os.environ.get('AUTHTOKEN')
-
+    
     try:
             url = f'https://mitt.uib.no/api/v1/calendar_events/'
             # Make a GET request to the API endpoint using requests.get()
@@ -126,10 +126,10 @@ def import_events():
                 return result
             else:
                 print('Error:', response.status_code)
-                return None
+                return []
         
     except requests.exceptions.RequestException as e:
     
         # Handle any network-related errors or exceptions
         print('Error:', e)
-        return None
+        return []
