@@ -26,12 +26,12 @@ class TaskAdmin(admin.ModelAdmin):
 
 class EventAdmin(admin.ModelAdmin):
     list_display = ['event_name', 'event_type', 'event_start', 'event_end']
-    search_fields = ['event_name', 'event_type']
+    search_fields = ['event_name', 'event_type__type_name']
     list_filter = ['event_type']
 
 class StudentAdmin(admin.ModelAdmin):
     list_display = ['student_id', 'student_discord_username', 'student_total_points']
-    search_fields = ['student_id', 'student_discord_username']
+    search_fields = ['student_id__sid', 'student_discord_username']
 
 class StudentIDAdmin(admin.ModelAdmin):
     list_display = ['sid', 'mittuib_id']
