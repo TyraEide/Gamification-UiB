@@ -126,10 +126,10 @@ def import_events():
                 return result
             else:
                 print('Error:', response.status_code)
-                return None
+                return []
         
     except requests.exceptions.RequestException as e:
     
         # Handle any network-related errors or exceptions
         print('Error:', e)
-        return None
+        return []
