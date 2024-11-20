@@ -1,0 +1,35 @@
+<!-- Copied from https://mitt.uib.no/login/canvas -->
+
+<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xml:space="preserve" enable-background="new 0 0 300.661 400.881" viewBox="0 0 19.499999 25.999978" height="25.999979" width="19.5" y="0px" x="0px" id="Layer_1" version="1.1" inkscape:version="0.91 r13725" sodipodi:docname="_svg_icon_openid_connect.svg">
+    <sodipodi:namedview pagecolor="#ffffff" bordercolor="#666666" borderopacity="1" objecttolerance="10" gridtolerance="10" guidetolerance="10" inkscape:pageopacity="0" inkscape:pageshadow="2" inkscape:window-width="1863" inkscape:window-height="1176" id="namedview3358" showgrid="false" inkscape:zoom="2.4096926" inkscape:cx="-61.213405" inkscape:cy="12.999989" inkscape:window-x="57" inkscape:window-y="24" inkscape:window-maximized="1" inkscape:current-layer="Layer_1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0">
+    </sodipodi:namedview>
+    <metadata id="metadata6784">
+    <rdf:rdf>
+    <cc:work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage">
+    </dc:type><dc:title></dc:title></cc:work></rdf:rdf></metadata>
+    <defs id="defs6782"></defs>
+        <g id="g6743" transform="matrix(0.0648571,0,0,0.0648571,-9.5367432e-7,0)">
+        <g id="g6745"><g id="g6747">
+        <polygon id="polygon6749" points="300.661,200.44 200.44,100.22 200.44,300.661 " style="fill:#f16676"></polygon>
+        </g>
+        <g id="g6751">
+        <polygon id="polygon6753" points="0,100.22 100.221,0 100.221,200.44 " style="fill:#f16676">
+        </polygon></g></g>
+        <g id="g6755">
+        <polygon id="polygon6757" points="200.441,100.22 100.221,0 100.221,200.44 " style="fill:#ed1c24"></polygon></g>
+        <g id="g6759">
+        <polygon id="polygon6761" points="0,300.661 100.221,200.44 100.221,400.881 " style="fill:#f7acbc"></polygon></g>
+        <g id="g6763">
+        <linearGradient y2="300.7515" x2="199.6631" y1="199.5537" x1="100.2163" gradientUnits="userSpaceOnUse" id="SVGID_1_">
+        <stop id="stop6766" style="stop-color:#670000" offset="0"></stop>
+        <stop id="stop6768" style="stop-color:#710000" offset="0.0611"></stop>
+        <stop id="stop6770" style="stop-color:#A30B17" offset="0.3954"></stop>
+        <stop id="stop6772" style="stop-color:#CA1528" offset="0.6743"></stop>
+        <stop id="stop6774" style="stop-color:#E21931" offset="0.8838"></stop>
+        <stop id="stop6776" style="stop-color:#ED1B34" offset="1"></stop>
+        </linearGradient>
+        <polygon id="polygon6778" points="100.221,200.441 100.221,400.881 200.441,300.661 200.44,300.659 200.44,100.22 100.22,200.44 " style="fill:url(#SVGID_1_)">
+        </polygon></g></g>
+        </svg>

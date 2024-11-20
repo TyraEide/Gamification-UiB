@@ -1,0 +1,6 @@
+{% load static allauth %}
+
+<a href="{{ attrs.href }}" class="button login__sso-button login__sso-button-has-text" title="Log in with {{ attrs.name }}">
+    {% element logo url=attrs.logo %}{% endelement %}
+    <span class="login__sso-button__title">Log in with {{ attrs.name }}</span>
+</a>
