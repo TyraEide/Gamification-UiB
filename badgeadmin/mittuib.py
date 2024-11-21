@@ -12,7 +12,7 @@ def import_studentids():
     course_id = os.environ.get('COURSE_ID')
     authtoken = os.environ.get('AUTHTOKEN')
 
-    url = f'https://mitt.uib.no/api/v1/courses/{course_id}/students'
+    url = f'https://mitt.uib.no/api/v1/courses/{course_id}/users'
 
     try:
         # Make a GET request to the API endpoint using requests.get()

@@ -5,7 +5,7 @@ from util import run_select_students
 import mittuib
 from sites import gamification_site
 from gamification.admin import BadgeAdmin
-from gamification.gamification_changelist import GamificationChangeList
+from gamification.changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 from django.contrib.auth.decorators import login_required
 

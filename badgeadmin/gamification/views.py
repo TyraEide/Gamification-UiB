@@ -24,3 +24,9 @@ def index(request):
 def register_donetask(request):
     mittuib.register_donetask()
     return redirect(reverse('index'))
+
+def access_denied(request):
+    context = {
+        "title": "Access Denied"
+    }
+    return render(request, "gamification/access_denied.html", context)

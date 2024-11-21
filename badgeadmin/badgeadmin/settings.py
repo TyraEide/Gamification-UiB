@@ -142,11 +142,13 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-
 SOCIALACCOUNT_ONLY = True
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
-SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_AUTO_SIGNUP = True
+LOGIN_REDIRECT_URL = '/'
+SOCIALACCOUNT_ADAPTER = 'gamification.account.adapter.GamificationSocialAccountAdapter'
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/

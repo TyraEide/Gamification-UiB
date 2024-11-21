@@ -38,6 +38,18 @@ ul.login__sso-list {
     margin: 0px;
 }
 
+ul li.login__sso-list__item {
+    display: list-item;
+    margin-top: 10px;
+    list-style: none;
+}
+
+.login__sso-list li[title]::before {
+    content: attr(title);
+    display: block;
+    text-align: left;
+}
+
 .button.login__sso-button-has-text {
     display: flex;
     align-items: center;

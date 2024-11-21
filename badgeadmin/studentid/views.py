@@ -4,7 +4,7 @@ from gamification.models import StudentID
 import mittuib
 from gamification.admin import StudentIDAdmin
 from sites import gamification_site
-from gamification.gamification_changelist import GamificationChangeList
+from gamification.changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 import json
 from django.contrib.auth.decorators import login_required

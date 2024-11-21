@@ -5,7 +5,7 @@ from django.utils import timezone
 import mittuib
 from gamification.admin import EventAdmin
 from sites import gamification_site
-from gamification.gamification_changelist import GamificationChangeList
+from gamification.changelist import GamificationChangeList
 from django.contrib.admin.options import IncorrectLookupParameters
 import json
 from django.utils.dateparse import parse_datetime
