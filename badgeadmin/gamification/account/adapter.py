@@ -18,8 +18,6 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
         userid_feide = sociallogin.account.extra_data['https://n.feide.no/claims/eduPersonPrincipalName'].split('@')[0]
         if userid_feide:
             if StudentID.objects.filter(sid=userid_feide).exists():
-                student_id = StudentID.objects.get(sid=userid_feide)
-                Student.objects.create(student_id=student_id, student_discord_username='', student_total_points=0)
                 return super().save_user(request, sociallogin, form)
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
     
