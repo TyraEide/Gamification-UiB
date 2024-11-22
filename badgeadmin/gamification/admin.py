@@ -5,17 +5,6 @@ from django.template.response import TemplateResponse
 from sites import gamification_site
 from .models import Badge, StudentID, Student, HasBadge, Task, DoneTask, EventType, HasAttended, Event
 
-# Register your models here.
-admin.site.register(Badge)
-admin.site.register(Task)
-admin.site.register(StudentID)
-admin.site.register(Student)
-admin.site.register(HasBadge)
-admin.site.register(DoneTask)
-admin.site.register(EventType)
-admin.site.register(HasAttended)
-admin.site.register(Event)
-
 class BadgeAdmin(admin.ModelAdmin):
     list_display = ['badge_name', 'badge_points']
     search_fields = ['badge_name']
@@ -30,12 +19,23 @@ class EventAdmin(admin.ModelAdmin):
     list_filter = ['event_type']
 
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ['student_id', 'student_discord_username', 'student_total_points']
-    search_fields = ['student_id__sid', 'student_discord_username']
+    list_display = ['student_id', 'student_discord_id', 'student_total_points']
+    search_fields = ['student_id__sid', 'student_discord_id']
 
 class StudentIDAdmin(admin.ModelAdmin):
     list_display = ['sid', 'mittuib_id']
     search_fields = ['sid']
+
+# Register your models here.
+admin.site.register(Badge, BadgeAdmin)
+admin.site.register(Task)
+admin.site.register(StudentID, StudentIDAdmin)
+admin.site.register(Student, StudentAdmin)
+admin.site.register(HasBadge)
+admin.site.register(DoneTask)
+admin.site.register(EventType)
+admin.site.register(HasAttended)
+admin.site.register(Event, EventAdmin)
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)

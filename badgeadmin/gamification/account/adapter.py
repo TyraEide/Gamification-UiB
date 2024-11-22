@@ -1,10 +1,11 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from ..models import Student, StudentID
+from ..models import StudentID
 from django.urls import reverse
 from django.shortcuts import redirect
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 from allauth.core.exceptions import ImmediateHttpResponse
+from django.contrib.auth.models import Group
 
 User = get_user_model()
 
@@ -18,6 +19,10 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
         userid_feide = sociallogin.account.extra_data['https://n.feide.no/claims/eduPersonPrincipalName'].split('@')[0]
         if userid_feide:
             if StudentID.objects.filter(sid=userid_feide).exists():
-                return super().save_user(request, sociallogin, form)
+                user = super().save_user(request, sociallogin, form)
+                group, created = Group.objects.get_or_create(name="NoDiscord")
+                user.groups.add(group)
+                return user
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
-    
+
+
