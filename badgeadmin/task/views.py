@@ -31,13 +31,9 @@ def change_list(request):
         cl.formset = None
     except IncorrectLookupParameters:
         cl = None
-    is_popup = '_popup' in request.GET
-    title = "Select task to change"
     
     context = {
-        "is_popup": is_popup,
-        "is_nav_sidebar_enabled": True,
-        "title": title,
+        "title": "Select task to change",
         "cl": cl,
         "opts": Task._meta
         }
