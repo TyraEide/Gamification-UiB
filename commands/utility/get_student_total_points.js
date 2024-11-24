@@ -12,7 +12,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
         const student_id = interaction.options.getString('student');
-        db.get('SELECT student_total_points FROM badges_student WHERE student_id_id = ?', [student_id], (err, row) => {
+        db.get('SELECT student_total_points FROM gamification_student WHERE student_id_id = ?', [student_id], (err, row) => {
             if (err) {
                 console.error(err.message);
             }
