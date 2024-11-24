@@ -31,6 +31,7 @@ module.exports = {
                 }
             }
         } catch (err) {
+            interaction.editReply("An error occured when trying to alert the badges.")
             console.error(err);
         }
     }

@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
+const { fetchFirst } = require('../../sql');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -10,17 +11,25 @@ module.exports = {
                 .setDescription('Discord id of the student to get the total points for.')
         ),
     async execute(interaction) {
-        await interaction.deferReply();
-        const student_id = interaction.options.getString('student');
-        db.get('SELECT student_total_points FROM gamification_student WHERE student_id_id = ?', [student_id], (err, row) => {
-            if (err) {
-                console.error(err.message);
-            }
-            if (row) {
+        try {
+            await interaction.deferReply();
+            const student_id = interaction.options.getString('student');
+            const student = await fetchFirst(db, 'SELECT student_total_points FROM gamification_student WHERE student_id_id = ?', [student_id]);
+            if (student) {
                 interaction.editReply(`${row.student_total_points}`)
-            } else {
-                interaction.editReply(`No student with the id ${student_id} found.`);
             }
-        });
+            db.get('SELECT student_total_points FROM gamification_student WHERE student_id_id = ?', [student_id], (err, row) => {
+                if (err) {
+                    console.error(err.message);
+                }
+                if (row) {
+                    interaction.editReply(`${row.student_total_points}`)
+                } else {
+                    interaction.editReply(`No student with the id ${student_id} found.`);
+                }
+            });
+        } catch (err) {
+            console.error(err);
+        }
     }
 }

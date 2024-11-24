@@ -15,25 +15,30 @@ module.exports = {
                 .setMinValue(3)
         ),
     async execute(interaction) {
-        await interaction.deferReply();
-        const number = interaction.options.getInteger('number') ?? 3;
+        try {
+            await interaction.deferReply();
+            const number = interaction.options.getInteger('number') ?? 3;
 
-        const students = await fetchAll(db, 'SELECT student_discord_id, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
-        let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`
-        
-        for (let i = 0; i < students.length; i++) {
-            let student = students[i];
-            let emoji = ':medal:';
-            if (i == 0) {
-                emoji = ':first_place:';
-            } else if (i == 1) {
-                emoji = ':second_place:';
-            } else if (i == 2) {
-                emoji = ':third_place:';
+            const students = await fetchAll(db, 'SELECT student_discord_id, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
+            let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`
+            
+            for (let i = 0; i < students.length; i++) {
+                let student = students[i];
+                let emoji = ':medal:';
+                if (i == 0) {
+                    emoji = ':first_place:';
+                } else if (i == 1) {
+                    emoji = ':second_place:';
+                } else if (i == 2) {
+                    emoji = ':third_place:';
+                }
+                leaderboard += `\n${i+1}. ${emoji} **<@${student.student_discord_id}>** - ${student.student_total_points}`;
             }
-            leaderboard += `\n${i+1}. ${emoji} **<@${student.student_discord_id}>** - ${student.student_total_points}`;
-        }
 
-        await interaction.editReply(leaderboard);
+            await interaction.editReply(leaderboard);
+        } catch (err) {
+            interaction.editReply("An error occured when trying to generate the leaderboard.");
+            console.error(err);
+        }
     }
 }
