@@ -17,6 +17,11 @@ class StudentID(models.Model):
 
     def __str__(self):
         return self.sid
+    
+    class Meta:
+        permissions = [
+            ("import", "Can import from MittUiB")
+        ]
 
 class Student(models.Model):
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
@@ -70,8 +75,12 @@ class Event(models.Model):
 
     def __str__(self):
         return self.event_name
+    
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        permissions = [
+            ("import", "Can import from MittUiB")
+        ]
 
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)

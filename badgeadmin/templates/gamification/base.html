@@ -44,6 +44,9 @@
                 <strong>{% firstof user.get_short_name user.get_username %}</strong>.
             {% endblock %}
             {% block userlinks %}
+                {% if user.has_usable_password %}
+                <a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a> /
+                {% endif %}
                 <form id="logout-form" method="post" action="{% url 'account_logout' %}">
                     {% csrf_token %}
                     <button type="submit">{% translate 'Log out' %}</button>
