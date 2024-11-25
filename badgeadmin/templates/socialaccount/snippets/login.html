@@ -1,15 +1,6 @@
-{% load i18n %}
-{% load allauth %}
-{% load socialaccount %}
+{% load i18n allauth socialaccount%}
 {% get_providers as socialaccount_providers %}
 {% if socialaccount_providers %}
-    {% if not SOCIALACCOUNT_ONLY %}
-        {% element hr %}
-        {% endelement %}
-        {% element h2 %}
-            {% translate "Or use a third-party" %}
-        {% endelement %}
-    {% endif %}
     <div class="login__container">
         <div class="login__content">
             <div class="login__innerContent">
@@ -18,5 +9,6 @@
             </div>
         </div>
     </div>
+    <br class="clear">
     
 {% endif %}
