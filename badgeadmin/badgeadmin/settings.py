@@ -142,11 +142,12 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-SOCIALACCOUNT_ONLY = True
+SOCIALACCOUNT_ONLY = False
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_AUTO_SIGNUP = True
 LOGIN_REDIRECT_URL = '/'
+ACCOUNT_ADAPTER = 'gamification.account.adapter.GamificationAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'gamification.account.adapter.GamificationSocialAccountAdapter'
 
 
