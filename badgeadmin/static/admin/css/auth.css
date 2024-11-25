@@ -1,0 +1,74 @@
+/* allauth formatting */
+/* styling is taken from mitt.uib.no/login/canvas */
+
+.button {
+    font-size: 1rem;
+    line-height: 22px;
+}
+
+div.login {
+    display: flex;
+    justify-content: center;
+}
+
+div.login__container {
+    margin-top: 24px;
+}
+
+div.login__content {
+    width: 400px;
+    margin: 0 auto;
+    border: 5px solid transparent;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+div.log__innerContent {
+    padding-top: 24px;
+    border-radius: 5px;
+}
+
+div.login__sso {
+    clear: both;
+    text-align: center;
+}
+
+ul.login__sso-list {
+    padding: 0px;
+    margin: 0px;
+}
+
+ul li.login__sso-list__item {
+    display: list-item;
+    margin-top: 10px;
+    list-style: none;
+}
+
+.login__sso-list li[title]::before {
+    content: attr(title);
+    display: block;
+    text-align: left;
+}
+
+.button.login__sso-button-has-text {
+    display: flex;
+    align-items: center;
+}
+
+.button.login__sso-button {
+    padding: 12px 14px;
+    background: transparent;
+    color: white;
+    border: 1px solid transparent;
+    transition: all 0.5s;
+}
+
+a.button.login__sso-button {
+    background-color: #008EE2;
+}
+
+.login__sso-button__title {
+    color: white;
+    padding: 0 12px;
+}
+

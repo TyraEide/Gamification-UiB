@@ -1,6 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
-const { execute, fetchFirst, fetchAll } = require('../../sql');
+const { fetchAll } = require('../../utils/sql');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -15,31 +15,34 @@ module.exports = {
                 .setMinValue(3)
         ),
     async execute(interaction) {
-        await interaction.deferReply();
-        const number = interaction.options.getInteger('number') ?? 3;
+        try {
+            await interaction.deferReply();
+            const number = interaction.options.getInteger('number') ?? 3;
 
-        const students = await fetchAll(db, 'SELECT student_discordid, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
-        let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`
-        let student_ids = []
-        const members = await interaction.guild.members.fetch();
-        for (let student of students) {
-            let user = await members.find(member => member.user.username === `${student.student_discordid}`);
-            student_ids.push(user ? user.id : null);
-        }
-
-        for (let i = 0; i < students.length; i++) {
-            let student = students[i];
-            let emoji = ':medal:';
-            if (i == 0) {
-                emoji = ':first_place:';
-            } else if (i == 1) {
-                emoji = ':second_place:';
-            } else if (i == 2) {
-                emoji = ':third_place:';
+            const students = await fetchAll(db, 'SELECT student_discord_id, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
+            let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`;
+            const student_discord_ids = students.map(student => student.student_discord_id);
+            
+            let guild_members = await interaction.guild.members.fetch({user: student_discord_ids});
+            
+            for (let i = 0; i < students.length; i++) {
+                let user = guild_members.get(student_discord_ids[i]);
+                let total_points = students[i].student_total_points;
+                let emoji = ':medal:';
+                if (i == 0) {
+                    emoji = ':first_place:';
+                } else if (i == 1) {
+                    emoji = ':second_place:';
+                } else if (i == 2) {
+                    emoji = ':third_place:';
+                }
+                leaderboard += `\n${i+1}. ${emoji} **<@${user.id}>** - ${total_points}`;
             }
-            leaderboard += `\n${i+1}. ${emoji} **<@${student_ids[i]}>** - ${student.student_total_points}`;
-        }
 
-        await interaction.editReply(leaderboard);
+            await interaction.editReply(leaderboard);
+        } catch (err) {
+            interaction.editReply("An error occured when trying to generate the leaderboard.");
+            console.error(err);
+        }
     }
 }

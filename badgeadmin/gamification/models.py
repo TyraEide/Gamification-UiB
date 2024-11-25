@@ -17,10 +17,15 @@ class StudentID(models.Model):
 
     def __str__(self):
         return self.sid
+    
+    class Meta:
+        permissions = [
+            ("import", "Can import from MittUiB")
+        ]
 
 class Student(models.Model):
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
-    student_discord_username = models.CharField(max_length=32)
+    student_discord_id = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
@@ -68,8 +73,14 @@ class Event(models.Model):
     event_end = models.DateTimeField()
     event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
 
+    def __str__(self):
+        return self.event_name
+    
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        permissions = [
+            ("import", "Can import from MittUiB")
+        ]
 
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)

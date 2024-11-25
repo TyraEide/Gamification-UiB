@@ -1,0 +1,8 @@
+{% load static allauth %}
+
+<li class="login__sso-list__item" title="Log in or sign up with {{ attrs.name }}">
+    <a href="{{ attrs.href }}" class="button login__sso-button login__sso-button-has-text" title="Log in with {{ attrs.name }}">
+        {% element logo url=attrs.logo %}{% endelement %}
+        <span class="login__sso-button__title">Log in with {{ attrs.name }}</span>
+    </a>
+</li>
