@@ -14,6 +14,7 @@ module.exports = {
         // Get all unalerted badges from database
         try {
             const unalerted_badges = await fetchAll(db, 'SELECT * FROM gamification_hasbadge WHERE alerted = 0');
+            console.log(unalerted_badges);
             // Go through badges and alert students + set alerted = true in database
             if (unalerted_badges.length == 0) {
                 interaction.followUp(`No badges to alert.`);
