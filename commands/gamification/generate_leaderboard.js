@@ -21,11 +21,16 @@ module.exports = {
 
             const students = await fetchAll(db, 'SELECT student_discord_id, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
             let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`;
-            console.log(students.student_discord_id);
-            let student_discord_ids = await interaction.guild.members.fetch({user: students.student_discord_id});
+            let student_discord_ids = []
+            for (const student of students) {
+                student_discord_ids.push(student.student_discord_id)
+            }
+            console.log(student_discord_ids)
+
+            let student_discord_users = await interaction.guild.members.fetch({user: student_discord_ids});
             
             for (let i = 0; i < students.length; i++) {
-                let discord_id = student_discord_ids[i];
+                let discord_id = student_discord_users[i];
                 let total_points = students[i].student_total_points;
                 let emoji = ':medal:';
                 if (i == 0) {
