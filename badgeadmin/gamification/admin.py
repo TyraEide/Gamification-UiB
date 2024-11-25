@@ -24,6 +24,12 @@ class TaskAdmin(GamificationAdmin):
     list_display = ["task_name"]
     search_fields = ["task_name"]
 
+    def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
+        extra_context = {
+            "has_import_permission": request.user.has_perm("import")
+        }
+        return super().changelist_view(request, extra_context)
+
 class EventAdmin(GamificationAdmin):
     list_display = ["event_name", "event_type", "event_start", "event_end"]
     search_fields = ["event_name", "event_type__type_name"]

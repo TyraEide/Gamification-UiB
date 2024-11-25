@@ -36,13 +36,12 @@ def import_events(request):
                 "event_start": event["event_start"], 
                 "event_end": event["event_end"]
             } for event in events]
-        is_popup = '_popup' in request.GET
-        title = "Import events from MittUiB"
+
         context = {
-            "is_popup": is_popup,
-            "title": title,
+            "title": "Import events from MittUiB",
             "items": items,
             }
+        
         context.update(gamification_site.each_context(request))
         return render(request, "event/import.html", context)
     if request.method == 'POST':
@@ -51,9 +50,9 @@ def import_events(request):
             json_str = data_str.replace("'", '"')
             data = json.loads(json_str)
             Event.objects.get_or_create(
-                event_name=data['event_name'], 
-                event_start=parse_datetime(data['event_start']), 
-                event_end=parse_datetime(data['event_end']),
-                event_type=EventType.objects.get(type_name='Lecture'))
+                event_name=data["event_name"], 
+                event_start=parse_datetime(data["event_start"]), 
+                event_end=parse_datetime(data["event_end"]),
+                event_type=EventType.objects.get(type_name="Lecture"))
             
-        return redirect(reverse('event:change_list'))
+        return redirect(reverse("event:change_list"))
