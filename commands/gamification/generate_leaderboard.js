@@ -27,7 +27,6 @@ module.exports = {
             }
             
             let guild_members = await interaction.guild.members.fetch({user: student_discord_ids});
-            console.log(guild_members);
             
             for (let i = 0; i < students.length; i++) {
                 let user = guild_members[student_discord_ids[i]];
