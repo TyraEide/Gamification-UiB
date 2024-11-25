@@ -29,7 +29,7 @@ module.exports = {
             let guild_members = await interaction.guild.members.fetch({user: student_discord_ids});
             
             for (let i = 0; i < students.length; i++) {
-                let user = guild_members[student_discord_ids[i]];
+                let user = guild_members.get(student_discord_ids[i]);
                 console.log(user);
                 let total_points = students[i].student_total_points;
                 let emoji = ':medal:';
