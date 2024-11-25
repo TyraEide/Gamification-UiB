@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 import requests
 
 def verify_discord_user(username):

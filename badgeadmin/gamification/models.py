@@ -45,10 +45,15 @@ class HasBadge(models.Model):
 #TODO: Should you be able to create badges for a task that isn't registered in mitt yet?
 class Task(models.Model):
     task_name = models.CharField(max_length=200, unique=True)
-    task_mittuibid = models.CharField(max_length=16, blank=True, null=True)
+    task_mittuib_id = models.CharField(max_length=16, blank=True, null=True)
     
     def __str__(self):
         return self.task_name
+    
+    class Meta:
+        permissions = [
+            ("import", "Can import from MittUiB")
+        ]
     
 class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)

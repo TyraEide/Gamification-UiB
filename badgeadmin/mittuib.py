@@ -4,10 +4,8 @@ from dotenv import load_dotenv
 from gamification.models import Student, Task, DoneTask
 
 def import_studentids():
-    load_dotenv()
-    
-    course_id = os.environ.get("COURSE_ID")
-    authtoken = os.environ.get("AUTHTOKEN")
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/users"
 
     try:
@@ -41,10 +39,8 @@ def import_studentids():
         return None
     
 def register_donetask():
-    load_dotenv()
-
-    course_id = os.environ.get("COURSE_ID")
-    authtoken = os.environ.get("AUTHTOKEN")
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
 
     try:
@@ -84,10 +80,8 @@ def register_donetask():
         return None
 
 def import_events():
-    load_dotenv()
-    
-    course_id = os.environ.get("COURSE_ID")
-    authtoken = os.environ.get("AUTHTOKEN")
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/calendar_events/"
     
     try:
@@ -108,6 +102,37 @@ def import_events():
                             "event_name": event_name, 
                             "event_start": event_start, 
                             "event_end": event_end, 
+                        })
+                return result
+            else:
+                print("Error:", response.status_code)
+                return []
+        
+    except requests.exceptions.RequestException as e:
+        print("Error:", e)
+        return []
+
+def import_tasks():
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
+    url = f"https://mitt.uib.no/api/v1/courses/{course_id}/assignments"
+    
+    try:
+            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken})
+
+            if response.status_code == 200:
+                posts = response.json()
+                while "next" in response.links:
+                    response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
+                    posts += response.json()
+                result = []
+                for p in posts:
+                    task_name = p["name"]
+                    task_mittuib_id = p["id"]
+                    result.append(
+                        {
+                            "task_name": task_name, 
+                            "task_mittuib_id": task_mittuib_id,  
                         })
                 return result
             else:

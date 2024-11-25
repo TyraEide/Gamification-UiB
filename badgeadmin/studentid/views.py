@@ -4,8 +4,6 @@ from gamification.models import StudentID
 import mittuib
 from gamification.admin import StudentIDAdmin
 from sites import gamification_site
-from gamification.changelist import GamificationChangeList
-from django.contrib.admin.options import IncorrectLookupParameters
 import json
 from django.contrib.auth.decorators import login_required
 
@@ -48,8 +46,8 @@ def import_studentids(request):
             json_str = data_str.replace("'", '"')
             data = json.loads(json_str)
             StudentID.objects.get_or_create(
-                sid=data['sid'], 
-                mittuib_id=data['mittuib_id']
+                sid=data["sid"], 
+                mittuib_id=data["mittuib_id"]
             )
 
-        return redirect(reverse('studentid:change_list'))
+        return redirect(reverse("studentid:change_list"))
