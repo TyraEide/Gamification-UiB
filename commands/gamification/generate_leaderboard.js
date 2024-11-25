@@ -23,11 +23,12 @@ module.exports = {
             let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`;
             let student_discord_ids = []
             for (const student of students) {
-                student_discord_ids.push(student.student_discord_id)
+                student_discord_ids.push(student.student_discord_id);
             }
-            console.log(student_discord_ids)
-
+            console.log(student_discord_ids);
             let student_discord_users = await interaction.guild.members.fetch({user: student_discord_ids});
+            console.log(student_discord_users);
+
             
             for (let i = 0; i < students.length; i++) {
                 let discord_id = student_discord_users[i];
