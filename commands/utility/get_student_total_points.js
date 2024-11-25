@@ -15,10 +15,11 @@ module.exports = {
             await interaction.deferReply();
             const student_id = interaction.options.getString('student');
             const { student } = await fetchFirst(db, 'SELECT student_total_points FROM gamification_student WHERE student_id_id = ?', [student_id]);
+            console.log(student);
             if (student) {
-                interaction.editReply(`${student.student_total_points}`)
+                interaction.editReply(`${student.student_total_points}`);
             } else {
-                interaction.editReply('No student with that name.')
+                interaction.editReply('No student with that name.');
             }
         } catch (err) {
             console.error(err);
