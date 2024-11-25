@@ -33,7 +33,7 @@ module.exports = {
                 } else if (i == 2) {
                     emoji = ':third_place:';
                 }
-                leaderboard += `\n${i+1}. ${emoji} **<@${student_discord_id[i]}>** - ${student.student_total_points}`;
+                leaderboard += `\n${i+1}. ${emoji} **<@${student_discord_ids[i]}>** - ${student.student_total_points}`;
             }
 
             await interaction.editReply(leaderboard);
