@@ -21,7 +21,7 @@ module.exports = {
                 const query = `
                     SELECT gs.student_discord_id
                     FROM gamification_student gs
-                    JOIN gamification_studentid gsid IN gs.student_id_id = gsid.sid
+                    JOIN gamification_studentid gsid ON gs.student_id_id = gsid.sid
                     WHERE gsid.sid = ?
                 `
                 for (let unalerted_badge of unalerted_badges) {
