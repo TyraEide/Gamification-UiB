@@ -18,13 +18,18 @@ module.exports = {
             if (unalerted_badges.length == 0) {
                 interaction.followUp(`No badges to alert.`);
             } else {
-                const members = await interaction.guild.members.fetch();
+                const query = `
+                    SELECT gs.student_discord_id
+                    FROM gamification_student gs
+                    JOIN gamification_studentid gsid IN gs.student_id_id = gsid.sid
+                    WHERE gsid.sid = ?
+                `
                 for (let unalerted_badge of unalerted_badges) {
                     let student_id = unalerted_badge.student_id;
                     let badge_id = unalerted_badge.badge_id;
-                    let { student_discord_id } = await fetchFirst(db, 'SELECT student_discord_id FROM gamification_student WHERE student_id_id = ?', [student_id]);
+                    let { student_discord_id } = await fetchFirst(db, query, [student_id]);
                     let { badge_name } = await fetchFirst(db, 'SELECT badge_name FROM gamification_badge WHERE id = ?', [badge_id]);
-                    let user = await members.fetch(student_discord_id);
+                    let user = await members.fetch(student_discord_id).get("user");
                     await user.send(`Congratulations ${user.gobalName}, you just received the badge ${badge_name}. Keep up the good work! :partying_face:`);
                     
                     await execute(db, 'UPDATE gamification_hasbadge SET alerted = 1 WHERE student_id = ? AND badge_id = ?', [student_id, badge_id]);
