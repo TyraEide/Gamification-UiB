@@ -20,12 +20,12 @@ module.exports = {
             const number = interaction.options.getInteger('number') ?? 3;
 
             const students = await fetchAll(db, 'SELECT student_discord_id, student_total_points FROM gamification_student ORDER BY student_total_points DESC limit ?', [number]);
-            console.log(students);
-            let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`
-            let student_discord_ids = await interaction.guild.members.fetch({user: students.student_discord_id})
+            let leaderboard = `**:trophy: Top ${number} Leaderboard :trophy:\n**`;
+            let student_discord_ids = await interaction.guild.members.fetch({user: students.student_discord_id});
             
             for (let i = 0; i < students.length; i++) {
-                let student = students[i];
+                let discord_id = student_discord_ids[i];
+                let total_points = students[i].student_total_points;
                 let emoji = ':medal:';
                 if (i == 0) {
                     emoji = ':first_place:';
@@ -34,7 +34,7 @@ module.exports = {
                 } else if (i == 2) {
                     emoji = ':third_place:';
                 }
-                leaderboard += `\n${i+1}. ${emoji} **<@${student_discord_ids[i]}>** - ${student.student_total_points}`;
+                leaderboard += `\n${i+1}. ${emoji} **<@${discord_id}>** - ${total_points}`;
             }
 
             await interaction.editReply(leaderboard);
