@@ -1,6 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../utils/database');
-const { fetchFirst } = require('../../sql');
+const { fetchFirst } = require('../../utils/sql');
 
 module.exports = {
     data: new SlashCommandBuilder()
