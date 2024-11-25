@@ -25,13 +25,11 @@ module.exports = {
             for (const student of students) {
                 student_discord_ids.push(student.student_discord_id);
             }
-            console.log(student_discord_ids);
-            let student_discord_users = await interaction.guild.members.fetch({user: student_discord_ids});
-            console.log(student_discord_users);
-
+            
+            let guild_members = await interaction.guild.members.fetch({user: student_discord_ids});
             
             for (let i = 0; i < students.length; i++) {
-                let discord_id = student_discord_users[i];
+                let user = guild_members[i].user;
                 let total_points = students[i].student_total_points;
                 let emoji = ':medal:';
                 if (i == 0) {
@@ -41,7 +39,7 @@ module.exports = {
                 } else if (i == 2) {
                     emoji = ':third_place:';
                 }
-                leaderboard += `\n${i+1}. ${emoji} **<@${discord_id}>** - ${total_points}`;
+                leaderboard += `\n${i+1}. ${emoji} **<@${user.id}>** - ${total_points}`;
             }
 
             await interaction.editReply(leaderboard);
