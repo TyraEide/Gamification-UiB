@@ -26,6 +26,9 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                 return user
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
     
+    def is_open_for_signup(self, request, sociallogin):
+        return True
+    
 class GamificationAccountAdapter(DefaultAccountAdapter):
     
     def is_open_for_signup(self, request):
