@@ -29,10 +29,10 @@ def index(request):
                     
                     no_discord_group = Group.objects.get(name="NoDiscord")
                     student_group = Group.objects.get(name="Student")
-                    user.groups.remove(no_discord_group)
-                    user.groups.add(student_group)
                     
                     Student.objects.create(student_id=student_id, student_discord_id=discord_id)
+                    user.groups.remove(no_discord_group)
+                    user.groups.add(student_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {
