@@ -27,5 +27,7 @@ urlpatterns = [
     path('student/', include("student.urls")),
     path('studentid/', include("studentid.urls")),
     path('accounts/', include('allauth.urls')),
-    path('account/local/login/', auth_views.LoginView.as_view(template_name='account/local_login.html'), name='local_login'),
+    path('account/password_change/', auth_views.PasswordChangeView.as_view(template_name="account/password_change_form.html"), name='password_change'),
+    path('account/password_change/done/', auth_views.PasswordChangeDoneView.as_view(template_name="account/password_change_done.html"), name='password_change_done'),
+    path('account/local/login', auth_views.LoginView.as_view(template_name='account/local_login.html'), name='local_login'),
 ]
