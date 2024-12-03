@@ -8,13 +8,7 @@
     {% element h1 %}
         {% trans "Sign Up Closed" %}
     {% endelement %}
-    {% setvar link %}
-            <a href="{% url 'account_login' %}">
-            {% endsetvar %}
-            {% setvar end_link %}
-            </a>
-        {% endsetvar %}
     {% element p %}
-        {% blocktranslate %} Please {{ link }}signup via FEIDE.{{ end_link }} {% endblocktranslate %}
+        {% blocktranslate %} Signing up for this project is temporarily closed. {% endblocktranslate %}
     {% endelement %}
 {% endblock content %}

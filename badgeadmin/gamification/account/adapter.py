@@ -1,4 +1,5 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from allauth.socialaccount.models import SocialAccount
 from allauth.account.adapter import DefaultAccountAdapter
 from ..models import StudentID
 from django.urls import reverse
@@ -25,12 +26,3 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                 user.groups.add(group)
                 return user
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
-    
-    def is_open_for_signup(self, request, sociallogin):
-        return True
-    
-class GamificationAccountAdapter(DefaultAccountAdapter):
-    
-    def is_open_for_signup(self, request):
-        return False
-
