@@ -53,14 +53,14 @@ def register_donetask():
                     posts += response.json()
 
                 for p in posts:
-                    student_mittuibid = p["user_id"]
-                    task_mittuibid = p["assignment_id"]
+                    student_mittuib_id = p["user_id"]
+                    task_mittuib_id = p["assignment_id"]
 
                     if p["workflow_state"] != "unsubmitted":
                         try:
                             DoneTask.objects.update_or_create(
-                                student=Student.objects.get(student_id__mittuib_id=student_mittuibid), 
-                                task=Task.objects.get(task_mittuibid=task_mittuibid),
+                                student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
+                                task=Task.objects.get(task_mittuib_id=task_mittuib_id),
                                 defaults={
                                 "score": p["score"]
                                 }

@@ -26,8 +26,8 @@ def register_hasbadge(request):
         students = run_select_students(command=badge.badge_req_code)
         print("Students fetched:", students)
 
-        for student_sid in students:
-            student = Student.objects.get(student_sid=student_sid[0])
+        for student_id_id in students:
+            student = Student.objects.get(student_id_id=student_id_id)
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return redirect(reverse('badge:change_list'))
