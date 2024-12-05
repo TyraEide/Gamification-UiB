@@ -31,7 +31,7 @@ module.exports = {
                     let { student_discord_id } = await fetchFirst(db, query, [student_id]);
                     let { badge_name } = await fetchFirst(db, 'SELECT badge_name FROM gamification_badge WHERE id = ?', [badge_id]);
                     let user = await interaction.guild.members.fetch(student_discord_id);
-                    await user.send(`Congratulations ${user.gobalName}, you just received the badge ${badge_name}. Keep up the good work! :partying_face:`);
+                    await user.send(`Congratulations ${user.globalName}, you just received the badge ${badge_name}. Keep up the good work! :partying_face:`);
                     
                     await execute(db, 'UPDATE gamification_hasbadge SET alerted = 1 WHERE student_id = ? AND badge_id = ?', [student_id, badge_id]);
                 }
