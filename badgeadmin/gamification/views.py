@@ -5,6 +5,10 @@ from django.apps import apps
 from gamification.apps import GamificationConfig
 import mittuib
 from sites import gamification_site
+from .models import Event, EventType, StudentID, Task
+import json
+from django.utils.dateparse import parse_datetime
+
 
 app_name = GamificationConfig.name
 
@@ -14,7 +18,7 @@ def app_index(request):
     return gamification_site.app_index(request, app_name)
 
 @login_required
-def change_list(request, model_name: str):
+def changelist(request, model_name: str):
     model = apps.get_model(app_name, model_name)
     admin_class = gamification_site._registry.get(model)
 
@@ -33,6 +37,104 @@ def change(request, model_name, pk):
     admin_class = gamification_site._registry.get(model)
 
     return admin_class.change_view(request, pk)
+
+@login_required
+def history(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.history_view(request, pk)
+
+@login_required
+def import_events(request):
+    if request.method == 'GET':
+        events = mittuib.import_events()
+        items = [
+            {
+                "event_name": event["event_name"], 
+                "event_start": event["event_start"], 
+                "event_end": event["event_end"]
+            } for event in events]
+
+        context = {
+            "title": "Import events from MittUiB",
+            "items": items,
+            }
+        
+        context.update(gamification_site.each_context(request))
+        return render(request, "event/import.html", context)
+    if request.method == 'POST':
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            Event.objects.get_or_create(
+                event_name=data["event_name"], 
+                event_start=parse_datetime(data["event_start"]), 
+                event_end=parse_datetime(data["event_end"]),
+                event_type=EventType.objects.get(type_name="Lecture"))
+            
+        return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
+
+@login_required
+def import_task(request):
+    if request.method == "GET":
+        tasks = mittuib.import_tasks()
+        items = [
+            {
+                "task_name": task["task_name"],
+                "task_mittuib_id": task["task_mittuib_id"]
+            } for task in tasks
+        ]
+
+        context = {
+            "title": "Import tasks from MittUiB",
+            "items": items,
+        }
+        context.update(gamification_site.each_context(request))
+        return render(request, "task/import.html", context)
+    if request.method == "POST":
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            Task.objects.get_or_create(
+                task_name=data["task_name"], 
+                task_mittuib_id=data["task_mittuib_id"])
+
+    return redirect(reverse("gamification:changelist", kwargs={"model_name": "task"}))
+
+@login_required
+def import_studentid(request):
+    if request.method == 'GET':
+        studentids = mittuib.import_studentids()
+        items = [
+            {
+                "sid": studentid["sid"], 
+                "mittuib_id": studentid["mittuib_id"]
+            } for studentid in studentids]
+        is_popup = '_popup' in request.GET
+        title = "Import student IDs from MittUiB"
+        context = {
+            "is_popup": is_popup,
+            "title": title,
+            "items": items,
+            }
+        context.update(gamification_site.each_context(request))
+        return render(request, "studentid/import.html", context)
+    if request.method == 'POST':
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            StudentID.objects.get_or_create(
+                sid=data["sid"], 
+                mittuib_id=data["mittuib_id"]
+            )
+
+    return redirect(reverse("gamification:changelist", kwargs={"model_name": "studentid"}))
+
+
 
 @login_required
 def register_donetask(request):

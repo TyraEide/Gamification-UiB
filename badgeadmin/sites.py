@@ -12,7 +12,7 @@ class GamificationAdminSite(AdminSite):
             app["app_url"] = reverse(f"{app_name}:app_index")
             for model in app['models']:
                 if model['admin_url']:
-                    model['admin_url'] = reverse(f"{app_name}:change_list", kwargs={"model_name": model["object_name"].lower()})
+                    model['admin_url'] = reverse(f"{app_name}:changelist", kwargs={"model_name": model["object_name"].lower()})
                 if model['add_url']:
                     model['add_url'] = reverse(f"{app_name}:add", kwargs={"model_name": model["object_name"].lower()})
 
