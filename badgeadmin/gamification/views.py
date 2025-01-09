@@ -20,6 +20,19 @@ def change_list(request, model_name: str):
 
     return admin_class.changelist_view(request)
     
+@login_required
+def add(request, model_name):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.add_view(request)
+
+@login_required
+def change(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.change_view(request, pk)
 
 @login_required
 def register_donetask(request):

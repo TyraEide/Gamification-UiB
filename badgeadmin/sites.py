@@ -9,13 +9,12 @@ class GamificationAdminSite(AdminSite):
         app_list = super().get_app_list(request, app_label)
         for app in app_list:
             app_name = app["app_label"]
-            print(app_name+":app_index")
             app["app_url"] = reverse(f"{app_name}:app_index")
             for model in app['models']:
                 if model['admin_url']:
-                    model['admin_url'] = request.build_absolute_uri('/' + model['object_name'].lower() + '/')
+                    model['admin_url'] = reverse(f"{app_name}:change_list", kwargs={"model_name": model["object_name"].lower()})
                 if model['add_url']:
-                    model['add_url'] = request.build_absolute_uri('/' + model['object_name'].lower() + '/add/')
+                    model['add_url'] = reverse(f"{app_name}:add", kwargs={"model_name": model["object_name"].lower()})
 
         return app_list
     
