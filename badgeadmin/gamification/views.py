@@ -47,6 +47,13 @@ def history(request, model_name, pk):
     return admin_class.history_view(request, pk)
 
 @login_required
+def delete(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.delete_view(request, pk)
+
+@login_required
 def import_events(request):
     if request.method == 'GET':
         events = mittuib.import_events()

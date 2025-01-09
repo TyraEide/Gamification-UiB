@@ -19,6 +19,8 @@ class GamificationAdmin(admin.ModelAdmin):
     change_list_template = "gamification/change_list.html"
     change_form_template = "gamification/change_form.html"
     object_history_template = "gamification/object_history.html"
+    delete_confirmation_template = "gamification/delete_confirmation.html"
+    delete_selected_confirmation_template = "gamification/delete_selected_confirmation.html"
 
     def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
         if ("admin" in request.path):
