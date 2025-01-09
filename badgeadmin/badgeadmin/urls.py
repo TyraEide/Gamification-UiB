@@ -20,7 +20,8 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include("gamification.urls")),
+    path('', include("dashboard.urls")),
+    path('gamification/', include("gamification.urls")),
     path('badge/', include("badge.urls")),
     path('task/', include("task.urls")),
     path('event/', include("event.urls")),
