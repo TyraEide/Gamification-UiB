@@ -1,20 +1,5 @@
-{% extends "gamification/base_site.html" %}
+{% extends "gamification/import/import.html" %}
 {% load i18n static tags %}
-
-{% block extrastyle %}
-  {{ block.super }}
-  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
-  <script src="{% static 'admin/js/actions.js' %}"></script>
-  <script src="{% url 'admin:jsi18n' %}"></script>
-{% endblock %}
-
-{% block breadcrumbs %}
-<div class="breadcrumbs">
-  <a href="{% url 'index' %}">{% translate 'Home' %}</a>
-  &rsaquo; <a href="{% url 'studentid:change_list' %}">Student ID</a>
-  &rsaquo; {{ title }}
-</div>
-{% endblock %}
 
 {% block content %}
 <div id="content-main">

@@ -6,6 +6,7 @@ from gamification.apps import GamificationConfig
 import mittuib
 from sites import gamification_site
 from .models import Event, EventType, StudentID, Task
+from .admin import EventAdmin, TaskAdmin, StudentIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
 
@@ -59,10 +60,12 @@ def import_events(request):
         context = {
             "title": "Import events from MittUiB",
             "items": items,
+            "opts": EventAdmin(Event, gamification_site).opts,
+            "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request)
             }
         
         context.update(gamification_site.each_context(request))
-        return render(request, "event/import.html", context)
+        return render(request, "gamification/import/import_events.html", context)
     if request.method == 'POST':
         form_data = request.POST.getlist('_selected_action')
         for data_str in form_data:
@@ -90,9 +93,11 @@ def import_task(request):
         context = {
             "title": "Import tasks from MittUiB",
             "items": items,
+            "opts": TaskAdmin(Task, gamification_site).opts,
+            "has_view_permission": TaskAdmin(Task, gamification_site).has_view_permission(request),
         }
         context.update(gamification_site.each_context(request))
-        return render(request, "task/import.html", context)
+        return render(request, "gamification/import/import_tasks.html", context)
     if request.method == "POST":
         form_data = request.POST.getlist('_selected_action')
         for data_str in form_data:
@@ -119,9 +124,11 @@ def import_studentid(request):
             "is_popup": is_popup,
             "title": title,
             "items": items,
+            "opts": StudentIDAdmin(StudentID, gamification_site).opts,
+            "has_view_permission": StudentIDAdmin(StudentID, gamification_site).has_view_permission(request),
             }
         context.update(gamification_site.each_context(request))
-        return render(request, "studentid/import.html", context)
+        return render(request, "gamification/import/import_studentids.html", context)
     if request.method == 'POST':
         form_data = request.POST.getlist('_selected_action')
         for data_str in form_data:

@@ -35,12 +35,9 @@ ALLOWED_HOSTS = ['127.0.0.1', '158.37.65.8', '158.37.65.238', 'gbot.grelli.org',
 # Application definition
 
 INSTALLED_APPS = [
-    'badge.apps.BadgeConfig',
     'dashboard.apps.DashboardConfig',
     'gamification.apps.GamificationConfig',
     'task.apps.TaskConfig',
-    'event.apps.EventConfig',
-    'student.apps.StudentConfig',
     'studentid.apps.StudentidConfig',
     'django.contrib.admin',
     'django.contrib.auth',
