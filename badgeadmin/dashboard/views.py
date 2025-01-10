@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
-from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
+from django.db import transaction
 
 from allauth.socialaccount.models import SocialAccount
 
@@ -52,18 +52,19 @@ def verify_user(request):
             try :
                 discord_id = verify_discord_user(discord_username)
                 if (discord_id):
-                        user = request.user
-                        social_account = SocialAccount.objects.get(user=user)
-                        extra_data = social_account.extra_data
-                        feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
-                        student_id = StudentID.objects.get(sid=feide_id)
-                        
-                        no_discord_group = Group.objects.get(name="NoDiscord")
-                        student_group = Group.objects.get(name="Student")
-                        
-                        Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
-                        user.groups.remove(no_discord_group)
-                        user.groups.add(student_group)
+                        with transaction.atomic():
+                            user = request.user
+                            social_account = SocialAccount.objects.get(user=user)
+                            extra_data = social_account.extra_data
+                            feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
+                            student_id = StudentID.objects.get(sid=feide_id)
+                            
+                            no_discord_group = Group.objects.get(name="NoDiscord")
+                            student_group = Group.objects.get(name="Student")
+                            
+                            Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
+                            user.groups.remove(no_discord_group)
+                            user.groups.add(student_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {

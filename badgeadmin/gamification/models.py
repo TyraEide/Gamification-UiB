@@ -1,7 +1,6 @@
-from django.db import models
+from django.db import models, transaction
 from django.db.models import UniqueConstraint
 from django.contrib.auth.models import Group, User
-import logging
 
 # Create your models here.
 class Badge(models.Model):
@@ -36,23 +35,25 @@ class Student(models.Model):
     
     def save(self, *args, **kwargs):
         try:
-            super(Student, self).save(*args, **kwargs)
-            no_discord_group = Group.objects.get(name="NoDiscord")
-            student_group = Group.objects.get(name="Student")
-            self.user.groups.remove(no_discord_group)
-            self.user.groups.add(student_group)
-        except:
-            raise Exception("Could not save object.")
+            with transaction.atomic():
+                super(Student, self).save(*args, **kwargs)
+                no_discord_group = Group.objects.get(name="NoDiscord")
+                student_group = Group.objects.get(name="Student")
+                self.user.groups.remove(no_discord_group)
+                self.user.groups.add(student_group)
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
 
     def delete(self, using = ..., keep_parents = ...):
         try:
-            no_discord_group = Group.objects.get(name="NoDiscord")
-            student_group = Group.objects.get(name="Student")
-            self.user.groups.add(no_discord_group)
-            self.user.groups.remove(student_group)
-            super(Student, self).delete(using, keep_parents)
-        except:
-            raise Exception("Could not delete object.")
+            with transaction.atomic():
+                no_discord_group = Group.objects.get(name="NoDiscord")
+                student_group = Group.objects.get(name="Student")
+                self.user.groups.add(no_discord_group)
+                self.user.groups.remove(student_group)
+                super(Student, self).delete(using, keep_parents)
+        except Exception as e:
+            raise Exception(f"Could not delete object: {e}")
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
