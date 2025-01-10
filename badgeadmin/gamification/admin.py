@@ -1,20 +1,84 @@
 from typing import Any
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.admin.views.main import ChangeList
+from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
+from django.contrib.admin.options import BaseModelAdmin
 from django.template.response import TemplateResponse
+from django.utils.html import format_html
+from django.urls import reverse
+from django.http import HttpResponseRedirect
 from .changelist import GamificationChangeList
 from django.http import HttpRequest
 from sites import gamification_site
 from .models import Badge, StudentID, Student, HasBadge, Task, DoneTask, EventType, HasAttended, Event
+from urllib.parse import quote as urlquote
+from django.utils.translation import gettext as _
+
 
 class GamificationAdmin(admin.ModelAdmin):
-    change_list_template = ["gamification/change_list.html"]
+    change_list_template = "gamification/change_list.html"
+    change_form_template = "gamification/change_form.html"
+    object_history_template = "gamification/object_history.html"
+    delete_confirmation_template = "gamification/delete_confirmation.html"
+    delete_selected_confirmation_template = "gamification/delete_selected_confirmation.html"
 
     def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
         if ("admin" in request.path):
             self.change_list_template = None
             return ChangeList
         return GamificationChangeList
+    
+    
+    
+    def response_change(self, request, obj):
+        opts = self.opts
+        preserved_filters = self.get_preserved_filters(request)
+        preserved_qsl = self._get_preserved_qsl(request, preserved_filters)
+        msg_dict = {
+            "name": opts.verbose_name,
+            "obj": format_html('<a href="{}">{}</a>', urlquote(request.path), obj),
+        }
+        if "_addanother" in request.POST:
+            msg = format_html(
+                _(
+                    "The {name} “{obj}” was changed successfully. You may add another "
+                    "{name} below."
+                ),
+                **msg_dict,
+            )
+            self.message_user(request, msg, messages.SUCCESS)
+            redirect_url = reverse(
+                "%s:add" % opts.app_label,
+                kwargs={"model_name": opts.model_name},
+                current_app=self.admin_site.name,
+            )
+            redirect_url = add_preserved_filters(
+                {
+                    "preserved_filters": preserved_filters,
+                    "preserved_qsl": preserved_qsl,
+                    "opts": opts,
+                },
+                redirect_url,
+            )
+            return HttpResponseRedirect(redirect_url)
+        return super().response_change(request, obj)
+    
+    def _response_post_save(self, request, obj):
+        if self.has_view_permission(request) or self.has_add_permission(request):
+            post_url = reverse(
+                "%s:changelist" % self.opts.app_label,
+                kwargs={"model_name": self.opts.model_name},
+                current_app=self.admin_site.name,
+            )
+            preserved_filters = self.get_preserved_filters(request)
+            post_url = add_preserved_filters(
+                {"preserved_filters": preserved_filters, "opts": self.opts}, post_url
+            )
+        else:
+            post_url = reverse("index", current_app=self.admin_site.name)
+        return HttpResponseRedirect(post_url)
+
+
 
 class BadgeAdmin(GamificationAdmin):
     list_display = ["badge_name", "badge_points"]

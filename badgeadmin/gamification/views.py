@@ -1,87 +1,154 @@
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
-from sites import gamification_site
+from django.apps import apps
+from gamification.apps import GamificationConfig
 import mittuib
-from .account.forms import DiscordUsernameForm
-from .models import Student, StudentID
-from allauth.socialaccount.models import SocialAccount
-from discord import verify_discord_user
-from django.contrib.auth.models import Group
+from sites import gamification_site
+from .models import Event, EventType, StudentID, Task
+from .admin import EventAdmin, TaskAdmin, StudentIDAdmin
+import json
+from django.utils.dateparse import parse_datetime
 
+
+app_name = GamificationConfig.name
 
 # Create your views here.
 @login_required
-def index(request):
-    if request.method == "POST":
-        user = request.user
-        form = DiscordUsernameForm(request.POST)
-        if form.is_valid():
-            discord_username = form.cleaned_data["discord_username"]
-            try :
-                discord_id = verify_discord_user(discord_username)
-                if (discord_id):
-                    print(discord_id)
-                    social_account = SocialAccount.objects.get(user=user)
-                    extra_data = social_account.extra_data
-                    feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
-                    student_id = StudentID.objects.get(sid=feide_id)
-                    
-                    no_discord_group = Group.objects.get(name="NoDiscord")
-                    student_group = Group.objects.get(name="Student")
-                    
-                    Student.objects.create(student_id=student_id, student_discord_id=discord_id)
-                    user.groups.remove(no_discord_group)
-                    user.groups.add(student_group)
-                else:
-                    form = DiscordUsernameForm()
-                    context = {
-                        "title": "Could not find user",
-                        "message": """
-                                    We could not find your user. 
-                                    Please make sure you wrote the correct name,
-                                    and make sure that you have joined the discord server.
-                                    If Discord is down, you may have to wait for a bit before trying again.
-                                    """,
-                        "form": form
-                    }
-                    return render(request, "gamification/claim_discord_user.html", context)
-            except Exception as e:
-                print("Error: ", e)
-                context = {
-                "title": "Error occured",
-                "message": """
-                            There was an error when trying to verify your username.
-                            Please wait a minute and try again.
-                            If the error persists, please contact the site administration.
-                            """,
-                "form": form,
-            }
-                return render(request, "gamification/claim_discord_user.html", context)
-        return redirect(reverse("index"))
-    
-    elif request.method == "GET":
-        user = request.user
-        if (user.groups.filter(name="NoDiscord").exists()):
-            form = DiscordUsernameForm()
-            context = {
-                "title": "Finish registration",
-                "message": """
-                            You have not finished registration! 
-                            Please submit your discord username to start receiving badges and points.""",
-                "form": form,
-            }
+def app_index(request):
+    return gamification_site.app_index(request, app_name)
 
-            context.update(gamification_site.each_context(request))
-            return render(request, "gamification/claim_discord_user.html", context)
-            
+@login_required
+def changelist(request, model_name: str):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.changelist_view(request)
+    
+@login_required
+def add(request, model_name):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.add_view(request)
+
+@login_required
+def change(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.change_view(request, pk)
+
+@login_required
+def history(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.history_view(request, pk)
+
+@login_required
+def delete(request, model_name, pk):
+    model = apps.get_model(app_name, model_name)
+    admin_class = gamification_site._registry.get(model)
+
+    return admin_class.delete_view(request, pk)
+
+@login_required
+def import_events(request):
+    if request.method == 'GET':
+        events = mittuib.import_events()
+        items = [
+            {
+                "event_name": event["event_name"], 
+                "event_start": event["event_start"], 
+                "event_end": event["event_end"]
+            } for event in events]
+
         context = {
-            "title": "Home",
-            "app_list": gamification_site.get_app_list(request)
+            "title": "Import events from MittUiB",
+            "items": items,
+            "opts": EventAdmin(Event, gamification_site).opts,
+            "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request)
+            }
+        
+        context.update(gamification_site.each_context(request))
+        return render(request, "gamification/import/import_events.html", context)
+    if request.method == 'POST':
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            Event.objects.get_or_create(
+                event_name=data["event_name"], 
+                event_start=parse_datetime(data["event_start"]), 
+                event_end=parse_datetime(data["event_end"]),
+                event_type=EventType.objects.get(type_name="Lecture"))
+            
+        return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
+
+@login_required
+def import_task(request):
+    if request.method == "GET":
+        tasks = mittuib.import_tasks()
+        items = [
+            {
+                "task_name": task["task_name"],
+                "task_mittuib_id": task["task_mittuib_id"]
+            } for task in tasks
+        ]
+
+        context = {
+            "title": "Import tasks from MittUiB",
+            "items": items,
+            "opts": TaskAdmin(Task, gamification_site).opts,
+            "has_view_permission": TaskAdmin(Task, gamification_site).has_view_permission(request),
         }
         context.update(gamification_site.each_context(request))
-        
-        return render(request, "gamification/index.html", context)
+        return render(request, "gamification/import/import_tasks.html", context)
+    if request.method == "POST":
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            Task.objects.get_or_create(
+                task_name=data["task_name"], 
+                task_mittuib_id=data["task_mittuib_id"])
+
+    return redirect(reverse("gamification:changelist", kwargs={"model_name": "task"}))
+
+@login_required
+def import_studentid(request):
+    if request.method == 'GET':
+        studentids = mittuib.import_studentids()
+        items = [
+            {
+                "sid": studentid["sid"], 
+                "mittuib_id": studentid["mittuib_id"]
+            } for studentid in studentids]
+        is_popup = '_popup' in request.GET
+        title = "Import student IDs from MittUiB"
+        context = {
+            "is_popup": is_popup,
+            "title": title,
+            "items": items,
+            "opts": StudentIDAdmin(StudentID, gamification_site).opts,
+            "has_view_permission": StudentIDAdmin(StudentID, gamification_site).has_view_permission(request),
+            }
+        context.update(gamification_site.each_context(request))
+        return render(request, "gamification/import/import_studentids.html", context)
+    if request.method == 'POST':
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            StudentID.objects.get_or_create(
+                sid=data["sid"], 
+                mittuib_id=data["mittuib_id"]
+            )
+
+    return redirect(reverse("gamification:changelist", kwargs={"model_name": "studentid"}))
+
+
 
 @login_required
 def register_donetask(request):

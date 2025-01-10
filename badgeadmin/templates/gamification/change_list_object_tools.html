@@ -1,9 +1,9 @@
-{% load i18n app_urls admin_urls %}
+{% load i18n admin_urls gamification_urls %}
 
 {% block object-tools-items %}
   {% if has_add_permission %}
   <li>
-    {% url cl.opts|app_urlname:'add' as add_url %}
+    {% url cl.opts|gamification_urlname:'add' model_name=opts.model_name as add_url %}
     <a href="{% add_preserved_filters add_url is_popup to_field %}" class="addlink">
       {% blocktranslate with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktranslate %}
     </a>
@@ -11,7 +11,7 @@
   {% endif %}
   {% if has_import_permission %}
   <li>
-    {% url cl.opts|app_urlname:'import' as import_url %}
+    {% url cl.opts|gamification_import_urlname:opts.model_name as import_url %}
     <a href="{% add_preserved_filters import_url is_popup to_field %}" class="addlink">
       {% blocktranslate with cl.opts.verbose_name as name %}Import {{ name }} from MittUiB{% endblocktranslate %}
     </a>

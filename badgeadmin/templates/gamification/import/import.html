@@ -1,0 +1,18 @@
+{% extends "gamification/base_site.html" %}
+{% load i18n static tags gamification_urls %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+  <script src="{% static 'admin/js/actions.js' %}"></script>
+  <script src="{% url 'admin:jsi18n' %}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <a href="{% url opts|gamification_urlname:'app_index' %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; {% if has_view_permission %}<a href="{% url opts|gamification_urlname:'changelist' model_name=opts.model_name %}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}{{ opts.verbose_name_plural|capfirst }}{% endif %}
+    &rsaquo; Import {{ opts.model_name }}s
+</div>
+{% endblock %}

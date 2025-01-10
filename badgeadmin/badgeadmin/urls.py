@@ -20,12 +20,8 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include("gamification.urls")),
-    path('badge/', include("badge.urls")),
-    path('task/', include("task.urls")),
-    path('event/', include("event.urls")),
-    path('student/', include("student.urls")),
-    path('studentid/', include("studentid.urls")),
+    path('', include("dashboard.urls")),
+    path('gamification/', include("gamification.urls")),
     path('accounts/', include('allauth.urls')),
     path('accounts/password_change/', auth_views.PasswordChangeView.as_view(template_name="account/password_change_form.html"), name='password_change'),
     path('accounts/password_change/done/', auth_views.PasswordChangeDoneView.as_view(template_name="account/password_change_done.html"), name='password_change_done'),
