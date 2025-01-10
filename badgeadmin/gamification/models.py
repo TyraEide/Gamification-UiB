@@ -1,5 +1,6 @@
-from django.db import models
+from django.db import models, transaction
 from django.db.models import UniqueConstraint
+from django.contrib.auth.models import Group, User
 
 # Create your models here.
 class Badge(models.Model):
@@ -24,12 +25,35 @@ class StudentID(models.Model):
         ]
 
 class Student(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
     student_discord_id = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
         return f"{self.student_id}"
+    
+    def save(self, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                super(Student, self).save(*args, **kwargs)
+                no_discord_group = Group.objects.get(name="NoDiscord")
+                student_group = Group.objects.get(name="Student")
+                self.user.groups.remove(no_discord_group)
+                self.user.groups.add(student_group)
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
+
+    def delete(self, using = ..., keep_parents = ...):
+        try:
+            with transaction.atomic():
+                no_discord_group = Group.objects.get(name="NoDiscord")
+                student_group = Group.objects.get(name="Student")
+                self.user.groups.add(no_discord_group)
+                self.user.groups.remove(student_group)
+                super(Student, self).delete(using, keep_parents)
+        except Exception as e:
+            raise Exception(f"Could not delete object: {e}")
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
