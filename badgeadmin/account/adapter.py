@@ -19,7 +19,8 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
         if userid_feide:
             if StudentID.objects.filter(sid=userid_feide).exists():
                 user = super().save_user(request, sociallogin, form)
-                group, created = Group.objects.get_or_create(name="NoDiscord")
+                group = Group.objects.get(name="NoDiscord")
                 user.groups.add(group)
                 return user
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
+    # TODO: save users for group leaders and teachers

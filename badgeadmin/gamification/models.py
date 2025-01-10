@@ -1,5 +1,7 @@
 from django.db import models
 from django.db.models import UniqueConstraint
+from django.contrib.auth.models import Group, User
+import logging
 
 # Create your models here.
 class Badge(models.Model):
@@ -24,12 +26,33 @@ class StudentID(models.Model):
         ]
 
 class Student(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
     student_discord_id = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
 
     def __str__(self):
         return f"{self.student_id}"
+    
+    def save(self, *args, **kwargs):
+        try:
+            super(Student, self).save(*args, **kwargs)
+            no_discord_group = Group.objects.get(name="NoDiscord")
+            student_group = Group.objects.get(name="Student")
+            self.user.groups.remove(no_discord_group)
+            self.user.groups.add(student_group)
+        except:
+            raise Exception("Could not save object.")
+
+    def delete(self, using = ..., keep_parents = ...):
+        try:
+            no_discord_group = Group.objects.get(name="NoDiscord")
+            student_group = Group.objects.get(name="Student")
+            self.user.groups.add(no_discord_group)
+            self.user.groups.remove(student_group)
+            super(Student, self).delete(using, keep_parents)
+        except:
+            raise Exception("Could not delete object.")
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)

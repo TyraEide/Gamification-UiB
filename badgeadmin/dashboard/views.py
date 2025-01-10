@@ -29,6 +29,9 @@ def index(request):
     
 @login_required
 def verify_user(request):
+    user = request.user
+    if not user.groups.filter(name="NoDiscord").exists():
+        return redirect("index")
     if request.method == "GET":
             form = DiscordUsernameForm()
             context = {
@@ -43,24 +46,24 @@ def verify_user(request):
             return render(request, "gamification/claim_discord_user.html", context)
     
     elif request.method == "POST":
-        print("post")
         form = DiscordUsernameForm(request.POST)
         if form.is_valid():
             discord_username = form.cleaned_data["discord_username"]
             try :
                 discord_id = verify_discord_user(discord_username)
                 if (discord_id):
-                    social_account = SocialAccount.objects.get(user=user)
-                    extra_data = social_account.extra_data
-                    feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
-                    student_id = StudentID.objects.get(sid=feide_id)
-                    
-                    no_discord_group = Group.objects.get(name="NoDiscord")
-                    student_group = Group.objects.get(name="Student")
-                    
-                    Student.objects.create(student_id=student_id, student_discord_id=discord_id)
-                    user.groups.remove(no_discord_group)
-                    user.groups.add(student_group)
+                        user = request.user
+                        social_account = SocialAccount.objects.get(user=user)
+                        extra_data = social_account.extra_data
+                        feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
+                        student_id = StudentID.objects.get(sid=feide_id)
+                        
+                        no_discord_group = Group.objects.get(name="NoDiscord")
+                        student_group = Group.objects.get(name="Student")
+                        
+                        Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
+                        user.groups.remove(no_discord_group)
+                        user.groups.add(student_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {

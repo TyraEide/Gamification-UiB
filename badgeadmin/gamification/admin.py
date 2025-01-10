@@ -22,13 +22,31 @@ class GamificationAdmin(admin.ModelAdmin):
     delete_confirmation_template = "gamification/delete_confirmation.html"
     delete_selected_confirmation_template = "gamification/delete_selected_confirmation.html"
 
-    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
+    def changelist_view(self, request, extra_context=None):
         if ("admin" in request.path):
             self.change_list_template = None
+        return super().changelist_view(request, extra_context)
+    
+    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
+        if ("admin" in request.path):
             return ChangeList
         return GamificationChangeList
     
+    def changeform_view(self, request, object_id=None, form_url=None, extra_context=None):
+        if ("admin" in request.path):
+            self.change_form_template = None
+        return super().changeform_view(request, object_id, form_url, extra_context)
     
+    def history_view(self, request, object_id, extra_context=None):
+        if ("admin" in request.path):
+            self.object_history_template = None
+        return super().history_view(request, object_id, extra_context)
+    
+    def delete_view(self, request, object_id, extra_context=None):
+        if ("admin" in request.path):
+            self.delete_confirmation_template = None
+            self.delete_selected_confirmation_template = None
+        return super().delete_view(request, object_id, extra_context)
     
     def response_change(self, request, obj):
         opts = self.opts
@@ -78,8 +96,6 @@ class GamificationAdmin(admin.ModelAdmin):
             post_url = reverse("index", current_app=self.admin_site.name)
         return HttpResponseRedirect(post_url)
 
-
-
 class BadgeAdmin(GamificationAdmin):
     list_display = ["badge_name", "badge_points"]
     search_fields = ["badge_name"]
@@ -106,8 +122,8 @@ class EventAdmin(GamificationAdmin):
         return super().changelist_view(request, extra_context)
 
 class StudentAdmin(GamificationAdmin):
-    list_display = ["student_id", "student_discord_id", "student_total_points"]
-    search_fields = ["student_id__sid", "student_discord_id"]
+    list_display = ["student_id", "user", "student_discord_id", "student_total_points"]
+    search_fields = ["student_id__sid", "user__username", "student_discord_id"]
 
 class StudentIDAdmin(GamificationAdmin):
     list_display = ["sid", "mittuib_id"]
