@@ -1,5 +1,5 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from ..models import StudentID
+from gamification.models import StudentID
 from django.urls import reverse
 from django.shortcuts import redirect
 from django.contrib.auth import get_user_model

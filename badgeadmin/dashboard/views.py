@@ -15,15 +15,41 @@ from gamification.models import StudentID, Student
 # Create your views here.
 @login_required
 def index(request):
-    if request.method == "POST":
-        user = request.user
+    user = request.user
+    if (user.groups.filter(name="NoDiscord").exists()):
+        return redirect("verification")
+        
+    context = {
+        "title": "Home",
+        "app_list": gamification_site.get_app_list(request)
+    }
+    context.update(gamification_site.each_context(request))
+    
+    return render(request, "gamification/index.html", context)
+    
+@login_required
+def verify_user(request):
+    if request.method == "GET":
+            form = DiscordUsernameForm()
+            context = {
+                "title": "Finish registration",
+                "message": """
+                            You have not finished registration! 
+                            Please submit your discord username to start receiving badges and points.""",
+                "form": form,
+            }
+
+            context.update(gamification_site.each_context(request))
+            return render(request, "gamification/claim_discord_user.html", context)
+    
+    elif request.method == "POST":
+        print("post")
         form = DiscordUsernameForm(request.POST)
         if form.is_valid():
             discord_username = form.cleaned_data["discord_username"]
             try :
                 discord_id = verify_discord_user(discord_username)
                 if (discord_id):
-                    print(discord_id)
                     social_account = SocialAccount.objects.get(user=user)
                     extra_data = social_account.extra_data
                     feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
@@ -58,29 +84,6 @@ def index(request):
                             If the error persists, please contact the site administration.
                             """,
                 "form": form,
-            }
+                }
                 return render(request, "gamification/claim_discord_user.html", context)
-        return redirect(reverse("index"))
-    
-    elif request.method == "GET":
-        user = request.user
-        if (user.groups.filter(name="NoDiscord").exists()):
-            form = DiscordUsernameForm()
-            context = {
-                "title": "Finish registration",
-                "message": """
-                            You have not finished registration! 
-                            Please submit your discord username to start receiving badges and points.""",
-                "form": form,
-            }
-
-            context.update(gamification_site.each_context(request))
-            return render(request, "gamification/claim_discord_user.html", context)
-            
-        context = {
-            "title": "Home",
-            "app_list": gamification_site.get_app_list(request)
-        }
-        context.update(gamification_site.each_context(request))
-        
-        return render(request, "gamification/index.html", context)
+        return redirect("index")

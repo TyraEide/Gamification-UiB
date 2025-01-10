@@ -143,7 +143,7 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_AUTO_SIGNUP = True
 LOGIN_REDIRECT_URL = '/'
-SOCIALACCOUNT_ADAPTER = 'gamification.account.adapter.GamificationSocialAccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'account.adapter.GamificationSocialAccountAdapter'
 
 
 # Internationalization
