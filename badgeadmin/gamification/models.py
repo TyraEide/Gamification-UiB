@@ -27,7 +27,7 @@ class StaffID(models.Model):
     
     class Meta:
         permissions = [
-            ("import", "Can import staff id from MittUiB")
+            ("import_staffid", "Can import staff id from MittUiB")
         ]
 
 class StudentID(models.Model):
@@ -39,7 +39,7 @@ class StudentID(models.Model):
     
     class Meta:
         permissions = [
-            ("import", "Can import student id from MittUiB")
+            ("import_studentid", "Can import student id from MittUiB")
         ]
 
 class Student(models.Model):
@@ -102,7 +102,7 @@ class Task(models.Model):
     
     class Meta:
         permissions = [
-            ("import", "Can import task from MittUiB")
+            ("import_task", "Can import task from MittUiB")
         ]
     
 class DoneTask(models.Model):
@@ -134,7 +134,7 @@ class Event(models.Model):
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
         permissions = [
-            ("import", "Can import event from MittUiB")
+            ("import_event", "Can import event from MittUiB")
         ]
 
 class HasAttended(models.Model):

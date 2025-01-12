@@ -44,7 +44,7 @@ def initialize_groups(sender, **kwargs):
                                 group_perms = Permission.objects.filter(content_type=content_type)
                                 
                             else:
-                                group_perms = Permission.objects.filter(content_type=content_type, codename=f"{perm}_{model_name.lower()}")
+                                group_perms = Permission.objects.filter(content_type=content_type, codename=f"{perm}_{model_name.lower()}")  
                             group.permissions.add(*group_perms)
         except Exception as e:
             raise Exception(f"Could not create groups {group_name}: {e}")

@@ -2,7 +2,6 @@ from typing import Any
 from django.contrib import admin, messages
 from django.contrib.admin.views.main import ChangeList
 from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
-from django.contrib.admin.options import BaseModelAdmin
 from django.template.response import TemplateResponse
 from django.utils.html import format_html
 from django.urls import reverse
@@ -119,7 +118,7 @@ class TaskAdmin(GamificationAdmin):
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("import")
+            "has_import_permission": request.user.has_perm("gamification.import_task")
         }
         return super().changelist_view(request, extra_context)
 
@@ -130,7 +129,7 @@ class EventAdmin(GamificationAdmin):
     
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("import")
+            "has_import_permission": request.user.has_perm("gamification.import_event")
         }
         return super().changelist_view(request, extra_context)
 
@@ -144,8 +143,10 @@ class StudentIDAdmin(GamificationAdmin):
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("import")
+            "has_import_permission": request.user.has_perm("gamificaiton.import_studentid")
         }
+        for perm in request.user.get_all_permissions():
+            print(perm)
         return super().changelist_view(request, extra_context)
 
 class StaffIDAdmin(GamificationAdmin):
@@ -154,7 +155,7 @@ class StaffIDAdmin(GamificationAdmin):
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("import")
+            "has_import_permission": request.user.has_perm("gamification.import_staffid")
         }
         return super().changelist_view(request, extra_context)
 

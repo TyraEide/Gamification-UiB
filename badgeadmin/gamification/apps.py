@@ -22,9 +22,9 @@ class GamificationConfig(AppConfig):
             "EventType": {"ALL"},
             "Task": {"ALL"},
             "Student": {"add", "change", "view"},
-            "StudentID": {"add", "view"},
+            "StudentID": {"add", "view", "import"},
             "StaffRole": {"view"},
-            "StaffID": {"view"},
+            "StaffID": {"view"}, 
         },
         "TA": {
             "Badge": {"view"},
