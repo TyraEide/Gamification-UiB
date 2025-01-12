@@ -1,5 +1,5 @@
 from django.db import models, transaction
-from django.db.models import UniqueConstraint
+from django.db.models import UniqueConstraint, F
 from django.contrib.auth.models import Group, User
 
 # Create your models here.
@@ -62,6 +62,14 @@ class HasBadge(models.Model):
 
     def __str__(self):
         return f"{self.student}_{self.badge}"
+    
+    def save(self, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                super(HasBadge, self).save(*args, **kwargs)
+                Student.objects.filter(student_id=self.student.student_id).update(student_total_points=F("student_total_points") + self.badge.badge_points)
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
     
     class Meta:
         UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
