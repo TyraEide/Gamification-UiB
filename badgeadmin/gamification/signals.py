@@ -45,6 +45,7 @@ def initialize_groups(sender, **kwargs):
 
 def create_staff_roles(sender, **kwargs):
     """
-    Creates gamification.models.StaffRole objects for teacher and ta.
+    Creates gamification.models.StaffRole objects for the roles specified in the Gamification.staff_roles set.
     """
-    return True
+    for role_name in GamificationConfig.staff_roles:
+        StaffRole.objects.get_or_create(role=role_name)
