@@ -5,10 +5,11 @@ from django.apps import apps
 from gamification.apps import GamificationConfig
 import mittuib
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
+from util import run_select_students
 
 
 app_name = GamificationConfig.name
@@ -146,14 +147,27 @@ def import_studentid(request):
                 mittuib_id=data["mittuib_id"]
             )
 
-    return redirect(reverse("gamification:changelist", kwargs={"model_name": "studentid"}))
+    return redirect("gamification:changelist", "studentid")
 
 
 
 @login_required
 def register_donetask(request):
     mittuib.register_donetask()
-    return redirect(reverse('index'))
+    return redirect("gamification:changelist", "donetask")
+
+@login_required
+def register_hasbadge(request):
+    badges = Badge.objects.all()
+
+    for badge in badges:
+        students = run_select_students(command=badge.badge_req_code)
+
+        for student_id_id in students:
+            student = Student.objects.get(student_id_id=student_id_id)
+            HasBadge.objects.get_or_create(student=student, badge=badge)
+
+    return redirect("gamification:changelist", "badge")
 
 def access_denied(request):
     context = {

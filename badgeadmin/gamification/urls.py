@@ -5,14 +5,15 @@ app_name = "gamification"
 
 urlpatterns = [
     path("", views.app_index, name="app_index"),
+    path("event/import/", views.import_events, name="import_event"),
+    path("task/import/", views.import_task, name="import_task"),
+    path("studentid/import/", views.import_studentid, name="import_studentid"),
+    path("register_donetask/", views.register_donetask, name="register_donetask"),
+    path("register_hasbadge/", views.register_hasbadge, name="register_hasbadge"),
+    path("access_denied/", views.access_denied, name="access_denied"),
     path("<str:model_name>/", views.changelist, name="changelist"),
     path("<str:model_name>/add/", views.add, name="add"),
     path("<str:model_name>/<str:pk>/change/", views.change, name="change"),
     path("<str:model_name>/<str:pk>/history/", views.history, name="history"),
     path("<str:model_name>/<str:pk>/delete/", views.delete, name="delete"),
-    path("event/import/", views.import_events, name="import_event"),
-    path("task/import/", views.import_task, name="import_task"),
-    path("studentid/import/", views.import_studentid, name="import_studentid"),
-    path('register_donetask', views.register_donetask, name="register_donetask"),
-    path('access_denied', views.access_denied, name="access_denied")
 ]
