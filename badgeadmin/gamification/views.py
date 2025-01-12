@@ -5,8 +5,8 @@ from django.apps import apps
 from gamification.apps import GamificationConfig
 import mittuib
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge
-from .admin import EventAdmin, TaskAdmin, StudentIDAdmin
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID
+from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students
@@ -120,7 +120,7 @@ def import_task(request):
 @login_required
 def import_studentid(request):
     if request.method == 'GET':
-        studentids = mittuib.import_users("student_view")
+        studentids = mittuib.import_users(["student_view"])
         items = [
             {
                 "sid": studentid["sid"], 
@@ -149,7 +149,41 @@ def import_studentid(request):
 
     return redirect("gamification:changelist", "studentid")
 
+@login_required
+def import_staffid(request):
+    if request.method == 'GET':
+        roles = list(StaffRole.objects.all().values_list(flat=True))
+        roles = [role.lower() for role in roles]
+        staffids = mittuib.import_users(roles)
+        items = [
+            {
+                "name": staffid["name"],
+                "sid": staffid["sid"], 
+                "mittuib_id": staffid["mittuib_id"],
+                "role": staffid["role"]
+            } for staffid in staffids]
+        is_popup = '_popup' in request.GET
+        title = "Import staff IDs from MittUiB"
+        context = {
+            "is_popup": is_popup,
+            "title": title,
+            "items": items,
+            "opts": StaffIDAdmin(StaffID, gamification_site).opts,
+            "has_view_permission": StaffIDAdmin(StaffID, gamification_site).has_view_permission(request),
+            }
+        context.update(gamification_site.each_context(request))
+        return render(request, "gamification/import/import_staffids.html", context)
+    if request.method == 'POST':
+        form_data = request.POST.getlist('_selected_action')
+        for data_str in form_data:
+            json_str = data_str.replace("'", '"')
+            data = json.loads(json_str)
+            StaffID.objects.get_or_create(
+                sid=data["sid"],
+                role=StaffRole.objects.get(role=data["role"])
+            )
 
+    return redirect("gamification:changelist", "staffid")
 
 @login_required
 def register_donetask(request):

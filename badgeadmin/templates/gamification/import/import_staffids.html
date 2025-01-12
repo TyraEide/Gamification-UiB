@@ -1,0 +1,77 @@
+{% extends "gamification/import/import.html" %}
+{% load i18n static tags %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module" id="changelist">
+      <div class="changelist-form-container">
+          <form id="changelist-form" method="post" novalidate>
+              {% csrf_token %}
+              <div class="actions">
+                  <button type="submit" class="button" title="Import the selected IDs" name="index">Import</button>
+                  <span class="action-counter" data-actions-icnt="{{ items|length }}"></span>
+              </div>
+              <div class="results">
+                  <table id="result_list">
+                      <thead>
+                          <tr>
+                              <th scope="col" class="action-checkbox-column">
+                                  <div class="text">
+                                      <span>
+                                          <input type="checkbox" id="action-toggle" aria-label="Select all objects on this page for an action">
+                                      </span>
+                                  </div>
+                                  <div class="clear"></div>
+                              </th>
+                              <th scope="col" class="column-staff_name">
+                                  <div class="text">
+                                      <p>Staff name</p>
+                                  </div>
+                                  <div class="clear"></div>
+                              </th>
+                              <th scope="col" class="column-staff_id">
+                                <div class="text">
+                                    <p>Staff ID</p>
+                                </div>
+                              </th>
+                              <th scope="col" class="column-staff_role">
+                                <div class="text">
+                                    <p>Staff role</p>
+                                </div>
+                              </th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for item in items %}
+                          <tr>
+                              <td class="action-checkbox">
+                                  <input type="checkbox" name="_selected_action" value="{{ item }}" class="action-select" aria-label="Select this staff id for importing">
+                              </td>
+                              <th class="field-staff_name nowrap">
+                                  {{ item.name }}
+                              </th>
+                              <td class="filed-staff_id">
+                                {{ item.sid }}
+                              </td>
+                              <td class="filed-staff_role">
+                                {{ item.role }}
+                              </td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+              <p class="paginator">
+                  {% if items|length == 1%}
+                      {{ items|length }} staff ID
+                  {% else %}
+                      {{ items|length }} staff IDs
+                  {% endif %}
+              </p>
+
+          </form>
+      </div>
+  </div>
+</div>
+
+{% endblock %}

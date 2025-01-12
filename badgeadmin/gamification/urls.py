@@ -8,6 +8,7 @@ urlpatterns = [
     path("event/import/", views.import_events, name="import_event"),
     path("task/import/", views.import_task, name="import_task"),
     path("studentid/import/", views.import_studentid, name="import_studentid"),
+    path("staffid/import/", views.import_staffid, name="import_staffid"),
     path("register_donetask/", views.register_donetask, name="register_donetask"),
     path("register_hasbadge/", views.register_hasbadge, name="register_hasbadge"),
     path("access_denied/", views.access_denied, name="access_denied"),
