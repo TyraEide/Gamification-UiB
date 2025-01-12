@@ -7,10 +7,31 @@ from django.apps import apps
 
 def initialize_groups(sender, **kwargs):
     """
-    Initializes groups with permissions as specified in GamificationConfig.groups dictionary.
+    Initializes groups passed in kwargs as groups. The group should be passed as a dictionary containing group names linked to
+    a dictionary of model names linked to specific group permissions for this model. 
+    
+    Example:
+
+    groups = {
+        "group1": {
+            "model1": {"perm1", "perm2"},
+            "model2": {"perm1"}
+            },
+        "group2": {}
+    }
+
     The permission ALL can be included for a model to signify that all permissions of this model applies to the group.
+
+    Example:
+
+    {
+        "group1": {
+            "model1": {"ALL"}   
+        }
+    }
     """
-    for group_name, info in GamificationConfig.groups.items():
+    groups = kwargs.get("groups")
+    for group_name, info in groups.items():
         try:
             with transaction.atomic():
                 group, _ = Group.objects.get_or_create(name=group_name)
@@ -45,7 +66,15 @@ def initialize_groups(sender, **kwargs):
 
 def create_staff_roles(sender, **kwargs):
     """
-    Creates gamification.models.StaffRole objects for the roles specified in the Gamification.staff_roles set.
+    Creates gamification.models.StaffRole objects for the roles passed as staff_roles in kwargs.
+    
+    Example:
+
+    staff_roles = {
+        "role1",
+        "role2"
+    }
     """
-    for role_name in GamificationConfig.staff_roles:
+    staff_roles = kwargs.get("staff_roles")
+    for role_name in staff_roles:
         StaffRole.objects.get_or_create(role=role_name)

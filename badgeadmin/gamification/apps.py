@@ -37,5 +37,13 @@ class GamificationConfig(AppConfig):
     
     def ready(self):
         from .signals import initialize_groups, create_staff_roles
-        post_migrate.connect(initialize_groups, sender=self)
-        post_migrate.connect(create_staff_roles, sender=self)
+        def wrap_initialize_groups(sender, **kwargs):
+            kwargs.update(groups = self.groups)
+            initialize_groups(sender, **kwargs)
+        
+        def wrap_create_staff_roles(sender, **kwargs):
+            kwargs.update(staff_roles = self.staff_roles)
+            create_staff_roles(sender, **kwargs)
+
+        post_migrate.connect(wrap_initialize_groups, sender=self)
+        post_migrate.connect(wrap_create_staff_roles, sender=self)
