@@ -10,7 +10,20 @@ from django.http import HttpResponseRedirect
 from .changelist import GamificationChangeList
 from django.http import HttpRequest
 from sites import gamification_site
-from .models import Badge, StudentID, Student, HasBadge, Task, DoneTask, EventType, HasAttended, Event
+from .models import (
+    Badge, 
+    StudentID, 
+    Student, 
+    HasBadge, 
+    Task, 
+    DoneTask, 
+    EventType, 
+    HasAttended, 
+    Event, 
+    StaffID, 
+    StaffRole
+    )
+
 from urllib.parse import quote as urlquote
 from django.utils.translation import gettext as _
 
@@ -135,6 +148,15 @@ class StudentIDAdmin(GamificationAdmin):
         }
         return super().changelist_view(request, extra_context)
 
+class StaffIDAdmin(GamificationAdmin):
+    list_display = ["sid", "role"]
+    search_fields = ["sid", "role__role"]
+
+    def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
+        extra_context = {
+            "has_import_permission": request.user.has_perm("import")
+        }
+        return super().changelist_view(request, extra_context)
 
 # Register your models here.
 admin.site.register(Badge, BadgeAdmin)
@@ -146,9 +168,13 @@ admin.site.register(DoneTask)
 admin.site.register(EventType)
 admin.site.register(HasAttended)
 admin.site.register(Event, EventAdmin)
+admin.site.register(StaffRole)
+admin.site.register(StaffID, StaffIDAdmin)
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
+gamification_site.register(EventType)
 gamification_site.register(Student, StudentAdmin)
 gamification_site.register(StudentID, StudentIDAdmin)
+gamification_site.register(StaffID, StaffIDAdmin)
