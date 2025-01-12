@@ -11,6 +11,24 @@ class Badge(models.Model):
 
     def __str__(self):
         return self.badge_name
+    
+class StaffRole(models.Model):
+    role = models.CharField(max_length=16, primary_key=True)
+
+    def __str__(self):
+        return self.role
+
+class StaffID(models.Model):
+    sid = models.CharField(max_length=16, primary_key=True)
+    role = models.ForeignKey(StaffRole, on_delete=models.RESTRICT)
+
+    def __str__(self):
+        return self.sid
+    
+    class Meta:
+        permissions = [
+            ("import", "Can import staff id from MittUiB")
+        ]
 
 class StudentID(models.Model):
     sid = models.CharField(max_length=16, primary_key=True)
@@ -21,7 +39,7 @@ class StudentID(models.Model):
     
     class Meta:
         permissions = [
-            ("import", "Can import from MittUiB")
+            ("import", "Can import student id from MittUiB")
         ]
 
 class Student(models.Model):
@@ -84,7 +102,7 @@ class Task(models.Model):
     
     class Meta:
         permissions = [
-            ("import", "Can import from MittUiB")
+            ("import", "Can import task from MittUiB")
         ]
     
 class DoneTask(models.Model):
@@ -116,7 +134,7 @@ class Event(models.Model):
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
         permissions = [
-            ("import", "Can import from MittUiB")
+            ("import", "Can import event from MittUiB")
         ]
 
 class HasAttended(models.Model):
