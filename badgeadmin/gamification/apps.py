@@ -24,7 +24,7 @@ class GamificationConfig(AppConfig):
             "Student": {"add", "change", "view"},
             "StudentID": {"add", "view", "import"},
             "StaffRole": {"view"},
-            "StaffID": {"view"}, 
+            "StaffID": {"add", "view", "import"}, 
         },
         "TA": {
             "Badge": {"view"},

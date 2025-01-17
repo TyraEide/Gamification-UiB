@@ -143,10 +143,8 @@ class StudentIDAdmin(GamificationAdmin):
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("gamificaiton.import_studentid")
+            "has_import_permission": request.user.has_perm("gamification.import_studentid")
         }
-        for perm in request.user.get_all_permissions():
-            print(perm)
         return super().changelist_view(request, extra_context)
 
 class StaffIDAdmin(GamificationAdmin):

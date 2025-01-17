@@ -17,26 +17,11 @@ class Migration(migrations.Migration):
                 ('role', models.CharField(max_length=16, primary_key=True, serialize=False)),
             ],
         ),
-        migrations.AlterModelOptions(
-            name='event',
-            options={'permissions': [('import', 'Can import event')]},
-        ),
-        migrations.AlterModelOptions(
-            name='studentid',
-            options={'permissions': [('import', 'Can import studentID')]},
-        ),
-        migrations.AlterModelOptions(
-            name='task',
-            options={'permissions': [('import', 'Can import task')]},
-        ),
         migrations.CreateModel(
             name='StaffID',
             fields=[
                 ('sid', models.CharField(max_length=16, primary_key=True, serialize=False)),
                 ('role', models.ForeignKey(on_delete=django.db.models.deletion.RESTRICT, to='gamification.staffrole')),
             ],
-            options={
-                'permissions': [('import', 'Can import staffID')],
-            },
         ),
     ]

@@ -6,7 +6,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('gamification', '0009_alter_event_options_alter_staffid_options_and_more'),
+        ('gamification', '0007_staffrole_alter_event_options_and_more'),
     ]
 
     operations = [
