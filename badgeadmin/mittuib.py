@@ -3,81 +3,49 @@ import os
 from dotenv import load_dotenv
 from gamification.models import Student, Task, DoneTask
 
-def import_studentids():
+def import_users(enrollment_type: list):
     course_id = os.getenv("COURSE_ID")
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/users"
 
-    try:
-        response = requests.get(url, headers={"Authorization": "Bearer " + authtoken})
-
-        if response.status_code == 200:
-            posts = response.json()
-            while "next" in response.links:
-                response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
-                posts += response.json()
-            result = []
-            for p in posts:
-                sid = p["sis_user_id"]
-                mittuib_id = p["id"]
-                if (not sid):
-                    sid = f"TestStudent_{mittuib_id}"
-                if (not mittuib_id):
-                    continue
-                result.append(
-                    {
-                        "sid": sid, 
-                        "mittuib_id": mittuib_id
-                    })
-            return result
-        else:
-            print("Error:", response.status_code)
-            return None
-        
-    except requests.exceptions.RequestException as e:
-        print("Error:", e)
-        return None
-    
-def register_donetask():
-    course_id = os.getenv("COURSE_ID")
-    authtoken = os.getenv("AUTHTOKEN")
-    url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
-
-    try:
-            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids": "all"})
+    result = []
+    for type in enrollment_type:
+        print(type)
+        try:
+            response = requests.get(
+                url, 
+                headers={"Authorization": "Bearer " + authtoken},
+                params={"enrollment_type": type})
 
             if response.status_code == 200:
                 posts = response.json()
                 while "next" in response.links:
                     response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
                     posts += response.json()
-
                 for p in posts:
-                    student_mittuib_id = p["user_id"]
-                    task_mittuib_id = p["assignment_id"]
-
-                    if p["workflow_state"] != "unsubmitted":
-                        try:
-                            DoneTask.objects.update_or_create(
-                                student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
-                                task=Task.objects.get(task_mittuib_id=task_mittuib_id),
-                                defaults={
-                                "score": p["score"]
-                                }
-                            )
-                        except Student.DoesNotExist as e:
-                            print("Error:", e)
-                            continue
-                        except Task.DoesNotExist as e:
-                            print("Error:", e)
-                            continue
+                    name = p["name"]
+                    sid = p["sis_user_id"]
+                    mittuib_id = p["id"]
+                    role = type.capitalize()
+                    if (not sid):
+                        sid = f"TestStudent_{mittuib_id}"
+                    if (not mittuib_id):
+                        continue
+                    result.append(
+                        {
+                            "name": name,
+                            "sid": sid, 
+                            "mittuib_id": mittuib_id,
+                            "role": role
+                        })
             else:
                 print("Error:", response.status_code)
                 return None
-        
-    except requests.exceptions.RequestException as e:
-        print("Error:", e)
-        return None
+            
+        except requests.exceptions.RequestException as e:
+            print("Error:", e)
+            return None
+    return result
 
 def import_events():
     course_id = os.getenv("COURSE_ID")
@@ -142,3 +110,44 @@ def import_tasks():
     except requests.exceptions.RequestException as e:
         print("Error:", e)
         return []
+    
+def register_donetask():
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
+    url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
+
+    try:
+            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids": "all"})
+
+            if response.status_code == 200:
+                posts = response.json()
+                while "next" in response.links:
+                    response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
+                    posts += response.json()
+
+                for p in posts:
+                    student_mittuib_id = p["user_id"]
+                    task_mittuib_id = p["assignment_id"]
+
+                    if p["workflow_state"] != "unsubmitted":
+                        try:
+                            DoneTask.objects.update_or_create(
+                                student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
+                                task=Task.objects.get(task_mittuib_id=task_mittuib_id),
+                                defaults={
+                                "score": p["score"]
+                                }
+                            )
+                        except Student.DoesNotExist as e:
+                            print("Error:", e)
+                            continue
+                        except Task.DoesNotExist as e:
+                            print("Error:", e)
+                            continue
+            else:
+                print("Error:", response.status_code)
+                return None
+        
+    except requests.exceptions.RequestException as e:
+        print("Error:", e)
+        return None
