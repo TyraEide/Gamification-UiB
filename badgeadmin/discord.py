@@ -23,10 +23,28 @@ def verify_discord_user(username):
         print("Error: ", e)
         return ""
     
-def message_server():
+def generate_leaderboard_message():
+    places = 1
+    leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
+
+    for i in range(places):
+        # student = students[i]
+        discord_id = "300261943477010432"
+        total_points = 10
+        emoji = ":medal:"
+        if i == 0: emoji = ":first_place:"
+        elif i == 1: emoji = ":second_place:"
+        elif i == 2: emoji = ":third_place:"
+        leaderbaord += f"\n{i+1}. {emoji} **<@{discord_id}>** - {total_points}"
+
+    return leaderbaord
+
+    
+def share_leaderboard():
     bot_token = os.getenv("DISCORD_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+    leaderboard = generate_leaderboard_message()
 
     try:
         response = requests.post(
@@ -35,7 +53,7 @@ def message_server():
                 "Authorization": f"Bot {bot_token}",
             }, 
             json = {
-                "content": "Hello!",
+                "content": leaderboard,
             })
         
         if response.status_code == 200:
@@ -46,4 +64,5 @@ def message_server():
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
 
-message_server()
+
+share_leaderboard()
