@@ -22,3 +22,28 @@ def verify_discord_user(username):
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
         return ""
+    
+def message_server():
+    bot_token = os.getenv("DISCORD_TOKEN")
+    channel_id = os.getenv("DISCORD_CHANNEL_ID")
+    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+
+    try:
+        response = requests.post(
+            url, 
+            headers={
+                "Authorization": f"Bot {bot_token}",
+            }, 
+            json = {
+                "content": "Hello!",
+            })
+        
+        if response.status_code == 200:
+            pass
+        else :
+            print("Error:", response.status_code)
+            
+    except requests.exceptions.RequestException as e:
+        print("Error: ", e)
+
+message_server()
