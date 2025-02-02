@@ -1,5 +1,6 @@
 import os
 import requests
+from gamification.models import Student
 
 def verify_discord_user(username):
     bot_token = os.getenv("DISCORD_TOKEN")
@@ -23,14 +24,16 @@ def verify_discord_user(username):
         print("Error: ", e)
         return ""
     
-def generate_leaderboard_message():
-    places = 1
+def generate_leaderboard_message(places: int):
     leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
 
-    for i in range(places):
-        # student = students[i]
-        discord_id = "300261943477010432"
-        total_points = 10
+    # Get the top 10 students
+    students = Student.objects.order_by("student_total_points")[:places]
+
+    for i in range(len(students)):
+        student = students[i]
+        discord_id = student.student_discord_id
+        total_points = student.student_total_points
         emoji = ":medal:"
         if i == 0: emoji = ":first_place:"
         elif i == 1: emoji = ":second_place:"
@@ -40,11 +43,11 @@ def generate_leaderboard_message():
     return leaderbaord
 
     
-def share_leaderboard():
+def share_leaderboard(places: int):
     bot_token = os.getenv("DISCORD_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    leaderboard = generate_leaderboard_message()
+    leaderboard = generate_leaderboard_message(places)
 
     try:
         response = requests.post(
@@ -63,6 +66,3 @@ def share_leaderboard():
             
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
-
-
-share_leaderboard()

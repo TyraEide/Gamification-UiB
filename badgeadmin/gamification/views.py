@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.apps import apps
 from gamification.apps import GamificationConfig
 import mittuib
+import discord
 from sites import gamification_site
 from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
@@ -202,6 +203,10 @@ def register_hasbadge(request):
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return redirect("gamification:changelist", "badge")
+
+def share_leaderboard(request):
+    discord.share_leaderboard(5)
+    return redirect("gamification:app_index")
 
 def access_denied(request):
     context = {
