@@ -4,12 +4,14 @@ from django.contrib.auth.decorators import login_required
 from django.apps import apps
 from gamification.apps import GamificationConfig
 import mittuib
+import discord
 from sites import gamification_site
 from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students
+import os
 
 
 app_name = GamificationConfig.name
@@ -202,6 +204,18 @@ def register_hasbadge(request):
             HasBadge.objects.get_or_create(student=student, badge=badge)
 
     return redirect("gamification:changelist", "badge")
+
+@login_required
+def share_leaderboard(request):
+    message = discord.generate_leaderboard_message(5)
+    channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
+    discord.message_channel(channel_id, message)
+    return redirect("gamification:app_index")
+
+@login_required
+def alert_students(request):
+    discord.alert_students()
+    return redirect("gamification:app_index")
 
 def access_denied(request):
     context = {

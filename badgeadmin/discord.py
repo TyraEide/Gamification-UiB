@@ -1,5 +1,7 @@
 import os
 import requests
+from gamification.models import Student, Badge, HasBadge
+from django.db import transaction
 
 def verify_discord_user(username):
     bot_token = os.getenv("DISCORD_TOKEN")
@@ -22,3 +24,79 @@ def verify_discord_user(username):
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
         return ""
+    
+def generate_leaderboard_message(places: int):
+    leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
+
+    # Get the top 10 students
+    students = Student.objects.order_by("student_total_points")[:places]
+
+    for i in range(len(students)):
+        student = students[i]
+        discord_id = student.student_discord_id
+        total_points = student.student_total_points
+        emoji = ":medal:"
+        if i == 0: emoji = ":first_place:"
+        elif i == 1: emoji = ":second_place:"
+        elif i == 2: emoji = ":third_place:"
+        leaderbaord += f"\n{i+1}. {emoji} **<@{discord_id}>** - {total_points}"
+
+    return leaderbaord
+
+    
+def message_channel(channel_id: str, message: str):
+    bot_token = os.getenv("DISCORD_TOKEN")
+    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+
+    try:
+        response = requests.post(
+            url, 
+            headers={
+                "Authorization": f"Bot {bot_token}",
+            }, 
+            data = {
+                "content": message,
+            })
+        
+        if response.status_code != 200:
+            print("Error:", response.status_code)
+            
+    except requests.exceptions.RequestException as e:
+        print("Error: ", e)
+
+def message_user(user_id: str, message: str):
+    bot_token = os.getenv("DISCORD_TOKEN")
+    url = f"https://discord.com/api/v10/users/@me/channels"
+    data = {"recipient_id": user_id}
+
+    # Generate DM-channel and send message to this channel
+    try:
+        response = requests.post(url, json=data, 
+                        headers={"Authorization": f"Bot {bot_token}",}
+                        )
+        if response.status_code != 200:
+            print("Error:", response.status_code)
+
+        channel_id = response.json()['id']
+
+        message_channel(channel_id, message=message)
+
+    except requests.exceptions.RequestException as e:
+        print("Error: ", e)
+
+
+def alert_students():
+    unalerted_badges = HasBadge.objects.filter(alerted = 0)
+
+    for unalerted_badge in unalerted_badges:
+        student = unalerted_badge.student
+        badge = unalerted_badge.badge
+
+        # Generate message
+        student_name = student.user.get_username().split(".")[0].capitalize()
+        message = f"Congratulations, {student_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+
+        # Alert student and mark HasBadge as alerted
+        with transaction.atomic():
+            message_user(student.student_discord_id, message)
+            HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
