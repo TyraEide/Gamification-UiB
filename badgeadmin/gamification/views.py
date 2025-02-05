@@ -11,6 +11,7 @@ from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students
+import os
 
 
 app_name = GamificationConfig.name
@@ -206,7 +207,9 @@ def register_hasbadge(request):
 
 @login_required
 def share_leaderboard(request):
-    discord.message_channel(discord.generate_leaderboard_message(5))
+    message = discord.generate_leaderboard_message(5)
+    channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
+    discord.send_message(channel_id, message)
     return redirect("gamification:app_index")
 
 def access_denied(request):

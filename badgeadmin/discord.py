@@ -43,18 +43,17 @@ def generate_leaderboard_message(places: int):
     return leaderbaord
 
     
-def message_channel(message: str):
+def send_message(channel_id: str, message: str):
     bot_token = os.getenv("DISCORD_TOKEN")
-    channel_id = os.getenv("DISCORD_CHANNEL_ID")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    
+
     try:
         response = requests.post(
             url, 
             headers={
                 "Authorization": f"Bot {bot_token}",
             }, 
-            json = {
+            data = {
                 "content": message,
             })
         
