@@ -204,8 +204,9 @@ def register_hasbadge(request):
 
     return redirect("gamification:changelist", "badge")
 
+@login_required
 def share_leaderboard(request):
-    discord.share_leaderboard(5)
+    discord.message_channel(discord.generate_leaderboard_message(5))
     return redirect("gamification:app_index")
 
 def access_denied(request):

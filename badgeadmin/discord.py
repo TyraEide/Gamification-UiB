@@ -43,12 +43,11 @@ def generate_leaderboard_message(places: int):
     return leaderbaord
 
     
-def share_leaderboard(places: int):
+def message_channel(message: str):
     bot_token = os.getenv("DISCORD_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    leaderboard = generate_leaderboard_message(places)
-
+    
     try:
         response = requests.post(
             url, 
@@ -56,7 +55,7 @@ def share_leaderboard(places: int):
                 "Authorization": f"Bot {bot_token}",
             }, 
             json = {
-                "content": leaderboard,
+                "content": message,
             })
         
         if response.status_code == 200:
