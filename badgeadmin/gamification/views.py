@@ -209,7 +209,7 @@ def register_hasbadge(request):
 def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
     channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
-    discord.send_message(channel_id, message)
+    discord.message_channel(channel_id, message)
     return redirect("gamification:app_index")
 
 @login_required
