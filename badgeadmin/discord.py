@@ -1,6 +1,6 @@
 import os
 import requests
-from gamification.models import Student
+from gamification.models import Student, Badge, HasBadge
 
 def verify_discord_user(username):
     bot_token = os.getenv("DISCORD_TOKEN")
@@ -43,7 +43,7 @@ def generate_leaderboard_message(places: int):
     return leaderbaord
 
     
-def send_message(channel_id: str, message: str):
+def message_channel(channel_id: str, message: str):
     bot_token = os.getenv("DISCORD_TOKEN")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
 
@@ -57,10 +57,39 @@ def send_message(channel_id: str, message: str):
                 "content": message,
             })
         
-        if response.status_code == 200:
-            pass
-        else :
+        if response.status_code != 200:
             print("Error:", response.status_code)
             
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
+
+def alert_students():
+    bot_token = os.getenv("DISCORD_TOKEN")
+    url = f"https://discord.com/api/v10/users/@me/channels"
+    unalerted_badges = HasBadge.objects.filter(alerted = 0)
+
+    for unalerted_badge in unalerted_badges:
+        student = unalerted_badge.student
+        badge = unalerted_badge.badge
+
+        # Generate message
+        student_name = student.user.get_username().split(".")[0].capitalize()
+        message = f"Congratulations, {student_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+
+        # Create DM-channel
+        data = {"recipient_id": student.student_discord_id}
+
+        try:
+            response = requests.post(url, json=data, 
+                          headers={"Authorization": f"Bot {bot_token}",}
+                          )
+            if response.status_code != 200:
+                print("Error:", response.status_code)
+
+            channel_id = response.json()['id']
+
+            message_channel(channel_id, message=message)
+            HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
+
+        except requests.exceptions.RequestException as e:
+            print("Error: ", e)

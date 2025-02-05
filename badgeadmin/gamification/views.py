@@ -212,6 +212,11 @@ def share_leaderboard(request):
     discord.send_message(channel_id, message)
     return redirect("gamification:app_index")
 
+@login_required
+def alert_students(request):
+    discord.alert_students()
+    return redirect("gamification:app_index")
+
 def access_denied(request):
     context = {
         "title": "Access Denied"
