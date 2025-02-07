@@ -4,14 +4,13 @@ from django.contrib.admin.templatetags.admin_list import result_list
 
 register = Library()
 
-
-@register.tag(name="result_list")
-def result_list_tag(parser, token):
+@register.tag(name="event_result_list")
+def event_result_list_tag(parser, token):
     return InclusionAdminNode(
         parser,
         token,
         func=result_list,
-        template_name="change_list_results.html",
+        template_name="event/change_list_results.html",
         takes_context=False,
     )
 

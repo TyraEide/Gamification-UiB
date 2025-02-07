@@ -536,6 +536,10 @@ select[multiple] {
     transition: background 0.15s;
 }
 
+.button.round {
+    border-radius: 12px;
+}
+
 a.button {
     padding: 4px 5px;
 }

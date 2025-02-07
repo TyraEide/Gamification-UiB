@@ -123,6 +123,7 @@ class TaskAdmin(GamificationAdmin):
         return super().changelist_view(request, extra_context)
 
 class EventAdmin(GamificationAdmin):
+    change_list_template = "event/change_list.html"
     list_display = ["event_name", "event_type", "event_start", "event_end"]
     search_fields = ["event_name", "event_type__type_name"]
     list_filter = ["event_type"]

@@ -21,6 +21,7 @@
    <div class="text">{% if header.sortable %}<a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>{% else %}<span>{{ header.text|capfirst }}</span>{% endif %}</div>
    <div class="clear"></div>
 </th>{% endfor %}
+<th>Register attendance</th>
 </tr>
 </thead>
 <tbody>
@@ -28,7 +29,7 @@
 {% if result.form and result.form.non_field_errors %}
     <tr><td colspan="{{ result|length }}">{{ result.form.non_field_errors }}</td></tr>
 {% endif %}
-<tr>{% for item in result %}{{ item }}{% endfor %}</tr>
+<tr>{% for item in result %}{{ item }} {% endfor %} <td class="field-qr_button nowrap"><a href="" class="button round">Generate qr-code</a></td></tr>
 {% endfor %}
 </tbody>
 </table>
