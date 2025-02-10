@@ -1,5 +1,5 @@
 {% extends "gamification/change_list.html" %}
-{% load i18n gamification_urls admin_urls static admin_list gamification_list %}
+{% load admin_list gamification_list %}
 
         {% block result_list %}
           {% if action_form and actions_on_top and cl.show_admin_actions %}{% admin_actions %}{% endif %}
