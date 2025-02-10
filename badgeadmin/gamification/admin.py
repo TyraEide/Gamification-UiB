@@ -130,7 +130,8 @@ class EventAdmin(GamificationAdmin):
     
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("gamification.import_event")
+            "has_import_permission": request.user.has_perm("gamification.import_event"),
+            "pk": "",
         }
         return super().changelist_view(request, extra_context)
 
