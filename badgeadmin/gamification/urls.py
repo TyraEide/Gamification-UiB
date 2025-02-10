@@ -7,6 +7,7 @@ urlpatterns = [
     path("", views.app_index, name="app_index"),
     path("event/import/", views.import_events, name="import_event"),
     path("event/register_attendance/<str:token>", views.register_attendance, name="register_attendance"),
+    path("event/<str:pk>/qr-code/", views.generate_qrcode, name="generate_qrcode"),
     path("task/import/", views.import_task, name="import_task"),
     path("studentid/import/", views.import_studentid, name="import_studentid"),
     path("staffid/import/", views.import_staffid, name="import_staffid"),

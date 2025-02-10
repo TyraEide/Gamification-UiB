@@ -13,7 +13,7 @@ from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge,
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
-from util import run_select_students
+from util import run_select_students, generate_timed_url
 import os
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
@@ -214,15 +214,21 @@ def register_hasbadge(request):
 def register_attendance(request, token):
     serializer = URLSafeTimedSerializer(settings.SECRET_KEY)
     try:
-        serializer.loads(token, max_age=900)
-    except BadSignature:
-        messages.error(request, "The token does not exist.")
+        data = serializer.loads(token, max_age=1)
     except SignatureExpired:
         messages.error(request, "The token has expired.")
-    else: 
+    except BadSignature:
+        messages.error(request, "The token does not exist.")
+    else:
+        print(data["pk"])
         messages.success(request, "Successfully registered attendance for event.")
     return redirect("index")
 
+@login_required
+def generate_qrcode(request, pk):
+    url = generate_timed_url("gamification:register_attendance", pk)
+    messages.info(request, "Generated timed url: " + url)
+    return redirect("gamification:changelist", "event")
 
 @login_required
 def share_leaderboard(request):
