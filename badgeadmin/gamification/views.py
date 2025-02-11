@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.apps import apps
 from django.conf import settings
+import qrcode.constants
 from gamification.apps import GamificationConfig
 import mittuib
 import discord
@@ -214,7 +215,7 @@ def register_hasbadge(request):
 def register_attendance(request, token):
     serializer = URLSafeTimedSerializer(settings.SECRET_KEY)
     try:
-        data = serializer.loads(token, max_age=1)
+        data = serializer.loads(token, max_age=900)
     except SignatureExpired:
         messages.error(request, "The token has expired.")
     except BadSignature:
@@ -224,11 +225,27 @@ def register_attendance(request, token):
         messages.success(request, "Successfully registered attendance for event.")
     return redirect("index")
 
+import qrcode
+from qrcode.image.svg import SvgPathImage
 @login_required
 def generate_qrcode(request, pk):
     url = generate_timed_url("gamification:register_attendance", pk)
+    img = qrcode.make(url, image_factory=SvgPathImage)
+    file_name = f"/admin/img/qr-codes/event_{pk}.svg"
+    img.save(f"static/{file_name}")
     messages.info(request, "Generated timed url: " + url)
-    return redirect("gamification:changelist", "event")
+    
+    context={
+        "qrcode": file_name,
+        "url": url,
+        "title": f"QR Code for event",
+        "subtitle": f"{Event.objects.get(pk=pk)}",
+        "opts": EventAdmin(Event, gamification_site).opts,
+        "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request),
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "event/qr-code.html", context=context)
+
 
 @login_required
 def share_leaderboard(request):
