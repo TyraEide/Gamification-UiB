@@ -1,20 +1,21 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponseForbidden
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.apps import apps
 from django.conf import settings
+from django.db import transaction
 import qrcode.constants
+import datetime
 from gamification.apps import GamificationConfig
 import mittuib
 import discord
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
-from util import run_select_students, generate_timed_url
+from util import run_select_students, generate_timed_relative_url
 import os
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
@@ -221,23 +222,40 @@ def register_attendance(request, token):
     except BadSignature:
         messages.error(request, "The token does not exist.")
     else:
-        print(data["pk"])
-        messages.success(request, "Successfully registered attendance for event.")
+        with transaction.atomic():
+            user = request.user
+            if (user.groups.filter(name="Student").exists()):
+                student = Student.objects.get(user=request.user)
+                event = Event.objects.get(pk=data["pk"])
+
+                _, created = HasAttended.objects.get_or_create(
+                    student = student,
+                    event = event,
+                    timestamp = datetime.datetime.now()
+                )
+
+                if created:
+                    messages.success(request, f"Successfully registered attendance for {event}.")
+                else:
+                    messages.info(request, f"You have already registered attendance for {event}.")
+            else:
+                messages.info(request, "You are not a student and cannot register attendance for events.")
     return redirect("index")
 
 import qrcode
 from qrcode.image.svg import SvgPathImage
 @login_required
 def generate_qrcode(request, pk):
-    url = generate_timed_url("gamification:register_attendance", pk)
-    img = qrcode.make(url, image_factory=SvgPathImage)
+    relative_url = generate_timed_relative_url("gamification:register_attendance", pk)
+    absolute_url = request.build_absolute_uri(relative_url)
+    img = qrcode.make(absolute_url, image_factory=SvgPathImage)
     file_name = f"/admin/img/qr-codes/event_{pk}.svg"
     img.save(f"static/{file_name}")
-    messages.info(request, "Generated timed url: " + url)
+    messages.info(request, "Generated timed url: " + absolute_url)
     
     context={
         "qrcode": file_name,
-        "url": url,
+        "url": absolute_url,
         "title": f"QR Code for event",
         "subtitle": f"{Event.objects.get(pk=pk)}",
         "opts": EventAdmin(Event, gamification_site).opts,
