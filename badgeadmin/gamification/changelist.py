@@ -10,4 +10,3 @@ class GamificationChangeList(ChangeList):
             "%s:change" % self.opts.app_label,
             kwargs={"model_name": self.opts.model_name, "pk": quote(pk)},
         )
-    

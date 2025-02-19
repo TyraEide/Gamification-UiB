@@ -123,13 +123,15 @@ class TaskAdmin(GamificationAdmin):
         return super().changelist_view(request, extra_context)
 
 class EventAdmin(GamificationAdmin):
+    change_list_template = "event/change_list.html"
     list_display = ["event_name", "event_type", "event_start", "event_end"]
     search_fields = ["event_name", "event_type__type_name"]
     list_filter = ["event_type"]
     
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
-            "has_import_permission": request.user.has_perm("gamification.import_event")
+            "has_import_permission": request.user.has_perm("gamification.import_event"),
+            "pk": "",
         }
         return super().changelist_view(request, extra_context)
 

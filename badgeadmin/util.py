@@ -6,3 +6,13 @@ def run_select_students(command, params=None):
         row = cursor.fetchall()
 
     return row
+
+from itsdangerous import URLSafeTimedSerializer
+from django.conf import settings
+from django.urls import reverse
+
+def generate_timed_relative_url(viewname, pk):
+    serializer = URLSafeTimedSerializer(settings.SECRET_KEY)
+    token = serializer.dumps({"pk": pk})
+    url = reverse(viewname, kwargs={'token': token})
+    return url
