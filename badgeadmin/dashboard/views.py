@@ -8,7 +8,7 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student
+from gamification.models import StudentID, Student, HasBadge
 
 
 
@@ -26,6 +26,10 @@ def index(request):
     context.update(gamification_site.each_context(request))
     
     if (user.groups.filter(name="Student").exists()):
+        student = Student.objects.get(user=user)
+        context.update({
+             "latest_badges": HasBadge.objects.filter(student=student).order_by("-pk")[:5]
+        })
         return render(request, "dashboard/student_dashboard.html", context)
     
     return render(request, "gamification/index.html", context)

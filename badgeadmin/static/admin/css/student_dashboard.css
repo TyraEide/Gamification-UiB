@@ -1,0 +1,9 @@
+/* STUDENT DASHBOARD */
+
+#student_dashboard table {
+    width: 100%;
+}
+
+#student_dashboard table th {
+    width: auto;
+}
