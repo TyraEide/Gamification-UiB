@@ -25,6 +25,9 @@ def index(request):
     }
     context.update(gamification_site.each_context(request))
     
+    if (user.groups.filter(name="Student").exists()):
+        return render(request, "dashboard/student_dashboard.html", context)
+    
     return render(request, "gamification/index.html", context)
     
 @login_required
