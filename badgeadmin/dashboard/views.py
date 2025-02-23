@@ -27,8 +27,12 @@ def index(request):
     
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
+        has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
         context.update({
-             "latest_badges": HasBadge.objects.filter(student=student).order_by("-pk")[:5]
+             "latest_badges": has_badges[:5],
+             "username": user.first_name,
+             "total_points": student.student_total_points,
+             "total_badges": has_badges.count()
         })
         return render(request, "dashboard/student_dashboard.html", context)
     

@@ -21,6 +21,10 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
             if StudentID.objects.filter(sid=userid_feide).exists():
                 with transaction.atomic():
                     user = super().save_user(request, sociallogin, form)
+                    name = sociallogin.account.extra_data["email"].split("@")[0].split(".")
+                    user.first_name = name[0].capitalize()
+                    user.last_name = name[-1].capitalize()
+                    user.save()
                     group = Group.objects.get(name="NoDiscord")
                     user.groups.add(group)
                     return user
@@ -29,6 +33,10 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                 with transaction.atomic():
                     staff = StaffID.objects.get(sid=userid_feide)
                     user = super().save_user(request, sociallogin, form)
+                    name = sociallogin.account.extra_data["email"].split("@")[0].split(".")
+                    user.first_name = name[0].capitalize()
+                    user.last_name = name[-1].capitalize()
+                    user.save()
                     if staff.role.role == "Teacher":
                         group = Group.objects.get(name="Teacher")
                     if staff.role.role == "Ta":
