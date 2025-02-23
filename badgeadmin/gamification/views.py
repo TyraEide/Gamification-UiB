@@ -250,7 +250,7 @@ def generate_qrcode(request, pk):
     absolute_url = request.build_absolute_uri(relative_url)
     img = qrcode.make(absolute_url, image_factory=SvgPathImage)
     file_name = f"admin/img/qr-codes/event_{pk}.svg"
-    img.save(f"../badgeadmin/static/{file_name}")
+    img.save(f"static/{file_name}")
     messages.info(request, "Generated timed url: " + absolute_url)
     
     context={
