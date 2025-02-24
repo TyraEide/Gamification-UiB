@@ -69,11 +69,7 @@ def verify_user(request):
                             extra_data = social_account.extra_data
                             feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
                             student_id = StudentID.objects.get(sid=feide_id)
-                            
-                            no_discord_group = Group.objects.get(name="NoDiscord")
-                            
                             Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
-                            user.groups.remove(no_discord_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {
