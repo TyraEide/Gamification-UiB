@@ -102,7 +102,8 @@ def import_task(request):
         items = [
             {
                 "task_name": task["task_name"],
-                "task_mittuib_id": task["task_mittuib_id"]
+                "task_mittuib_id": task["task_mittuib_id"],
+                "task_deadline": task["task_deadline"],
             } for task in tasks
         ]
 
@@ -119,9 +120,13 @@ def import_task(request):
         for data_str in form_data:
             json_str = data_str.replace("'", '"')
             data = json.loads(json_str)
+            if data["task_deadline"] == "None":
+                data["task_deadline"] = None
             Task.objects.get_or_create(
                 task_name=data["task_name"], 
-                task_mittuib_id=data["task_mittuib_id"])
+                task_mittuib_id=data["task_mittuib_id"],
+                task_deadline=data["task_deadline"]
+                )
 
     return redirect(reverse("gamification:changelist", kwargs={"model_name": "task"}))
 

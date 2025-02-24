@@ -65,6 +65,7 @@ class Student(models.Model):
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
+    timestamp = models.DateTimeField(null=False)
     alerted = models.BooleanField(default=False)
 
     def __str__(self):
@@ -81,10 +82,10 @@ class HasBadge(models.Model):
     class Meta:
         UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
     
-#TODO: Should you be able to create badges for a task that isn't registered in mitt yet?
 class Task(models.Model):
     task_name = models.CharField(max_length=200, unique=True)
     task_mittuib_id = models.CharField(max_length=16, blank=True, null=True)
+    task_deadline = models.DateTimeField(null=True)
     
     def __str__(self):
         return self.task_name

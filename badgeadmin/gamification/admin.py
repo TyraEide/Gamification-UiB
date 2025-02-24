@@ -113,8 +113,8 @@ class BadgeAdmin(GamificationAdmin):
     search_fields = ["badge_name"]
 
 class TaskAdmin(GamificationAdmin):
-    list_display = ["task_name"]
-    search_fields = ["task_name"]
+    list_display = ["task_name", "task_deadline"]
+    search_fields = ["task_name", "task_deadline"]
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
