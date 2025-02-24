@@ -30,7 +30,7 @@ def index(request):
         has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
         context.update({
              "latest_badges": has_badges[:5],
-             "username": user.first_name,
+             "first_name": user.first_name,
              "total_points": student.student_total_points,
              "total_badges": has_badges.count()
         })
@@ -71,11 +71,9 @@ def verify_user(request):
                             student_id = StudentID.objects.get(sid=feide_id)
                             
                             no_discord_group = Group.objects.get(name="NoDiscord")
-                            student_group = Group.objects.get(name="Student")
                             
                             Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
                             user.groups.remove(no_discord_group)
-                            user.groups.add(student_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {
