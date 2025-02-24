@@ -1,12 +1,13 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
 
-{% if latest_badges %}
+
     <div id="student_dashboard" class="module">
         <table>
             <caption>
                 <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">My latest badges</a>
             </caption>
+            {% if latest_badges %}
             <thead>
                 <tr>
                     <th scope="col">Badge name</th>
@@ -25,6 +26,13 @@
                     </td>
                 </tr>
             {% endfor %}
+            {% else %}
+            <tbody>
+                <tr>
+                    <th scope="col">You haven't collected any badges yet.</th>
+                </tr>
+            </tbody>
+            {% endif %}
             <tfoot>
                 <tr>
                     <td>
@@ -35,4 +43,3 @@
         </table>
         
     </div>
-{% endif %}
