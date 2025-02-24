@@ -61,17 +61,6 @@ class Student(models.Model):
                 self.user.groups.add(student_group)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
-
-    def delete(self, using = ..., keep_parents = ...):
-        try:
-            with transaction.atomic():
-                no_discord_group = Group.objects.get(name="NoDiscord")
-                student_group = Group.objects.get(name="Student")
-                self.user.groups.add(no_discord_group)
-                self.user.groups.remove(student_group)
-                super(Student, self).delete(using, keep_parents)
-        except Exception as e:
-            raise Exception(f"Could not delete object: {e}")
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)

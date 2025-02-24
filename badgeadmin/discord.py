@@ -6,10 +6,10 @@ from django.db import transaction
 def verify_discord_user(username):
     bot_token = os.getenv("DISCORD_TOKEN")
     guild_id = os.getenv("DISCORD_GUILD_ID")
-    url = f"https://discord.com/api/v10/guilds/{guild_id}/members"
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/members/search"
 
     try:
-        response = requests.get(url, headers={"Authorization": f"Bot {bot_token}"})
+        response = requests.get(url, headers={"Authorization": f"Bot {bot_token}"}, params={"query": username})
 
         if response.status_code == 200:
             members = response.json()
