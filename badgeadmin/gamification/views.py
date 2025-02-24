@@ -77,7 +77,7 @@ def import_events(request):
             "title": "Import events from MittUiB",
             "items": items,
             "opts": EventAdmin(Event, gamification_site).opts,
-            "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request)
+            "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request),
             }
         
         context.update(gamification_site.each_context(request))

@@ -3,7 +3,11 @@
 
         {% block result_list %}
           {% if action_form and actions_on_top and cl.show_admin_actions %}{% admin_actions %}{% endif %}
-          {% event_result_list cl %}
-          {{ event_ids }}
+          {% if has_qr_code_permission %}
+            {% event_result_list cl %}
+            {{ event_ids }}
+          {% else %}
+            {% result_list cl %}
+          {% endif %}
           {% if action_form and actions_on_bottom and cl.show_admin_actions %}{% admin_actions %}{% endif %}
         {% endblock %}

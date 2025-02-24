@@ -134,7 +134,8 @@ class Event(models.Model):
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
         permissions = [
-            ("import_event", "Can import event from MittUiB")
+            ("import_event", "Can import event from MittUiB"),
+            ("create_qr_code_for_event", "Can create qr code for registering for event"),
         ]
 
 class HasAttended(models.Model):
