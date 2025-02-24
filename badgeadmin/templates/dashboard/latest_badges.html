@@ -1,45 +1,41 @@
-{% load static %}
-<link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
-
-
-    <div id="student_dashboard" class="module">
-        <table>
-            <caption>
-                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">My latest badges</a>
-            </caption>
-            {% if latest_badges %}
-            <thead>
-                <tr>
-                    <th scope="col">Badge name</th>
-                    <th scope="col" class="sd-badge_points">Badge points</th>
-                </tr>
-            </thead>
-            {% for badge in latest_badges %}
-                <tr>
-                    <th class="nowrap">
-                        {% with badge.badge.pk as pk %}
-                        <a href="{% url 'gamification:change' 'badge' pk %}" title="{{ badge.badge.badge_description }}">{{ badge.badge.badge_name }}</a>
-                        {% endwith %}
-                    </th>
-                    <td>
-                        {{ badge.badge.badge_points }}
-                    </td>
-                </tr>
-            {% endfor %}
-            {% else %}
-            <tbody>
-                <tr>
-                    <th scope="col">You haven't collected any badges yet.</th>
-                </tr>
-            </tbody>
-            {% endif %}
-            <tfoot>
-                <tr>
-                    <td>
-                        <a href="{% url 'gamification:changelist' 'badge' %}">See all badges</a>
-                    </td>
-                </tr>
-            </tfoot>
-        </table>
-        
-    </div>
+<div class="student_dashboard module">
+    <table>
+        <caption>
+            <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">My latest badges</a>
+        </caption>
+        {% if latest_badges %}
+        <thead>
+            <tr>
+                <th scope="col">Badge name</th>
+                <th scope="col" class="sd-badge_points">Badge points</th>
+            </tr>
+        </thead>
+        {% for badge in latest_badges %}
+            <tr>
+                <th class="nowrap">
+                    {% with badge.badge.pk as pk %}
+                    <a href="{% url 'gamification:change' 'badge' pk %}" title="{{ badge.badge.badge_description }}">{{ badge.badge.badge_name }}</a>
+                    {% endwith %}
+                </th>
+                <td>
+                    {{ badge.badge.badge_points }}
+                </td>
+            </tr>
+        {% endfor %}
+        {% else %}
+        <tbody>
+            <tr>
+                <th scope="col" class="nowrap">You haven't collected any badges yet.</th>
+            </tr>
+        </tbody>
+        {% endif %}
+        <tfoot>
+            <tr>
+                <td>
+                    <a href="{% url 'gamification:changelist' 'badge' %}">See all badges</a>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    
+</div>

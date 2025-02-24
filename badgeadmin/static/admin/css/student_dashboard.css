@@ -1,9 +1,30 @@
+/* CONTENT */
+.dashboard #content {
+    width: auto;
+    margin-right: 0;
+}
+
+#content-main {
+    display: flex;
+}
+
+@media (max-width:1024px) {
+    #content-main {
+        flex-direction: column;
+    }
+}
+
 /* STUDENT DASHBOARD */
 
-#student_dashboard table {
+.student_dashboard.module {
+    display: block;
+    margin-right: 30px;
+    width: 100%;
+}
+.student_dashboard.module table {
     width: 100%;
 }
 
-#student_dashboard table th {
+.student_dashboard.module table th {
     width: auto;
 }

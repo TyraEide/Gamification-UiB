@@ -8,7 +8,7 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student, HasBadge
+from gamification.models import StudentID, Student, HasBadge, Task
 
 
 
@@ -28,8 +28,11 @@ def index(request):
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
+        upcoming_tasks = Task.objects.all().order_by("task_deadline")
+
         context.update({
              "latest_badges": has_badges[:5],
+             "upcoming_tasks": upcoming_tasks[:5],
              "first_name": user.first_name,
              "total_points": student.student_total_points,
              "total_badges": has_badges.count()
