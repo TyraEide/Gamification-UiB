@@ -9,6 +9,7 @@ from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task
+from django.db.models.expressions import F
 
 
 
@@ -28,7 +29,7 @@ def index(request):
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
-        upcoming_tasks = Task.objects.all().order_by("task_deadline")
+        upcoming_tasks = Task.objects.all().order_by(F("task_deadline").asc(nulls_last=True))
 
         context.update({
              "latest_badges": has_badges[:5],
