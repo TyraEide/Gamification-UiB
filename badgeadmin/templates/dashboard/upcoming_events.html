@@ -1,0 +1,41 @@
+<div class="student_dashboard module">
+    <table>
+        <caption>
+            <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Upcoming events</a>
+        </caption>
+        {% if upcoming_events %}
+        <thead>
+            <tr>
+                <th scope="col">Event name</th>
+                <th scope="col">Event start</th>
+            </tr>
+        </thead>
+        {% for event in upcoming_events %}
+            <tr>
+                <th class="nowrap">
+                    {% with event.pk as pk %}
+                    <a href="{% url 'gamification:change' 'event' pk %}">{{ event.event_name }}</a>
+                    {% endwith %}
+                </th>
+                <td>
+                    {{ event.event_start }}
+                </td>
+            </tr>
+        {% endfor %}
+        {% else %}
+        <tbody>
+            <tr>
+                <th scope="col">There are no upcoming events.</th>
+            </tr>
+        </tbody>
+        {% endif %}
+        <tfoot>
+            <tr>
+                <td>
+                    <a href="{% url 'gamification:changelist' 'event' %}">See all events</a>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    
+</div>

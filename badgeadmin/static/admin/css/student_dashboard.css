@@ -8,6 +8,12 @@
     display: flex;
 }
 
+@media (max-width:1300px) {
+    .main.shifted #content-main {
+        flex-direction: column;
+    }
+}
+
 @media (max-width:1024px) {
     #content-main {
         flex-direction: column;
