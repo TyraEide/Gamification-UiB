@@ -1,0 +1,15 @@
+{% extends "gamification/index.html" %}
+{% load i18n static %}
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
+{% endblock %}
+
+{% block nav-sidebar %}
+{% include "gamification/nav_sidebar.html" %}
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    {%include "dashboard/leaderboard.html" %}
+</div>    
+{% endblock %}
