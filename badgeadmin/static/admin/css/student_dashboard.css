@@ -29,6 +29,7 @@
 }
 .student_dashboard.module table {
     width: 100%;
+    table-layout: fixed;
 }
 
 .student_dashboard.module table th {

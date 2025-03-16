@@ -7,21 +7,10 @@
         <thead>
             <tr>
                 <th scope="col">Student ID</th>
+                <th scope="col">User</th>
                 <th scope="col">Total points</th>
             </tr>
         </thead>
-        {% for student in leaderboard %}
-            <tr>
-                <th class="nowrap">
-                    {% with student.pk as pk %}
-                    <a href="{% url 'gamification:change' 'student' pk %}">{{ student.student_id }}</a>
-                    {% endwith %}
-                </th>
-                <td>
-                    {{ student.student_total_points }}
-                </td>
-            </tr>
-        {% endfor %}
         <tfoot>
             <tr>
                 <td>
@@ -31,6 +20,21 @@
                 </td>
             </tr>
         </tfoot>
+        {% for student in leaderboard %}
+            <tr>
+                <th class="nowrap">
+                    {% with student.pk as pk %}
+                    <a href="{% url 'gamification:change' 'student' pk %}">{{ student.student_id }}</a>
+                    {% endwith %}
+                </th>
+                <td class="nowrap">
+                    {{ student.user }}
+                </td>
+                <td>
+                    {{ student.student_total_points }}
+                </td>
+            </tr>
+        {% endfor %}
         {% else %}
         <tbody>
             <tr>
