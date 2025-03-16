@@ -113,8 +113,8 @@ class BadgeAdmin(GamificationAdmin):
     search_fields = ["badge_name"]
 
 class TaskAdmin(GamificationAdmin):
-    list_display = ["task_name"]
-    search_fields = ["task_name"]
+    list_display = ["task_name", "task_deadline"]
+    search_fields = ["task_name", "task_deadline"]
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
@@ -131,6 +131,7 @@ class EventAdmin(GamificationAdmin):
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
             "has_import_permission": request.user.has_perm("gamification.import_event"),
+            "has_qr_code_permission": request.user.has_perm("gamification.create_qr_code_for_event"),
             "pk": "",
         }
         return super().changelist_view(request, extra_context)

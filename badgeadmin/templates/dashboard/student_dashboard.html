@@ -1,0 +1,18 @@
+{% extends "gamification/index.html" %}
+{% load i18n static %}
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
+{% endblock %}
+
+{% block nav-sidebar %}
+{% include "gamification/nav_sidebar.html" %}
+{% endblock %}
+
+{% block content %}
+<h2>Welcome back, {{ first_name }}! You have {{ total_badges }} badges and {{ total_points }} points.</h2>
+<div id="content-main">
+    {% include "dashboard/latest_badges.html" %}
+    {% include "dashboard/upcoming_tasks.html" %}
+    {% include "dashboard/upcoming_events.html" %}
+</div>    
+{% endblock %}

@@ -87,7 +87,6 @@ def import_tasks():
     
     try:
             response = requests.get(url, headers={"Authorization": "Bearer " + authtoken})
-
             if response.status_code == 200:
                 posts = response.json()
                 while "next" in response.links:
@@ -97,10 +96,14 @@ def import_tasks():
                 for p in posts:
                     task_name = p["name"]
                     task_mittuib_id = p["id"]
+                    task_deadline = p["due_at"]
+                    if not task_deadline:
+                        task_deadline="None"
                     result.append(
                         {
                             "task_name": task_name, 
-                            "task_mittuib_id": task_mittuib_id,  
+                            "task_mittuib_id": task_mittuib_id,
+                            "task_deadline": task_deadline,
                         })
                 return result
             else:

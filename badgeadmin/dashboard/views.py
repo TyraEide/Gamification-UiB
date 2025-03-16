@@ -8,7 +8,8 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student
+from gamification.models import StudentID, Student, HasBadge, Task, Event
+from django.db.models.expressions import F
 
 
 
@@ -24,6 +25,22 @@ def index(request):
         "app_list": gamification_site.get_app_list(request)
     }
     context.update(gamification_site.each_context(request))
+    
+    if (user.groups.filter(name="Student").exists()):
+        student = Student.objects.get(user=user)
+        has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
+        upcoming_tasks = Task.objects.all().order_by(F("task_deadline").asc(nulls_last=True))
+        upcoming_events = Event.objects.all().order_by("event_start")
+
+        context.update({
+             "latest_badges": has_badges[:5],
+             "upcoming_tasks": upcoming_tasks[:5],
+             "upcoming_events": upcoming_events[:5],
+             "first_name": user.first_name,
+             "total_points": student.student_total_points,
+             "total_badges": has_badges.count()
+        })
+        return render(request, "dashboard/student_dashboard.html", context)
     
     return render(request, "gamification/index.html", context)
     
@@ -58,13 +75,7 @@ def verify_user(request):
                             extra_data = social_account.extra_data
                             feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
                             student_id = StudentID.objects.get(sid=feide_id)
-                            
-                            no_discord_group = Group.objects.get(name="NoDiscord")
-                            student_group = Group.objects.get(name="Student")
-                            
                             Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
-                            user.groups.remove(no_discord_group)
-                            user.groups.add(student_group)
                 else:
                     form = DiscordUsernameForm()
                     context = {

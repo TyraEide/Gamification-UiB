@@ -61,21 +61,11 @@ class Student(models.Model):
                 self.user.groups.add(student_group)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
-
-    def delete(self, using = ..., keep_parents = ...):
-        try:
-            with transaction.atomic():
-                no_discord_group = Group.objects.get(name="NoDiscord")
-                student_group = Group.objects.get(name="Student")
-                self.user.groups.add(no_discord_group)
-                self.user.groups.remove(student_group)
-                super(Student, self).delete(using, keep_parents)
-        except Exception as e:
-            raise Exception(f"Could not delete object: {e}")
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
+    timestamp = models.DateTimeField(null=False)
     alerted = models.BooleanField(default=False)
 
     def __str__(self):
@@ -92,10 +82,10 @@ class HasBadge(models.Model):
     class Meta:
         UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
     
-#TODO: Should you be able to create badges for a task that isn't registered in mitt yet?
 class Task(models.Model):
     task_name = models.CharField(max_length=200, unique=True)
     task_mittuib_id = models.CharField(max_length=16, blank=True, null=True)
+    task_deadline = models.DateTimeField(null=True)
     
     def __str__(self):
         return self.task_name
@@ -134,7 +124,8 @@ class Event(models.Model):
     class Meta:
         UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
         permissions = [
-            ("import_event", "Can import event from MittUiB")
+            ("import_event", "Can import event from MittUiB"),
+            ("create_qr_code_for_event", "Can create qr code for registering for event"),
         ]
 
 class HasAttended(models.Model):

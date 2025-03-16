@@ -1,9 +1,20 @@
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from gamification.models import StaffRole
+from gamification.models import StaffRole, Student
 from gamification.apps import GamificationConfig
 from django.db import transaction
 from django.apps import apps
+from django.dispatch import receiver
+from django.db.models.signals import pre_delete
+
+@receiver(pre_delete, sender=Student)
+def delete_students(sender, instance, **kwargs):
+        with transaction.atomic():
+            print(sender)
+            no_discord_group = Group.objects.get(name="NoDiscord")
+            student_group = Group.objects.get(name="Student")
+            instance.user.groups.add(no_discord_group)
+            instance.user.groups.remove(student_group)
 
 def initialize_groups(sender, **kwargs):
     """

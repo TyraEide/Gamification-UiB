@@ -1,0 +1,41 @@
+<div class="student_dashboard module">
+    <table>
+        <caption>
+            <a href="{% url 'gamification:changelist' 'task' %}" class="section" title="See all tasks">Upcoming tasks</a>
+        </caption>
+        {% if upcoming_tasks %}
+        <thead>
+            <tr>
+                <th scope="col">Task name</th>
+                <th scope="col">Task deadline</th>
+            </tr>
+        </thead>
+        {% for task in upcoming_tasks %}
+            <tr>
+                <th class="nowrap">
+                    {% with task.pk as pk %}
+                    <a href="{% url 'gamification:change' 'task' pk %}">{{ task.task_name }}</a>
+                    {% endwith %}
+                </th>
+                <td>
+                    {{ task.task_deadline }}
+                </td>
+            </tr>
+        {% endfor %}
+        {% else %}
+        <tbody>
+            <tr>
+                <th scope="col">There are no upcoming tasks.</th>
+            </tr>
+        </tbody>
+        {% endif %}
+        <tfoot>
+            <tr>
+                <td>
+                    <a href="{% url 'gamification:changelist' 'task' %}">See all tasks</a>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    
+</div>
