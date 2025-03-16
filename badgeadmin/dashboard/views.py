@@ -17,6 +17,8 @@ from gamification.models import StudentID, Student, HasBadge, Task, Event
 @login_required
 def index(request):
     user = request.user
+
+    #---------- NON-REGISTERED STUDENT ---------------
     if (user.groups.filter(name="NoDiscord").exists()):
         return redirect("verification")
         
@@ -26,6 +28,7 @@ def index(request):
     }
     context.update(gamification_site.each_context(request))
     
+    #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
@@ -42,6 +45,25 @@ def index(request):
         })
         return render(request, "dashboard/student_dashboard.html", context)
     
+    #---------- TEACHER DASHBOARD ---------------
+    if (user.groups.filter(name="Teacher").exists()):
+        leaderboard = Student.objects.all().order_by("-student_total_points")
+
+        start_of_week_day = timezone.now().day - timezone.now().weekday()
+        start_of_week = timezone.now().replace(day=start_of_week_day, hour=0, minute=0, second=0, microsecond=0)
+        badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
+        number_of_badges = badges.__len__()
+        total_points = 0
+        for badge in badges:
+            total_points += badge.badge.badge_points
+
+        context.update({
+             "leaderboard": leaderboard[:5],
+             "number_of_badges": number_of_badges,
+             "total_points": total_points,
+        })
+        return render(request, "dashboard/teacher_dashboard.html", context)
+
     return render(request, "gamification/index.html", context)
     
 @login_required

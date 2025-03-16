@@ -29,7 +29,7 @@ def generate_leaderboard_message(places: int):
     leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
 
     # Get the top 10 students
-    students = Student.objects.order_by("student_total_points")[:places]
+    students = Student.objects.order_by("-student_total_points")[:places]
 
     for i in range(len(students)):
         student = students[i]

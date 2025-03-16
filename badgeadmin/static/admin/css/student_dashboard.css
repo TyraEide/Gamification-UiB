@@ -29,8 +29,13 @@
 }
 .student_dashboard.module table {
     width: 100%;
+    table-layout: fixed;
 }
 
 .student_dashboard.module table th {
     width: auto;
+}
+
+.student_dashboard.module a.table-links {
+    display: inline-block;
 }

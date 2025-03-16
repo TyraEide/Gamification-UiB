@@ -275,7 +275,7 @@ def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
     channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
     discord.message_channel(channel_id, message)
-    return redirect("gamification:app_index")
+    return redirect("index")
 
 @login_required
 def alert_students(request):
