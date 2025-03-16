@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import Group
 from django.db import transaction
+from django.db.models.expressions import F
+from django.utils import timezone
 
 from allauth.socialaccount.models import SocialAccount
 
@@ -9,7 +10,6 @@ from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event
-from django.db.models.expressions import F
 
 
 
@@ -30,7 +30,7 @@ def index(request):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
         upcoming_tasks = Task.objects.all().order_by(F("task_deadline").asc(nulls_last=True))
-        upcoming_events = Event.objects.all().order_by("event_start")
+        upcoming_events = Event.objects.all().filter(event_start__gte=timezone.now()).order_by("event_start")
 
         context.update({
              "latest_badges": has_badges[:5],
