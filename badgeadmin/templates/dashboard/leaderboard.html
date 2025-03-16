@@ -25,7 +25,7 @@
         <tfoot>
             <tr>
                 <td>
-                        <a class="table-links" href="{% url 'gamification:share_leaderboard' %}">Share to Discord</a>
+                        <a class="table-links" href="{% url 'gamification:share_leaderboard' %}" onclick="confirmSharing(event)">Share to Discord</a>
                         <a class="table-links">&bullet;</a>
                         <a class="table-links" href="{% url 'gamification:changelist' 'student' %}">See all students</a>
                 </td>
