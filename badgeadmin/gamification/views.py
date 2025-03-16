@@ -201,7 +201,7 @@ def import_staffid(request):
 @login_required
 def register_donetask(request):
     mittuib.register_donetask()
-    return redirect("gamification:changelist", "donetask")
+    return redirect("gamification:changelist", "task")
 
 @login_required
 def register_hasbadge(request):
