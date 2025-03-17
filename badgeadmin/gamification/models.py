@@ -65,7 +65,7 @@ class Student(models.Model):
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
-    timestamp = models.DateTimeField(null=False)
+    timestamp = models.DateTimeField(null=False, auto_now=True)
     alerted = models.BooleanField(default=False)
 
     def __str__(self):
