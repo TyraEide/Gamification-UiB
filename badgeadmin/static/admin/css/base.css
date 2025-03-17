@@ -1181,3 +1181,8 @@ a.deletelink:focus, a.deletelink:hover {
     color: var(--body-fg);
     background-color: var(--body-bg);
 }
+
+/* FOOTER */
+#footer .feedback {
+    display: flex;
+}

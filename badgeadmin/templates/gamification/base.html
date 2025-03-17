@@ -104,7 +104,18 @@
         <!-- END Content -->
       </main>
     </div>
-    <footer id="footer">{% block footer %}{% endblock %}</footer>
+    <footer id="footer">
+      <div class="feedback">
+        {% block footer %}
+        If you found a bug or have any general feedback or wishes for the page, please submit these here: &nbsp;
+        <form id="feedback-form" method="post" action="">
+          {% csrf_token %}
+          <input type="text" title="Feedback"> &nbsp;
+          <button type="submit">{% translate 'Submit feedback' %}</button>
+        </form>
+      </div>
+      {% endblock %}
+    </footer>
 </div>
 <!-- END Container -->
 
