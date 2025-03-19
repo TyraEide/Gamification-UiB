@@ -75,7 +75,7 @@ def message_user(user_id: str, message: str):
                         headers={"Authorization": f"Bot {bot_token}",}
                         )
         if response.status_code != 200:
-            print("Error:", response.status_code, " - ", response.content)
+            print("Error:", response.status_code)
 
         channel_id = response.json()['id']
 
