@@ -131,7 +131,7 @@ def submit_feedback(request):
         form_data = request.POST.get('feedback')
         with transaction.atomic():
             try:
-                Feedback.objects.create(message=jeg)
+                Feedback.objects.create(message=form_data)
                 messages.success(request, "Thank you for your valuable feedback!")
             except:
                 messages.error(request, "Something went wrong when submitting your feedback. Please try again.")
