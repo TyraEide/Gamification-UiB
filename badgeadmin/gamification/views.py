@@ -17,6 +17,7 @@ import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 import os
+from dotenv import load_dotenv
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
 
@@ -271,8 +272,7 @@ def generate_qrcode(request, pk):
 @login_required
 def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
-    import sys
-    sys.stderr.write(message)
+    load_dotenv()
     channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
     discord.message_channel(channel_id, message)
     return redirect("index")
