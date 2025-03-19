@@ -110,7 +110,7 @@
         <form id="feedback-form" method="post" action="">
           {% csrf_token %}
           <label for="feedback">If you found a bug or have any general feedback or wishes for the page, please submit these here: &nbsp;</label>
-          <input type="text" id="feedback" name="feedback"> &nbsp;
+          <input type="text" id="feedback" name="feedback" maxlength="1500"> &nbsp;
           <button type="submit">{% translate 'Submit feedback' %}</button>
         </form>
       </div>
