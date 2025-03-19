@@ -1187,6 +1187,6 @@ a.deletelink:focus, a.deletelink:hover {
     display: inline-block;
 }
 
-#feedback-form input {
+#feedback-form input[type=text] {
     min-width: 250px;
 }
