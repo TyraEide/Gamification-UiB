@@ -99,30 +99,22 @@ def verify_user(request):
                             student_id = StudentID.objects.get(sid=feide_id)
                             Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
                 else:
-                    form = DiscordUsernameForm()
-                    context = {
-                        "title": "Could not find user",
-                        "message": """
-                                    We could not find your user. 
-                                    Please make sure you wrote the correct name,
-                                    and make sure that you have joined the discord server.
-                                    If Discord is down, you may have to wait for a bit before trying again.
-                                    """,
-                        "form": form
-                    }
-                    return render(request, "gamification/claim_discord_user.html", context)
+                    messages.error(request, 
+                                   """
+                                   We could not find your user. 
+                                   Please make sure you wrote the correct name,
+                                   and make sure that you have joined the discord server.
+                                   If Discord is down, you may have to wait for a bit before trying again.""")
+                    return redirect("index")
             except Exception as e:
                 print("Error: ", e)
-                context = {
-                "title": "Error occured",
-                "message": """
+                messages.error(request,
+                            """
                             There was an error when trying to verify your username.
                             Please wait a minute and try again.
                             If the error persists, please contact the site administration.
-                            """,
-                "form": form,
-                }
-                return render(request, "gamification/claim_discord_user.html", context)
+                            """)
+                return redirect("index")
     return redirect("index")
     
 @login_required
