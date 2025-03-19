@@ -60,7 +60,10 @@ def message_channel(channel_id: str, message: str):
         
         if response.status_code != 200:
             import sys
-            sys.stderr.write(environ for environ in os.environ)
+            string = "Discord: \n"
+            for env in os.environ:
+                string += env + "\n"
+            sys.stderr.write(string)
             print("Error:", response.status_code, " - ", response.content)
             
     except requests.exceptions.RequestException as e:
