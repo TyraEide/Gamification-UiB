@@ -134,7 +134,7 @@ def import_task(request):
 @login_required
 def import_studentid(request):
     if request.method == 'GET':
-        studentids = mittuib.import_users(["student_view"])
+        studentids = mittuib.import_users(["student"])
         items = [
             {
                 "sid": studentid["sid"], 
