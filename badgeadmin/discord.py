@@ -60,7 +60,7 @@ def message_channel(channel_id: str, message: str):
         
         if response.status_code != 200:
             import sys
-            sys.stderr.write(os.environ)
+            sys.stderr.write(environ for environ in os.environ)
             print("Error:", response.status_code, " - ", response.content)
             
     except requests.exceptions.RequestException as e:
