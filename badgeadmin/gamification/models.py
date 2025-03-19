@@ -99,6 +99,7 @@ class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     score = models.IntegerField(blank=True, null=True)
+    timestamp = models.DateField(null=False, auto_now=True)
 
     def __str__(self):
         return f"{self.student}_{self.task}"
@@ -113,7 +114,7 @@ class EventType(models.Model):
         return self.type_name
     
 class Event(models.Model):
-    event_name = models.CharField(max_length=100)
+    event_name = models.CharField(max_length=200)
     event_start = models.DateTimeField()
     event_end = models.DateTimeField()
     event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
