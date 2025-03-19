@@ -31,7 +31,7 @@ def index(request):
     #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
-        has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
+        has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
         upcoming_tasks = Task.objects.all().order_by(F("task_deadline").asc(nulls_last=True))
         upcoming_events = Event.objects.all().filter(event_start__gte=timezone.now()).order_by("event_start")
 
