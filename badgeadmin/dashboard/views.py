@@ -8,7 +8,7 @@ from django.utils import timezone
 from allauth.socialaccount.models import SocialAccount
 
 from sites import gamification_site
-from account.forms import DiscordUsernameForm
+from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event
 from .models import Feedback
@@ -72,7 +72,11 @@ def verify_user(request):
     if not user.groups.filter(name="NoDiscord").exists():
         return redirect("index")
     if request.method == "GET":
-            form = DiscordUsernameForm()
+            is_feide = SocialAccount.objects.filter(user=user, provider="openid_connect").exists()
+            if (is_feide):
+                form = DiscordUsernameForm()
+            else:
+                form = DiscordAndFeideUsernameForm()
             context = {
                 "title": "Finish registration",
                 "message": """
@@ -85,18 +89,58 @@ def verify_user(request):
             return render(request, "gamification/claim_discord_user.html", context)
     
     elif request.method == "POST":
-        form = DiscordUsernameForm(request.POST)
+        # Determine type of form
+        if "feide_username" in request.POST:
+            form = DiscordAndFeideUsernameForm(request.POST)
+        else:
+            form = DiscordUsernameForm(request.POST)
         if form.is_valid():
+            # Try verifying Discord user
             discord_username = form.cleaned_data["discord_username"]
             try :
                 discord_id = verify_discord_user(discord_username)
                 if (discord_id):
                         with transaction.atomic():
                             user = request.user
-                            social_account = SocialAccount.objects.get(user=user)
-                            extra_data = social_account.extra_data
-                            feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
+                            # Extract feide_id from form if not social login with feide
+                            if "feide_username" in request.POST:
+                                feide_id = form.cleaned_data["feide_username"]
+                                if not StudentID.objects.filter(sid=feide_id).exists():
+                                    messages.error(request, 
+                                                   """
+                                                   Your feide username does not have access to this page. 
+                                                   Make sure you typed it correctly or contact the page 
+                                                   administration if you think this is wrong.
+                                                   """)
+                                    return redirect("index")
+                            # Extract feide_id from login if social login with feide
+                            else:
+                                social_account = SocialAccount.objects.get(user=user)
+                                extra_data = social_account.extra_data
+                                feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
                             student_id = StudentID.objects.get(sid=feide_id)
+                            
+                            # Check unique discord username
+                            unique_usernames = True
+                            if Student.objects.filter(student_discord_id=discord_id):
+                                unique_usernames = False
+                                messages.error(request, 
+                                               """
+                                               Someone has already created a user with this discord username.
+                                               Please contact the page administration if you think this is wrong.
+                                               """)
+
+                            # Check unique feide username
+                            if Student.objects.filter(student_id=student_id):
+                                unique_usernames = False
+                                messages.error(request, 
+                                               """
+                                               Someone has already created a user with this feide username.
+                                               Please contact the page administration if you think this is wrong.
+                                               """)
+                            if not unique_usernames:
+                                return redirect("index")
+
                             Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
                 else:
                     messages.error(request, 
