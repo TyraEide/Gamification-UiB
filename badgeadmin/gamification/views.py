@@ -271,6 +271,7 @@ def generate_qrcode(request, pk):
 @login_required
 def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
+    print(message)
     channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
     discord.message_channel(channel_id, message)
     return redirect("index")
