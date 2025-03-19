@@ -109,8 +109,8 @@ class GamificationAdmin(admin.ModelAdmin):
         return HttpResponseRedirect(post_url)
 
 class BadgeAdmin(GamificationAdmin):
-    list_display = ["badge_name", "badge_points"]
-    search_fields = ["badge_name"]
+    list_display = ["badge_name", "badge_description", "badge_points"]
+    search_fields = ["badge_name", "badge_description"]
 
 class TaskAdmin(GamificationAdmin):
     list_display = ["task_name", "task_deadline"]
