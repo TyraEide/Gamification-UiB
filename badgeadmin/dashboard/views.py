@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models.expressions import F
@@ -10,8 +11,7 @@ from sites import gamification_site
 from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event
-
-
+from .models import Feedback
 
 # Create your views here.
 @login_required
@@ -123,4 +123,18 @@ def verify_user(request):
                 "form": form,
                 }
                 return render(request, "gamification/claim_discord_user.html", context)
-        return redirect("index")
+    return redirect("index")
+    
+@login_required
+def submit_feedback(request):
+    if request.method == "POST":
+        form_data = request.POST.get('feedback')
+        with transaction.atomic():
+            try:
+                Feedback.objects.create(message=form_data)
+                messages.success(request, "Thank you for your valuable feedback!")
+            except:
+                messages.error(request, "Something went wrong when submitting your feedback. Please try again.")
+            
+
+    return redirect("index")

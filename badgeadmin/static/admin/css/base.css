@@ -1181,3 +1181,12 @@ a.deletelink:focus, a.deletelink:hover {
     color: var(--body-fg);
     background-color: var(--body-bg);
 }
+
+/* FEEDBACK */
+#feedback-form {
+    display: inline-block;
+}
+
+#feedback-form input[type=text] {
+    min-width: 250px;
+}
