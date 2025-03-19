@@ -8,7 +8,7 @@ from django.utils import timezone
 from allauth.socialaccount.models import SocialAccount
 
 from sites import gamification_site
-from account.forms import DiscordUsernameForm
+from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event
 from .models import Feedback
@@ -31,8 +31,8 @@ def index(request):
     #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
-        has_badges = HasBadge.objects.filter(student=student).order_by("-pk")
-        upcoming_tasks = Task.objects.all().order_by(F("task_deadline").asc(nulls_last=True))
+        has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
+        upcoming_tasks = Task.objects.all().filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
         upcoming_events = Event.objects.all().filter(event_start__gte=timezone.now()).order_by("event_start")
 
         context.update({
@@ -65,14 +65,127 @@ def index(request):
         return render(request, "dashboard/teacher_dashboard.html", context)
 
     return render(request, "gamification/index.html", context)
+
+def validate_feide_access(request, feide_id):
+    """
+    Checks if the given feide ID is on the list of StudentIDs.
+    If not, an error message is scheduled.
     
+    Returns True if the feide ID has access to the page, and
+    False if not.
+    """
+    if not StudentID.objects.filter(sid=feide_id).exists():
+            messages.error(request, 
+                            """
+                            Your feide username does not have access to this page. 
+                            Make sure you typed it correctly or contact the page 
+                            administration if you think this is wrong.
+                            """
+                            )
+            return False
+    return True
+
+def get_student_id_from_form(request, form):
+    """
+    Gets the StudentID from a form containing a feide ID.
+    If the feide ID does not have access to the page, an
+    error message is scheduled.
+
+    Returns a StudentID object if such an object exists
+    and None if not.
+    """
+    feide_username = form.cleaned_data["feide_username"]
+    if validate_feide_access(request, feide_username):
+        feide_id = feide_username
+        return StudentID.objects.get(sid=feide_id)
+    else:
+        return None
+
+def get_student_id_from_feide_social_account(request):
+    """
+    Gets the StudentID object for the feide social account 
+    sending the request. If the social account is not a feide 
+    login, the function will throw and exception.
+
+    Return a StudentID object if such an object exists
+    and throw exception if not.
+    """
+    user = request.user
+    social_account = SocialAccount.objects.get(user=user)
+    extra_data = social_account.extra_data
+    feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
+    return StudentID.objects.get(sid=feide_id)
+
+def is_unique_ids(request, discord_id, student_id):
+    """
+    Checks if there exists a Student object with the given 
+    discord id or Student id and schedules an error message if so.
+    Returns true if both usernames are unique, and false if not.
+    """
+    # Check unique discord username
+    unique_usernames = True
+    if Student.objects.filter(student_discord_id=discord_id):
+        unique_usernames = False
+        messages.error(request, 
+                        """
+                        Someone has already created a user with this discord username.
+                        Please contact the page administration if you think this is wrong.
+                        """)
+
+    # Check unique feide username
+    if Student.objects.filter(student_id=student_id):
+        unique_usernames = False
+        messages.error(request, 
+                        """
+                        Someone has already created a user with this feide username.
+                        Please contact the page administration if you think this is wrong.
+                        """)
+    return unique_usernames
+
+def validate_discord_username(request, form, discord_username):
+    """
+    Creates a Student object connected to the given user
+    if the given discord username is valid.
+
+    If the user is not logged in with feide, a form containing
+    the feide username must be provided.
+    
+    If the discord username is invalid, an error message is scheduled.
+
+    """
+    user = request.user
+    discord_id = verify_discord_user(discord_username)
+    if (discord_id):
+            with transaction.atomic():
+                if "feide_username" in request.POST:
+                    student_id = get_student_id_from_form(request, form)
+                else:
+                    student_id = get_student_id_from_feide_social_account(request)
+
+                if student_id and is_unique_ids(request, discord_id, student_id):
+                    Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
+    else:
+        messages.error(request, 
+                        """
+                        We could not find your discord user. 
+                        Please make sure you wrote the correct name,
+                        and make sure that you have joined the discord server.
+                        If Discord is down, you may have to wait for a bit before trying again.
+                        """)
+
+
 @login_required
 def verify_user(request):
     user = request.user
     if not user.groups.filter(name="NoDiscord").exists():
         return redirect("index")
     if request.method == "GET":
-            form = DiscordUsernameForm()
+            # Ask for feide is in form if not provided through social login
+            is_feide = SocialAccount.objects.filter(user=user, provider="openid_connect").exists()
+            if (is_feide):
+                form = DiscordUsernameForm()
+            else:
+                form = DiscordAndFeideUsernameForm()
             context = {
                 "title": "Finish registration",
                 "message": """
@@ -85,44 +198,24 @@ def verify_user(request):
             return render(request, "gamification/claim_discord_user.html", context)
     
     elif request.method == "POST":
-        form = DiscordUsernameForm(request.POST)
+        # Determine type of form
+        if "feide_username" in request.POST:
+            form = DiscordAndFeideUsernameForm(request.POST)
+        else:
+            form = DiscordUsernameForm(request.POST)
+        
         if form.is_valid():
             discord_username = form.cleaned_data["discord_username"]
-            try :
-                discord_id = verify_discord_user(discord_username)
-                if (discord_id):
-                        with transaction.atomic():
-                            user = request.user
-                            social_account = SocialAccount.objects.get(user=user)
-                            extra_data = social_account.extra_data
-                            feide_id = extra_data["https://n.feide.no/claims/eduPersonPrincipalName"].split("@")[0]
-                            student_id = StudentID.objects.get(sid=feide_id)
-                            Student.objects.create(user=user, student_id=student_id, student_discord_id=discord_id)
-                else:
-                    form = DiscordUsernameForm()
-                    context = {
-                        "title": "Could not find user",
-                        "message": """
-                                    We could not find your user. 
-                                    Please make sure you wrote the correct name,
-                                    and make sure that you have joined the discord server.
-                                    If Discord is down, you may have to wait for a bit before trying again.
-                                    """,
-                        "form": form
-                    }
-                    return render(request, "gamification/claim_discord_user.html", context)
+            try:
+                validate_discord_username(request, form, discord_username)
             except Exception as e:
                 print("Error: ", e)
-                context = {
-                "title": "Error occured",
-                "message": """
+                messages.error(request,
+                            """
                             There was an error when trying to verify your username.
                             Please wait a minute and try again.
                             If the error persists, please contact the site administration.
-                            """,
-                "form": form,
-                }
-                return render(request, "gamification/claim_discord_user.html", context)
+                            """)
     return redirect("index")
     
 @login_required
