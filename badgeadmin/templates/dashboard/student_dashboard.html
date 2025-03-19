@@ -9,7 +9,9 @@
 {% endblock %}
 
 {% block content %}
-<h2>Welcome back, {{ first_name }}! You have {{ total_badges }} badges and {{ total_points }} points.</h2>
+
+<h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}! You have {{ total_badges }} 
+    {% if total_badges == 1 %}badge{% else %}badges{% endif %} and {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %}.</h2>
 <div id="content-main">
     {% include "dashboard/latest_badges.html" %}
     {% include "dashboard/upcoming_tasks.html" %}
