@@ -270,10 +270,12 @@ def generate_qrcode(request, pk):
 
 @login_required
 def share_leaderboard(request):
-    message = discord.generate_leaderboard_message(5)
-    print(message)
-    channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
-    discord.message_channel(channel_id, message)
+    try:
+        message = discord.generate_leaderboard_message(5)
+        channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
+        discord.message_channel(channel_id, message)
+    except Exception as e:
+        print(message)
     return redirect("index")
 
 def alert_students(request):
