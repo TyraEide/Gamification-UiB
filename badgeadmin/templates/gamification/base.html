@@ -107,7 +107,7 @@
     <footer id="footer">
       <div class="feedback">
         {% block footer %}
-        <form id="feedback-form" method="post" action="">
+        <form id="feedback-form" method="post" action="{% url 'submit_feedback' %}">
           {% csrf_token %}
           <label for="feedback">All feedback is anonymous. If you found a bug or have any general feedback or wishes for the page, please submit these here: &nbsp;</label>
           <input type="text" id="feedback" name="feedback" maxlength="1500"> &nbsp;

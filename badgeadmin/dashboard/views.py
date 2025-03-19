@@ -11,8 +11,6 @@ from account.forms import DiscordUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event
 
-
-
 # Create your views here.
 @login_required
 def index(request):
@@ -123,4 +121,11 @@ def verify_user(request):
                 "form": form,
                 }
                 return render(request, "gamification/claim_discord_user.html", context)
-        return redirect("index")
+    return redirect("index")
+    
+@login_required
+def submit_feedback(request):
+    if request.method == "POST":
+        form_data = request.POST.get('feedback')
+        print(form_data)
+    return redirect("index")
