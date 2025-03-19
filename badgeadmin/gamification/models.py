@@ -113,7 +113,7 @@ class EventType(models.Model):
         return self.type_name
     
 class Event(models.Model):
-    event_name = models.CharField(max_length=100)
+    event_name = models.CharField(max_length=200)
     event_start = models.DateTimeField()
     event_end = models.DateTimeField()
     event_type = models.ForeignKey(EventType, on_delete=models.RESTRICT)
