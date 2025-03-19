@@ -107,10 +107,10 @@
     <footer id="footer">
       <div class="feedback">
         {% block footer %}
-        If you found a bug or have any general feedback or wishes for the page, please submit these here: &nbsp;
         <form id="feedback-form" method="post" action="">
           {% csrf_token %}
-          <input type="text" title="Feedback"> &nbsp;
+          <label for="feedback">If you found a bug or have any general feedback or wishes for the page, please submit these here: &nbsp;</label>
+          <input type="text" title="feedback"> &nbsp;
           <button type="submit">{% translate 'Submit feedback' %}</button>
         </form>
       </div>
