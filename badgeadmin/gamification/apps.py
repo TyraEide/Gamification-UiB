@@ -28,7 +28,7 @@ class GamificationConfig(AppConfig):
         },
         "TA": {
             "Badge": {"view"},
-            "Event": {"add", "view", "create_qr_code_for"},
+            "Event": {"ALL"},
             "Task": {"view"},
             "Student": {"add", "change", "view"},
             "StudentID": {"add", "view"},
