@@ -40,7 +40,7 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                     if staff.role.role == "Teacher":
                         group = Group.objects.get(name="Teacher")
                     if staff.role.role == "Ta":
-                        group = Group.objects.get(name="Ta")
+                        group = Group.objects.get(name="TA")
                     user.groups.add(group)
                     return user
         raise ImmediateHttpResponse(redirect(reverse('access_denied')))
