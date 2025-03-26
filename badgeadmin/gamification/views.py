@@ -279,9 +279,3 @@ def share_leaderboard(request):
 def alert_students(request):
     discord.alert_students()
     return redirect("gamification:app_index")
-
-def access_denied(request):
-    context = {
-        "title": "Access Denied"
-    }
-    return render(request, "gamification/access_denied.html", context)
