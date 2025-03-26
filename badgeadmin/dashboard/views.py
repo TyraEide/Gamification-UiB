@@ -231,3 +231,9 @@ def submit_feedback(request):
             
 
     return redirect("index")
+
+def access_denied(request):
+    context = {
+        "title": "Access Denied"
+    }
+    return render(request, "gamification/access_denied.html", context)
