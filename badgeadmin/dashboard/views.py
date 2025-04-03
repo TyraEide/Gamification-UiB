@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models.expressions import F
 from django.utils import timezone
+from datetime import timedelta
 
 from allauth.socialaccount.models import SocialAccount
 
@@ -49,8 +50,9 @@ def index(request):
     if (user.groups.filter(name="Teacher").exists()):
         leaderboard = Student.objects.all().order_by("-student_total_points")
 
-        start_of_week_day = timezone.now().day - timezone.now().weekday()
-        start_of_week = timezone.now().replace(day=start_of_week_day, hour=0, minute=0, second=0, microsecond=0)
+        today = timezone.now()
+        start_of_week = today - timedelta(days=today.weekday())
+        start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
         number_of_badges = badges.__len__()
         total_points = 0
