@@ -159,13 +159,17 @@ class StaffIDAdmin(GamificationAdmin):
             "has_import_permission": request.user.has_perm("gamification.import_staffid")
         }
         return super().changelist_view(request, extra_context)
+    
+class HasBadgeAdmin(GamificationAdmin):
+    list_display = ["student", "badge"]
+    search_fields = ["student", "badge"]
 
 # Register your models here.
 admin.site.register(Badge, BadgeAdmin)
 admin.site.register(Task)
 admin.site.register(StudentID, StudentIDAdmin)
 admin.site.register(Student, StudentAdmin)
-admin.site.register(HasBadge)
+admin.site.register(HasBadge, HasBadgeAdmin)
 admin.site.register(DoneTask)
 admin.site.register(EventType)
 admin.site.register(HasAttended)
