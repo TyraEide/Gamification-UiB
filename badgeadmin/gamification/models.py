@@ -99,7 +99,7 @@ class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     score = models.IntegerField(blank=True, null=True)
-    timestamp = models.DateField(null=False, auto_now=True)
+    timestamp = models.DateTimeField(null=False)
 
     def __str__(self):
         return f"{self.student}_{self.task}"

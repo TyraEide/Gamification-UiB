@@ -118,6 +118,8 @@ def import_tasks():
         return []
     
 def register_donetask():
+    from django.utils.dateparse import parse_datetime
+
     course_id = os.getenv("COURSE_ID")
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
@@ -132,16 +134,18 @@ def register_donetask():
                     posts += response.json()
 
                 for p in posts:
-                    student_mittuib_id = p["user_id"]
-                    task_mittuib_id = p["assignment_id"]
-
                     if p["workflow_state"] != "unsubmitted":
+                        student_mittuib_id = p["user_id"]
+                        task_mittuib_id = p["assignment_id"]
+
+                        timestamp = parse_datetime(p["submitted_at"])
                         try:
                             DoneTask.objects.update_or_create(
                                 student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
                                 task=Task.objects.get(task_mittuib_id=task_mittuib_id),
                                 defaults={
-                                "score": p["score"]
+                                "score": p["score"],
+                                "timestamp": timestamp
                                 }
                             )
                         except Student.DoesNotExist as e:
