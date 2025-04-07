@@ -1,7 +1,9 @@
 import requests
 import os
-from dotenv import load_dotenv
+import sys
 from gamification.models import Student, Task, DoneTask
+
+sys.stdout = sys.stderr
 
 def import_users(enrollment_type: list):
     course_id = os.getenv("COURSE_ID")
