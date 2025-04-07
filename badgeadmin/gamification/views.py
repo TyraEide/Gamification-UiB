@@ -17,6 +17,7 @@ import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 import os
+import sys
 from dotenv import load_dotenv
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
@@ -30,6 +31,7 @@ def app_index(request):
 
 @login_required
 def changelist(request, model_name: str):
+    print("Testing", file=sys.stderr)
     model = apps.get_model(app_name, model_name)
     admin_class = gamification_site._registry.get(model)
 
