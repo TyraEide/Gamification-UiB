@@ -1,9 +1,9 @@
 import requests
 import os
-import sys
 from gamification.models import Student, Task, DoneTask
 
 def print(*args, **kwargs):
+    import sys
     import builtins
     builtins.print(*args, **kwargs, file=sys.stderr)
 
