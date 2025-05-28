@@ -165,8 +165,8 @@ class HasBadgeAdmin(GamificationAdmin):
     search_fields = ["student", "badge"]
 
 class DoneTaskAdmin(GamificationAdmin):
-    list_display = ["task", "student", "score"]
-    search_fields = ["task", "student"]
+    list_display = ["task", "student__user", "score"]
+    search_fields = ["task__task_name", "student__user__username"]
 
 # Register your models here.
 admin.site.register(Badge, BadgeAdmin)
