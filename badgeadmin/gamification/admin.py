@@ -139,14 +139,14 @@ class StaffIDAdmin(GamificationAdmin):
     
 class HasBadgeAdmin(GamificationAdmin):
     list_display = ["student", "badge"]
-    search_fields = ["student", "badge"]
+    search_fields = ["student__user__username", "badge__badge_name"]
 
 class DoneTaskAdmin(GamificationAdmin):
-    list_display = ["task", "student__user", "score"]
+    list_display = ["student", "task", "score"]
     search_fields = ["task__task_name", "student__user__username"]
 
 class HasAttendedAdmin(GamificationAdmin):
-    list_display = ["student__user", "event", "timestamp"]
+    list_display = ["student", "event", "timestamp"]
     search_fields = ["student__user__username", "event__event_name"]
 
 gamification_site.register(Badge, BadgeAdmin)
@@ -159,6 +159,7 @@ gamification_site.register(StaffRole, GamificationAdmin)
 gamification_site.register(StaffID, StaffIDAdmin)
 gamification_site.register(DoneTask, DoneTaskAdmin)
 gamification_site.register(HasAttended, HasAttendedAdmin)
+gamification_site.register(HasBadge, HasBadgeAdmin)
 
 #---------------------ADMIN SITE ADMINS-----------------------------
 
@@ -184,20 +185,20 @@ class StudentIDAdmin(admin.ModelAdmin):
     list_display = ["sid", "mittuib_id"]
     search_fields = ["sid"]
 
-class StaffIDAdmin(GamificationAdmin):
+class StaffIDAdmin(admin.ModelAdmin):
     list_display = ["sid", "role"]
     search_fields = ["sid", "role__role"]
     
 class HasBadgeAdmin(admin.ModelAdmin):
     list_display = ["student", "badge"]
-    search_fields = ["student", "badge"]
+    search_fields = ["student__user__username", "badge__badge_name"]
 
 class DoneTaskAdmin(admin.ModelAdmin):
-    list_display = ["task", "student__user", "score"]
+    list_display = ["student", "task", "score"]
     search_fields = ["task__task_name", "student__user__username"]
 
 class HasAttendedAdmin(admin.ModelAdmin):
-    list_display = ["student__user", "event", "timestamp"]
+    list_display = ["student", "event", "timestamp"]
     search_fields = ["student__user__username", "event__event_name"]
 
 admin.site.register(Badge, BadgeAdmin)
