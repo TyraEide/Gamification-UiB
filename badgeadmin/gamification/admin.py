@@ -164,13 +164,17 @@ class HasBadgeAdmin(GamificationAdmin):
     list_display = ["student", "badge"]
     search_fields = ["student", "badge"]
 
+class DoneTaskAdmin(GamificationAdmin):
+    list_display = ["task", "student", "score"]
+    search_fields = ["task", "student"]
+
 # Register your models here.
 admin.site.register(Badge, BadgeAdmin)
 admin.site.register(Task)
 admin.site.register(StudentID, StudentIDAdmin)
 admin.site.register(Student, StudentAdmin)
 admin.site.register(HasBadge, HasBadgeAdmin)
-admin.site.register(DoneTask)
+admin.site.register(DoneTask, DoneTaskAdmin)
 admin.site.register(EventType)
 admin.site.register(HasAttended)
 admin.site.register(Event, EventAdmin)
@@ -185,3 +189,4 @@ gamification_site.register(Student, StudentAdmin)
 gamification_site.register(StudentID, StudentIDAdmin)
 gamification_site.register(StaffRole, GamificationAdmin)
 gamification_site.register(StaffID, StaffIDAdmin)
+gamification_site.register(DoneTask, DoneTaskAdmin)
