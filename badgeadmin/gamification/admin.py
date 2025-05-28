@@ -26,40 +26,17 @@ from .models import (
 from urllib.parse import quote as urlquote
 from django.utils.translation import gettext as _
 
-
+#------------------- GAMIFICATION SITE ADMINS ------------------------
 class GamificationAdmin(admin.ModelAdmin):
     change_list_template = "gamification/change_list.html"
     change_form_template = "gamification/change_form.html"
     object_history_template = "gamification/object_history.html"
     delete_confirmation_template = "gamification/delete_confirmation.html"
     delete_selected_confirmation_template = "gamification/delete_selected_confirmation.html"
-
-    def changelist_view(self, request, extra_context=None):
-        if ("admin" in request.path):
-            self.change_list_template = None
-        return super().changelist_view(request, extra_context)
     
-    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
-        if ("admin" in request.path):
-            return ChangeList
+    def get_changelist(self, request, **kwargs):
         return GamificationChangeList
-    
-    def changeform_view(self, request, object_id=None, form_url=None, extra_context=None):
-        if ("admin" in request.path):
-            self.change_form_template = None
-        return super().changeform_view(request, object_id, form_url, extra_context)
-    
-    def history_view(self, request, object_id, extra_context=None):
-        if ("admin" in request.path):
-            self.object_history_template = None
-        return super().history_view(request, object_id, extra_context)
-    
-    def delete_view(self, request, object_id, extra_context=None):
-        if ("admin" in request.path):
-            self.delete_confirmation_template = None
-            self.delete_selected_confirmation_template = None
-        return super().delete_view(request, object_id, extra_context)
-    
+
     def response_change(self, request, obj):
         opts = self.opts
         preserved_filters = self.get_preserved_filters(request)
@@ -162,24 +139,15 @@ class StaffIDAdmin(GamificationAdmin):
     
 class HasBadgeAdmin(GamificationAdmin):
     list_display = ["student", "badge"]
-    search_fields = ["student", "badge"]
+    search_fields = ["student__user__username", "badge__badge_name"]
 
 class DoneTaskAdmin(GamificationAdmin):
-    list_display = ["task", "student__user", "score"]
+    list_display = ["student", "task", "score"]
     search_fields = ["task__task_name", "student__user__username"]
 
-# Register your models here.
-admin.site.register(Badge, BadgeAdmin)
-admin.site.register(Task)
-admin.site.register(StudentID, StudentIDAdmin)
-admin.site.register(Student, StudentAdmin)
-admin.site.register(HasBadge, HasBadgeAdmin)
-admin.site.register(DoneTask, DoneTaskAdmin)
-admin.site.register(EventType)
-admin.site.register(HasAttended)
-admin.site.register(Event, EventAdmin)
-admin.site.register(StaffRole)
-admin.site.register(StaffID, StaffIDAdmin)
+class HasAttendedAdmin(GamificationAdmin):
+    list_display = ["student", "event", "timestamp"]
+    search_fields = ["student__user__username", "event__event_name"]
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
@@ -190,3 +158,57 @@ gamification_site.register(StudentID, StudentIDAdmin)
 gamification_site.register(StaffRole, GamificationAdmin)
 gamification_site.register(StaffID, StaffIDAdmin)
 gamification_site.register(DoneTask, DoneTaskAdmin)
+gamification_site.register(HasAttended, HasAttendedAdmin)
+gamification_site.register(HasBadge, HasBadgeAdmin)
+
+#---------------------ADMIN SITE ADMINS-----------------------------
+
+class BadgeAdmin(admin.ModelAdmin):
+    list_display = ["badge_name", "badge_description", "badge_points"]
+    search_fields = ["badge_name", "badge_description"]
+
+class TaskAdmin(admin.ModelAdmin):
+    list_display = ["task_name", "task_deadline"]
+    search_fields = ["task_name", "task_deadline"]
+
+class EventAdmin(admin.ModelAdmin):
+    change_list_template = "event/change_list.html"
+    list_display = ["event_name", "event_type", "event_start", "event_end"]
+    search_fields = ["event_name", "event_type__type_name"]
+    list_filter = ["event_type"]
+
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ["student_id", "user", "student_discord_id", "student_total_points"]
+    search_fields = ["student_id__sid", "user__username", "student_discord_id"]
+
+class StudentIDAdmin(admin.ModelAdmin):
+    list_display = ["sid", "mittuib_id"]
+    search_fields = ["sid"]
+
+class StaffIDAdmin(admin.ModelAdmin):
+    list_display = ["sid", "role"]
+    search_fields = ["sid", "role__role"]
+    
+class HasBadgeAdmin(admin.ModelAdmin):
+    list_display = ["student", "badge"]
+    search_fields = ["student__user__username", "badge__badge_name"]
+
+class DoneTaskAdmin(admin.ModelAdmin):
+    list_display = ["student", "task", "score"]
+    search_fields = ["task__task_name", "student__user__username"]
+
+class HasAttendedAdmin(admin.ModelAdmin):
+    list_display = ["student", "event", "timestamp"]
+    search_fields = ["student__user__username", "event__event_name"]
+
+admin.site.register(Badge, BadgeAdmin)
+admin.site.register(Task, TaskAdmin)
+admin.site.register(StudentID, StudentIDAdmin)
+admin.site.register(Student, StudentAdmin)
+admin.site.register(HasBadge, HasBadgeAdmin)
+admin.site.register(DoneTask, DoneTaskAdmin)
+admin.site.register(EventType)
+admin.site.register(HasAttended, HasAttendedAdmin)
+admin.site.register(Event, EventAdmin)
+admin.site.register(StaffRole)
+admin.site.register(StaffID, StaffIDAdmin)
