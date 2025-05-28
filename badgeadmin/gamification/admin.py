@@ -146,8 +146,8 @@ class DoneTaskAdmin(GamificationAdmin):
     search_fields = ["task__task_name", "student__user__username"]
 
 class HasAttendedAdmin(GamificationAdmin):
-    list_display = []
-    search_fields = []
+    list_display = ["student__user", "event", "timestamp"]
+    search_fields = ["student__user__username", "event__event_name"]
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
@@ -158,6 +158,7 @@ gamification_site.register(StudentID, StudentIDAdmin)
 gamification_site.register(StaffRole, GamificationAdmin)
 gamification_site.register(StaffID, StaffIDAdmin)
 gamification_site.register(DoneTask, DoneTaskAdmin)
+gamification_site.register(HasAttended, HasAttendedAdmin)
 
 #---------------------ADMIN SITE ADMINS-----------------------------
 
@@ -196,8 +197,8 @@ class DoneTaskAdmin(admin.ModelAdmin):
     search_fields = ["task__task_name", "student__user__username"]
 
 class HasAttendedAdmin(admin.ModelAdmin):
-    list_display = []
-    search_fields = []
+    list_display = ["student__user", "event", "timestamp"]
+    search_fields = ["student__user__username", "event__event_name"]
 
 admin.site.register(Badge, BadgeAdmin)
 admin.site.register(Task, TaskAdmin)
