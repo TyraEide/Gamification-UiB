@@ -10,7 +10,6 @@ from django.db.models.signals import pre_delete
 @receiver(pre_delete, sender=Student)
 def delete_students(sender, instance, **kwargs):
         with transaction.atomic():
-            print(sender)
             no_discord_group = Group.objects.get(name="NoDiscord")
             student_group = Group.objects.get(name="Student")
             instance.user.groups.add(no_discord_group)
