@@ -138,14 +138,12 @@ def register_donetask():
                         student_mittuib_id = p["user_id"]
                         task_mittuib_id = p["assignment_id"]
 
-                        timestamp = parse_datetime(p["submitted_at"])
                         try:
                             DoneTask.objects.update_or_create(
                                 student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
                                 task=Task.objects.get(task_mittuib_id=task_mittuib_id),
                                 defaults={
                                 "score": p["score"],
-                                "timestamp": timestamp
                                 }
                             )
                         except Student.DoesNotExist as e:
