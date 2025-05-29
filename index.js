@@ -14,18 +14,13 @@ const client = new Client({
     ]
 });
 
-//---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-// client.on(Events.MessageCreate, async message => {
-	
-// 	if(message?.thread) {
-// 		// Find first message author
-// 	}
+//---------------------------------------------- Points for messages -------------------------------------------------------------------------------
+client.on(Events.MessageCreate, async message => {
+	if(!message?.author.bot) {
+		console.log(author);
+	}
 
-// 	if(!message?.author.bot) {
-// 		await message.author.send(`Thread successfully created.`);
-// 	}
-
-// } );
+} );
 
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
