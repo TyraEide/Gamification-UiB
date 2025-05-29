@@ -178,7 +178,7 @@ class EventAdmin(admin.ModelAdmin):
     list_filter = ["event_type"]
 
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ["student_id", "user", "student_discord_id", "student_total_points"]
+    list_display = ["student_id", "user", "student_discord_id", "student_total_points", "last_message_time"]
     search_fields = ["student_id__sid", "user__username", "student_discord_id"]
 
 class StudentIDAdmin(admin.ModelAdmin):
