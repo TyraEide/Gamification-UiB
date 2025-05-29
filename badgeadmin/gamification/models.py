@@ -47,6 +47,7 @@ class Student(models.Model):
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
     student_discord_id = models.CharField(max_length=32)
     student_total_points = models.IntegerField(default=0)
+    last_message_time = models.DateTimeField(null=True)
 
     def __str__(self):
         return f"{self.user.username}"
