@@ -19,9 +19,13 @@ const client = new Client({
 //---------------------------------------------- Points for messages -------------------------------------------------------------------------------
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
-        try {
-            console.log(db);
-            //Log student before and after to see that points increased.            
+        // Only give points for messages over 50 characters
+        if (!message.content.length >= 50) {
+            return;
+        }
+
+        // Update points
+        try {            
             updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1 WHERE student_discord_id = ?`;
 		    await execute(db, updatePoints, [message.author.id]);
         } catch (error) {
