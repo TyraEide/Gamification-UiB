@@ -17,7 +17,7 @@ const client = new Client({
 //---------------------------------------------- Points for messages -------------------------------------------------------------------------------
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
-		console.log(author);
+		console.log(message.author);
 	}
 
 } );
