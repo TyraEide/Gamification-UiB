@@ -24,7 +24,7 @@ client.on(Events.MessageCreate, async message => {
             // Only give points once every half minute
             let lastPointGiven = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
             console.log(lastPointGiven);
-            console.log(moment(lastPointGiven, "YYYY-MM-DD, hh:mm:ss").fromNow());
+            console.log(moment.utc(lastPointGiven).local().fromNow());
 
             // Update points and last message point time
             try {            
