@@ -22,9 +22,9 @@ client.on(Events.MessageCreate, async message => {
         // Only give points for messages over 50 characters
         if (message.content.length >= 50) {
             // Only give points once every half minute
-            let lastPointGiven = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
-            console.log(lastPointGiven[`last_message_time`]);
-            console.log(moment.utc(lastPointGiven).local().fromNow());
+            let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
+            lastMessageTime = res[`last_message_time`];
+            console.log(moment.utc(lastMessageTime).local().fromNow());
 
             // Update points and last message point time
             try {            
