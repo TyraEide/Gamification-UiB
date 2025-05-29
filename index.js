@@ -21,22 +21,9 @@ client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
             console.log(db);
-            //Log student before and after to see that points increased.
-            await fetchFirst(db, `SELECT * FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]).then(row => {
-                if(!row) {
-                    console.log("User is not registered on the platform.")
-                }
-            });
-            
+            //Log student before and after to see that points increased.            
             updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1 WHERE student_discord_id = ?`;
 		    await execute(db, updatePoints, [message.author.id]);
-
-            await fetchFirst(db, `SELECT * FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]).then(row => {
-                if(!row) {
-                    console.log("User is not registered on the platform.")
-                }
-            });
-
         } catch (error) {
             console.log(error);
         }
