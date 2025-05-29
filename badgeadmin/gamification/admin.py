@@ -114,7 +114,7 @@ class EventAdmin(GamificationAdmin):
         return super().changelist_view(request, extra_context)
 
 class StudentAdmin(GamificationAdmin):
-    list_display = ["student_id", "user", "student_discord_id", "student_total_points"]
+    list_display = ["student_id", "user", "student_discord_id", "student_total_points", "last_message_time"]
     search_fields = ["student_id__sid", "user__username", "student_discord_id"]
 
 class StudentIDAdmin(GamificationAdmin):
