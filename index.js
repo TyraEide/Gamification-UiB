@@ -20,6 +20,7 @@ const client = new Client({
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
+            console.log(db);
             //Log student before and after to see that points increased.
             await fetchFirst(db, `SELECT * FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]).then(row => {
                 if(!row) {
@@ -37,7 +38,6 @@ client.on(Events.MessageCreate, async message => {
             });
 
         } catch (error) {
-            console.log("An error has occured.")
             console.log(error);
         }
 
