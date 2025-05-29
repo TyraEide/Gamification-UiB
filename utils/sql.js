@@ -35,4 +35,4 @@ const fetchFirst = async (db, sql, params) => {
     });
     };
       
-    module.exports = { execute, fetchAll, fetchFirst }
+module.exports = { execute, fetchAll, fetchFirst }

@@ -3,6 +3,8 @@ const path = require('node:path');
 const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
 const { Console } = require('node:console');
+const { db } = require('./utils/database');
+const { execute, fetchFirst } = require('./utils/sql');
 
 
 const client = new Client({
@@ -17,7 +19,16 @@ const client = new Client({
 //---------------------------------------------- Points for messages -------------------------------------------------------------------------------
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
-		console.log(message.author);
+        try {
+            //Log student before and after to see that points increased.
+            console.log(await fetchFirst(db, "SELECT * FROM gamification_student WHERE student_discord_id = ?", [message.author.id]));
+            updatePoints = "UPDATE gamification_student SET student_total_points = student_total_points + 1 WHERE student_discord_id = ?";
+		    await execute(db, updatePoints, [message.author.id]);
+            console.log(await fetchFirst(db, "SELECT * FROM gamification_student WHERE student_discord_id = ?", [message.author.id]));
+        } catch (error) {
+            console.error(error);
+        }
+
 	}
 
 } );
