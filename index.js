@@ -3,7 +3,7 @@ const path = require('node:path');
 const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
 const { Console } = require('node:console');
-const { db } = require('./utils/database');
+const db = require('./utils/database');
 const { execute, fetchFirst } = require('./utils/sql');
 
 
