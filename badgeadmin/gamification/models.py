@@ -4,7 +4,7 @@ from django.contrib.auth.models import Group, User
 
 # Create your models here.
 class Badge(models.Model):
-    badge_name = models.CharField(max_length=200)
+    badge_name = models.CharField(max_length=200, unique=True)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
@@ -13,13 +13,13 @@ class Badge(models.Model):
         return self.badge_name
     
 class StaffRole(models.Model):
-    role = models.CharField(max_length=16, primary_key=True)
+    role = models.CharField(max_length=16, unique=True)
 
     def __str__(self):
         return self.role
 
 class StaffID(models.Model):
-    sid = models.CharField(max_length=16, primary_key=True)
+    sid = models.CharField(max_length=16, unique=True)
     role = models.ForeignKey(StaffRole, on_delete=models.RESTRICT)
 
     def __str__(self):
@@ -31,8 +31,8 @@ class StaffID(models.Model):
         ]
 
 class StudentID(models.Model):
-    sid = models.CharField(max_length=16, primary_key=True)
-    mittuib_id = models.CharField(max_length=16)
+    sid = models.CharField(max_length=16, unique=True)
+    mittuib_id = models.CharField(max_length=16, unique=True)
 
     def __str__(self):
         return self.sid
@@ -44,10 +44,10 @@ class StudentID(models.Model):
 
 class Student(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE, primary_key=True)
-    student_discord_id = models.CharField(max_length=32)
+    student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE)
+    student_discord_id = models.CharField(max_length=32, unique=True)
     student_total_points = models.IntegerField(default=0)
-    last_message_time = models.DateTimeField(null=True)
+    last_message_time = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.user.username}"
@@ -66,7 +66,7 @@ class Student(models.Model):
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     badge = models.ForeignKey(Badge, on_delete=models.CASCADE)
-    timestamp = models.DateTimeField(null=False, auto_now=True)
+    timestamp = models.DateTimeField(null=False)
     alerted = models.BooleanField(default=False)
 
     def __str__(self):
