@@ -27,11 +27,13 @@ client.on(Events.MessageCreate, async message => {
             let now = moment.utc();
 
             let diff = now.diff(lastMessageTime, 'seconds');
+            console.log(diff);
             if(diff > 30) {
                 // Update points and last message point time
                 try {            
                     updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
                     await execute(db, updatePoints, [message.author.id]);
+                    console.log("Points updated");
                 } catch (error) {
                     console.log(error);
                 }
