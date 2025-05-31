@@ -3,7 +3,9 @@ const path = require('node:path');
 const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
 const { Console } = require('node:console');
-
+const db = require('./utils/database');
+const { execute, fetchFirst } = require('./utils/sql');
+const moment = require('moment');
 
 const client = new Client({
     intents: [
@@ -14,18 +16,30 @@ const client = new Client({
     ]
 });
 
-//---------------------------------------------- Recording message type -------------------------------------------------------------------------------
-// client.on(Events.MessageCreate, async message => {
-	
-// 	if(message?.thread) {
-// 		// Find first message author
-// 	}
+//---------------------------------------------- Points for messages -------------------------------------------------------------------------------
+client.on(Events.MessageCreate, async message => {
+	if(!message?.author.bot) {
+        // Only give points for messages over 50 characters
+        if (message.content.length >= 50) {
+            // Only give points once every half minute
+            let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
+            let lastMessageTime = res[`last_message_time`];
+            let now = moment.utc();
 
-// 	if(!message?.author.bot) {
-// 		await message.author.send(`Thread successfully created.`);
-// 	}
+            let diff = now.diff(lastMessageTime, 'seconds');
+            if(diff > 30) {
+                // Update points and last message point time
+                try {            
+                    updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
+                    await execute(db, updatePoints, [message.author.id]);
+                } catch (error) {
+                    console.log(error);
+                }
+            }
+        }
+	}
 
-// } );
+} );
 
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
