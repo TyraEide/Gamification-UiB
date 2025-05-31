@@ -201,7 +201,9 @@ def import_staffid(request):
     return redirect("gamification:changelist", "staffid")
 
 def register_donetask(request):
-    mittuib.register_donetask()
+    students = Student.objects.all()
+    tasks = Task.objects.all()
+    mittuib.register_donetask(students, tasks)
     return redirect("gamification:changelist", "task")
 
 def register_hasbadge(request):

@@ -117,15 +117,17 @@ def import_tasks():
         print("Error:", e)
         return []
     
-def register_donetask():
-    from django.utils.dateparse import parse_datetime
-
+def register_donetask(students, tasks):
+    """
+    Gets all submissions from the mitt uib api for a given set of students and tasks (identified with mitt uib id)
+    and registers this task as done for the students that have submitted.
+    """
     course_id = os.getenv("COURSE_ID")
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
 
     try:
-            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids": "all"})
+            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids": students, "assignment_ids": tasks})
 
             if response.status_code == 200:
                 posts = response.json()
