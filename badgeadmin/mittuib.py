@@ -117,6 +117,36 @@ def import_tasks():
         print("Error:", e)
         return []
     
+def filter_published_tasks(tasks):
+    course_id = os.getenv("COURSE_ID")
+    authtoken = os.getenv("AUTHTOKEN")
+    url = f"https://mitt.uib.no/api/v1/courses/{course_id}/assignments/"
+
+    published_tasks = set()
+
+    try:
+        response = requests.get(url, headers={"Authorization": "Bearer " + authtoken})
+
+        if response.status_code == 200:
+            posts = response.json()
+            while "next" in response.links:
+                response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
+                posts += response.json()
+
+            for p in posts:
+                if p["published"]:
+                    published_tasks.add(p["id"])
+        
+        else:
+            print("response:", response.status_code, response.reason, "with message", response.content.decode())
+            return None
+
+    except requests.exceptions.RequestException as e:
+        print("Error:", e)
+        return None
+    
+    return published_tasks.intersection(tasks)
+    
 def register_donetask(students, tasks):
     """
     Gets all submissions from the mitt uib api for a given set of students and tasks (identified with mitt uib id)
@@ -126,20 +156,26 @@ def register_donetask(students, tasks):
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
 
+    # Do not make the api request if there are no students or no tasks
+    if (not tasks or not students):
+        return
+
     try:
-            response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids": students, "assignment_ids": tasks})
+        published_tasks = filter_published_tasks(tasks)
+        response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids[]": students, "assignment_ids[]": published_tasks})
 
-            if response.status_code == 200:
-                posts = response.json()
-                while "next" in response.links:
-                    response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
-                    posts += response.json()
+        if response.status_code == 200:
+            posts = response.json()
+            while "next" in response.links:
+                response = requests.get(response.links["next"]["url"], headers={"Authorization": "Bearer " + authtoken})
+                posts += response.json()
 
-                for p in posts:
-                    if p["workflow_state"] != "unsubmitted":
-                        student_mittuib_id = p["user_id"]
-                        task_mittuib_id = p["assignment_id"]
+            for p in posts:
+                if p["workflow_state"] != "unsubmitted":
+                    student_mittuib_id = p["user_id"]
+                    task_mittuib_id = p["assignment_id"]
 
+                    if (Student.objects.filter(student_id__mittuib_id=student_mittuib_id).exists()):
                         try:
                             DoneTask.objects.update_or_create(
                                 student=Student.objects.get(student_id__mittuib_id=student_mittuib_id), 
@@ -154,9 +190,9 @@ def register_donetask(students, tasks):
                         except Task.DoesNotExist as e:
                             print("Error:", e)
                             continue
-            else:
-                print("Error:", response.status_code)
-                return None
+        else:
+            print("response:", response.status_code, response.reason, "with message", response.content.decode())
+            return None
         
     except requests.exceptions.RequestException as e:
         print("Error:", e)
