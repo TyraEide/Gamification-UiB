@@ -157,7 +157,7 @@ class HasAttended(models.Model):
     def save(self, *args, **kwargs):
         try:
             with transaction.atomic():
-                super(HasBadge, self).save(*args, **kwargs)
+                super(HasAttended, self).save(*args, **kwargs)
                 Student.objects.get(student_id=self.student.student_id).add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
