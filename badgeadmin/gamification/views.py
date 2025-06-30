@@ -224,9 +224,9 @@ def register_attendance(request, token):
     try:
         data = serializer.loads(token, max_age=900)
     except SignatureExpired:
-        messages.error(request, "The token has expired.")
+        messages.error(request, "The registration code has expired.")
     except BadSignature:
-        messages.error(request, "The token does not exist.")
+        messages.error(request, "The registration code does not exist.")
     else:
         with transaction.atomic():
             user = request.user
@@ -237,15 +237,18 @@ def register_attendance(request, token):
                 _, created = HasAttended.objects.get_or_create(
                     student = student,
                     event = event,
-                    timestamp = datetime.datetime.now()
+                    defaults={
+                        "timestamp": datetime.datetime.now()
+                    }
                 )
 
                 if created:
-                    messages.success(request, f"Successfully registered attendance for {event}.")
+                    messages.success(request, f"Successfully registered attendance for {event}. You gained 5 points!")
+                    student.give_points(5)
                 else:
-                    messages.info(request, f"You have already registered attendance for {event}.")
+                    messages.warning(request, f"You have already registered attendance for {event}.")
             else:
-                messages.info(request, "You are not a student and cannot register attendance for events.")
+                messages.warning(request, "You are not a student and cannot register attendance for events.")
     return redirect("index")
 
 import qrcode

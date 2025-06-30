@@ -62,6 +62,10 @@ class Student(models.Model):
                 self.user.groups.add(student_group)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
+        
+    def give_points(self, points):
+        self.student_total_points += points
+        self.save()
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
@@ -81,7 +85,9 @@ class HasBadge(models.Model):
             raise Exception(f"Could not save object: {e}")
     
     class Meta:
-        UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
+        constraints = [
+            UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
+        ]
     
 class Task(models.Model):
     task_name = models.CharField(max_length=200, unique=True)
@@ -105,7 +111,9 @@ class DoneTask(models.Model):
         return f"{self.student}_{self.task}"
     
     class Meta:
-        UniqueConstraint(fields=['task', 'student'], name='do_task_once')
+        constraints = [
+            UniqueConstraint(fields=['task', 'student'], name='do_task_once')
+        ]
 
 class EventType(models.Model):
     type_name = models.CharField(max_length=200)
@@ -123,7 +131,9 @@ class Event(models.Model):
         return self.event_name
     
     class Meta:
-        UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        constraints = [
+            UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        ]
         permissions = [
             ("import_event", "Can import event from MittUiB"),
             ("create_qr_code_for_event", "Can create qr code for registering for event"),
@@ -136,3 +146,8 @@ class HasAttended(models.Model):
 
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
+    
+    class Meta:
+        constraints = [
+            UniqueConstraint(fields=["student", "event"], name="Attend_event_once")
+        ]
