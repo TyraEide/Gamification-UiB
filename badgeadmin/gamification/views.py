@@ -194,9 +194,11 @@ def import_staffid(request):
         for data_str in form_data:
             json_str = data_str.replace("'", '"')
             data = json.loads(json_str)
-            StaffID.objects.get_or_create(
+            StaffID.objects.update_or_create(
                 sid=data["sid"],
-                role=StaffRole.objects.get(role=data["role"])
+                defaults={
+                    "role": StaffRole.objects.get(role=data["role"])
+                }
             )
 
     return redirect("gamification:changelist", "staffid")
