@@ -63,8 +63,14 @@ class Student(models.Model):
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
         
-    def give_points(self, points):
+    def add_points(self, points):
         self.student_total_points += points
+        self.save()
+
+    def subtract_points(self, points):
+        self.student_total_points -= points
+        if (self.student_total_points < 0):
+            self.student_total_points = 0
         self.save()
     
 class HasBadge(models.Model):
@@ -80,7 +86,7 @@ class HasBadge(models.Model):
         try:
             with transaction.atomic():
                 super(HasBadge, self).save(*args, **kwargs)
-                Student.objects.get(student_id=self.student.student_id).give_points(self.badge.badge_points)
+                Student.objects.get(student_id=self.student.student_id).add_points(self.badge.badge_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     
@@ -152,7 +158,7 @@ class HasAttended(models.Model):
         try:
             with transaction.atomic():
                 super(HasBadge, self).save(*args, **kwargs)
-                Student.objects.get(student_id=self.student.student_id).give_points()
+                Student.objects.get(student_id=self.student.student_id).add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     
