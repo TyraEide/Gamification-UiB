@@ -29,7 +29,7 @@ class GamificationConfig(AppConfig):
             "HasBadge": {"view"},
             "DoneTask": {"ALL"},
         },
-        "TA": {
+        "Ta": {
             "Badge": {"view"},
             "Event": {"ALL"},
             "EventType": {"ALL"},

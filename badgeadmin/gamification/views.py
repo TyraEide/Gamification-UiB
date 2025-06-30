@@ -167,8 +167,7 @@ def import_studentid(request):
 @login_required
 def import_staffid(request):
     if request.method == 'GET':
-        roles = list(StaffRole.objects.all().values_list(flat=True))
-        roles = [role.lower() for role in roles]
+        roles = [r.role.lower() for r in StaffRole.objects.all()]
         staffids = mittuib.import_users(roles)
         items = [
             {
@@ -201,8 +200,10 @@ def import_staffid(request):
     return redirect("gamification:changelist", "staffid")
 
 def register_donetask(request):
-    mittuib.register_donetask()
-    return redirect("gamification:changelist", "task")
+    students = [s.student_id.mittuib_id for s in Student.objects.all()]
+    tasks = [t.task_mittuib_id for t in Task.objects.all()]
+    mittuib.register_donetask(students, tasks)
+    return redirect("gamification:changelist", "donetask")
 
 def register_hasbadge(request):
     badges = Badge.objects.all()
