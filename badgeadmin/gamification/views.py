@@ -124,10 +124,12 @@ def import_task(request):
             data = json.loads(json_str)
             if data["task_deadline"] == "None":
                 data["task_deadline"] = None
-            Task.objects.get_or_create(
-                task_name=data["task_name"], 
+            Task.objects.update_or_create( 
                 task_mittuib_id=data["task_mittuib_id"],
-                task_deadline=data["task_deadline"]
+                defaults={
+                    "task_name": data["task_name"],
+                    "task_deadline": data["task_deadline"]
+                    }
                 )
 
     return redirect(reverse("gamification:changelist", kwargs={"model_name": "task"}))
