@@ -1,6 +1,7 @@
 from django.db import models, transaction
 from django.db.models import UniqueConstraint, F
 from django.contrib.auth.models import Group, User
+from django.core.exceptions import ValidationError
 
 # Create your models here.
 class Badge(models.Model):
@@ -11,6 +12,23 @@ class Badge(models.Model):
 
     def __str__(self):
         return self.badge_name
+    
+    def clean(self, *args, **kwargs):
+        # Should not be able to change a badge someone has already taken
+        if self.pk:
+            has_badges = HasBadge.objects.filter(badge=self)
+            if has_badges.exists():
+                # Compare old and new badge to check for modification
+                old_badge = has_badges.first().badge
+                if (old_badge.badge_points != self.badge_points):
+                    raise ValidationError("Cannot modify points of a badge that has already been awarded.")
+                if (old_badge.badge_req_code != self.badge_req_code):
+                    raise ValidationError("Cannot modify requirements of a badge that has already been awarded.")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     
 class StaffRole(models.Model):
     role = models.CharField(max_length=16, unique=True)
