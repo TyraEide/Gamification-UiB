@@ -80,7 +80,7 @@ class HasBadge(models.Model):
         try:
             with transaction.atomic():
                 super(HasBadge, self).save(*args, **kwargs)
-                Student.objects.filter(student_id=self.student.student_id).update(student_total_points=F("student_total_points") + self.badge.badge_points)
+                Student.objects.get(student_id=self.student.student_id).give_points(self.badge.badge_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     
@@ -116,7 +116,8 @@ class DoneTask(models.Model):
         ]
 
 class EventType(models.Model):
-    type_name = models.CharField(max_length=200)
+    type_name = models.CharField(max_length=200, unique=True)
+    type_points = models.IntegerField()
     
     def __str__(self):
         return self.type_name
@@ -146,6 +147,14 @@ class HasAttended(models.Model):
 
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
+
+    def save(self, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                super(HasBadge, self).save(*args, **kwargs)
+                Student.objects.get(student_id=self.student.student_id).give_points()
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
     
     class Meta:
         constraints = [

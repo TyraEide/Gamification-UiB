@@ -1,6 +1,5 @@
 from typing import Any
 from django.contrib import admin, messages
-from django.contrib.admin.views.main import ChangeList
 from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
 from django.template.response import TemplateResponse
 from django.utils.html import format_html
@@ -101,9 +100,14 @@ class TaskAdmin(GamificationAdmin):
 
 class EventAdmin(GamificationAdmin):
     change_list_template = "event/change_list.html"
-    list_display = ["event_name", "event_type", "event_start", "event_end"]
+    list_display = ["event_name", "event_type", "get_event_points", "event_start", "event_end"]
     search_fields = ["event_name", "event_type__type_name"]
     list_filter = ["event_type"]
+
+    def get_event_points(self, obj):
+        return obj.event_type.type_points
+    get_event_points.short_description = "event points"
+
     
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = ...) -> TemplateResponse:
         extra_context = {
@@ -112,6 +116,10 @@ class EventAdmin(GamificationAdmin):
             "pk": "",
         }
         return super().changelist_view(request, extra_context)
+    
+class EventTypeAdmin(GamificationAdmin):
+    list_display = ["type_name", "type_points"]
+    search_fields = ["type_name", "type_points"]
 
 class StudentAdmin(GamificationAdmin):
     list_display = ["student_id", "user", "student_discord_id", "student_total_points", "last_message_time"]
@@ -152,7 +160,7 @@ class HasAttendedAdmin(GamificationAdmin):
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
-gamification_site.register(EventType, GamificationAdmin)
+gamification_site.register(EventType, EventTypeAdmin)
 gamification_site.register(Student, StudentAdmin)
 gamification_site.register(StudentID, StudentIDAdmin)
 gamification_site.register(StaffRole, GamificationAdmin)
@@ -172,9 +180,18 @@ class TaskAdmin(admin.ModelAdmin):
     search_fields = ["task_name", "task_deadline"]
 
 class EventAdmin(admin.ModelAdmin):
-    list_display = ["event_name", "event_type", "event_start", "event_end"]
+    change_list_template = "event/change_list.html"
+    list_display = ["event_name", "event_type", "get_event_points", "event_start", "event_end"]
     search_fields = ["event_name", "event_type__type_name"]
     list_filter = ["event_type"]
+
+    def get_event_points(self, obj):
+        return obj.event_type.type_points
+    get_event_points.short_description = "event points"
+
+class EventTypeAdmin(admin.ModelAdmin):
+    list_display = ["type_name", "type_points"]
+    search_fields = ["type_name", "type_points"]
 
 class StudentAdmin(admin.ModelAdmin):
     list_display = ["student_id", "user", "student_discord_id", "student_total_points", "last_message_time"]
@@ -206,7 +223,7 @@ admin.site.register(StudentID, StudentIDAdmin)
 admin.site.register(Student, StudentAdmin)
 admin.site.register(HasBadge, HasBadgeAdmin)
 admin.site.register(DoneTask, DoneTaskAdmin)
-admin.site.register(EventType)
+admin.site.register(EventType, EventTypeAdmin)
 admin.site.register(HasAttended, HasAttendedAdmin)
 admin.site.register(Event, EventAdmin)
 admin.site.register(StaffRole)

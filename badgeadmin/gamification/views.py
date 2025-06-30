@@ -244,7 +244,6 @@ def register_attendance(request, token):
 
                 if created:
                     messages.success(request, f"Successfully registered attendance for {event}. You gained 5 points!")
-                    student.give_points(5)
                 else:
                     messages.warning(request, f"You have already registered attendance for {event}.")
             else:
