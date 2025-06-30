@@ -1,6 +1,6 @@
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from gamification.models import StaffRole, Student
+from gamification.models import StaffRole, Student, HasAttended, HasBadge
 from gamification.apps import GamificationConfig
 from django.db import transaction
 from django.apps import apps
@@ -8,12 +8,23 @@ from django.dispatch import receiver
 from django.db.models.signals import pre_delete
 
 @receiver(pre_delete, sender=Student)
-def delete_students(sender, instance, **kwargs):
+def delete_students(sender, instance: Student, **kwargs):
         with transaction.atomic():
             no_discord_group = Group.objects.get(name="NoDiscord")
             student_group = Group.objects.get(name="Student")
             instance.user.groups.add(no_discord_group)
             instance.user.groups.remove(student_group)
+
+@receiver(pre_delete, sender=HasAttended)
+def delete_attendance(sender, instance: HasAttended, **kwargs):
+    points = instance.event.event_type.type_points
+    instance.student.subtract_points(points)
+
+@receiver(pre_delete, sender=HasBadge)
+def delete_has_badge(sender, instance: HasBadge, **kwargs):
+    points = instance.badge.badge_points
+    instance.student.subtract_points(points)
+
 
 def initialize_groups(sender, **kwargs):
     """
