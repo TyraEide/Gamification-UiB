@@ -54,6 +54,7 @@ client.on('interactionCreate', async interaction => {
         const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
 
         for (let question in questions) {
+            console.log(question)
             let message = await interaction.channel.send(question['question_description'])
             let filter = await getFilterForAnswerType(question['answer_type']['type_name']);
             if (!filter) {
