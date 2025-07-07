@@ -104,13 +104,13 @@ async function sendNewSurvey(user) {
 
 async function getFilterForAnswerType(answerTypeId, userId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    console.log(typeName);
-    if (typeName === "1-7") {
+
+    if (typeName['type_name'] === "1-7") {
         const filter = (reaction, user) => {
             return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name) && user.id === userId;
         }
         return filter;
-    } else if (typeName === "true/false") {
+    } else if (typeName['type_name'] === "true/false") {
         const filter = (reaction) => {
             return ['👍', '👎'].includes(reaction.emoji.name) && user.id === userId;
         }
