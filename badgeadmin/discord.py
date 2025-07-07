@@ -100,3 +100,9 @@ def alert_students():
         with transaction.atomic():
             message_user(student.student_discord_id, message)
             HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
+
+def send_questionnaire():
+    students = Student.objects.all()
+
+    for student in students:
+        message_user(student.student_discord_id, "Can you answer some questions for me?")
