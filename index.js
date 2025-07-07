@@ -25,6 +25,7 @@ client.on(Events.MessageCreate, async message => {
             let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
             console.log(res)
             if (res) {
+                console.log("Success!")
                 let lastMessageTime = res[`last_message_time`];
                 let now = moment.utc();
 
