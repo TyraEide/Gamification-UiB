@@ -61,13 +61,11 @@ client.on('interactionCreate', async interaction => {
             }
 
             let channel = await interaction.user.createDM()
-            let message = await channel.send(question['question_description'])
-                .then((message) => {
-                    for (let reaction of reactions) {
-                        message.react(reaction);
-                    }
-                }
-            );
+            let message = await channel.send(question['question_description']);
+            for (let reaction of reactions) {
+                    message.react(reaction);
+            }
+            
             
             
             let filter = (reaction, user) => {
@@ -80,7 +78,7 @@ client.on('interactionCreate', async interaction => {
                 errors: ['time'],
             };
 
-            await message
+            message
                 .awaitReactions(filter, options)
                 .then(async (collected) => {
                     let reaction = collected.first();
