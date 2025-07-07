@@ -53,14 +53,14 @@ client.on('interactionCreate', async interaction => {
         const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false]);
 
         for (let question of questions) {
-            let channel = await interaction.user.createDM()
-            let message = await channel.send(question['question_description']);
             let filter = await getFilterForAnswerType(question['answer_type_id'], interaction.user.id);
             
             if (!filter) {
-                console.log("No filter found.")
                 continue;
             }
+
+            let channel = await interaction.user.createDM()
+            let message = await channel.send(question['question_description']);
 
             const options = {
                 max: 1,
@@ -104,6 +104,7 @@ async function sendNewSurvey(user) {
 
 async function getFilterForAnswerType(answerTypeId, userId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    console.log(typeName);
     if (typeName === "1-7") {
         const filter = (reaction, user) => {
             return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name) && user.id === userId;
