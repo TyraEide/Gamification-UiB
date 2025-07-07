@@ -51,6 +51,7 @@ client.on(Events.MessageCreate, async message => {
 client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false]);
+        const messages = [];
 
         for (let question of questions) {
             let reactions = await getReactionsForAnswerType(question['answer_type_id']);
@@ -65,40 +66,45 @@ client.on('interactionCreate', async interaction => {
             for (let reaction of reactions) {
                     message.react(reaction);
             }
+            messages.push(message);
             
-            let filter = (reaction, user) => {
-                return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
-            };
+        //     let filter = (reaction, user) => {
+        //         return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
+        //     };
 
-            const options = {
-                max: 1,
-                time: 3600000,
-                errors: ['time'],
-            };
+        //     const options = {
+        //         max: 1,
+        //         time: 3600000,
+        //         errors: ['time'],
+        //     };
 
-            try {
-                await message.awaitReactions(filter, options);
-                let reaction = collected.first();
-                if (reaction) {
-                    let answer = await getAnswerFromEmoji(reaction.emoji);
-                    if (answer) {
-                        student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
-                        await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
-                    } else {
-                        message.reply("Something went wrong. Try to start the survey again.");
-                        sendNewSurvey(interaction.user);
-                    }
-                }
-            } catch (error) {
-                    if (error.message === 'time') {
-                        await message.reply("You did not reply in time. Please start the survey over again.");
-                        sendNewSurvey(interaction.user);
+        //     try {
+        //         await message.awaitReactions(filter, options);
+        //         if (collected.size > 0) {
+        //             let reaction = collected.first();
+        //         }
 
-                    }
-            }
+        //         if (reaction) {
+        //             let answer = await getAnswerFromEmoji(reaction.emoji);
+        //             if (answer) {
+        //                 student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
+        //                 await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
+        //             } else {
+        //                 message.reply("Something went wrong. Try to start the survey again.");
+        //                 sendNewSurvey(interaction.user);
+        //             }
+        //         }
+        //     } catch (error) {
+        //             if (error.message === 'time') {
+        //                 await message.reply("You did not reply in time. Please start the survey over again.");
+        //                 sendNewSurvey(interaction.user);
+
+        //             }
+        //     }
         }
     }
-});
+}
+);
 
 async function sendNewSurvey(user) {
     let surveyButton = new ButtonBuilder()
