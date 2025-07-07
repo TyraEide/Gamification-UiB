@@ -49,6 +49,7 @@ client.on(Events.MessageCreate, async message => {
 
 //---------------------------------------------- Start survey -------------------------------------------------------------------------------
 client.on('interactionCreate', async interaction => {
+    console.log("Interaction detected.")
     if (interaction.customId === 'start_survey') {
         const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
 
