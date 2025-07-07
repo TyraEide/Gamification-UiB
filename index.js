@@ -12,30 +12,30 @@ const client = new Client({
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildMembers,
+		GatewayIntentBits.GuildMembers,
     ]
 });
 
 //---------------------------------------------- Points for messages -------------------------------------------------------------------------------
 client.on(Events.MessageCreate, async message => {
-    if (!message?.author.bot) {
+	if(!message?.author.bot) {
         // Only give points for messages over 50 characters
         if (message.content.length >= 50) {
             // Only give points once every half minute
             let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
             if (res) {
                 let lastMessageTime = res[`last_message_time`];
-
+                
                 if (lastMessageTime) {
                     let now = moment.utc();
                     let diff = now.diff(lastMessageTime, 'seconds');
-                    if (diff < 30) {
+                    if(diff < 30) {
                         return
                     }
                 }
 
                 // Update points and last message point time
-                try {
+                try {            
                     updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
                     await execute(db, updatePoints, [message.author.id]);
                 } catch (error) {
@@ -43,9 +43,9 @@ client.on(Events.MessageCreate, async message => {
                 }
             }
         }
-    }
+	}
 
-});
+} );
 
 //---------------------------------------------- Start survey -------------------------------------------------------------------------------
 client.on('interactionCreate', async interaction => {
@@ -54,7 +54,7 @@ client.on('interactionCreate', async interaction => {
 
         for (let question of questions) {
             let filter = await getFilterForAnswerType(question['answer_type_id'], interaction.user.id);
-
+            
             if (!filter) {
                 continue;
             }
@@ -68,9 +68,10 @@ client.on('interactionCreate', async interaction => {
                 errors: ['time'],
             };
 
-            try {
-                let collector = await message.createReactionCollector({ filter, options });
-                collector.on('collect', async (reaction, user) => {
+            let collected = await message
+                .awaitReaction(filter, options)
+                .then(async (collected) => {
+                    let reaction = collected.first();
                     if (reaction) {
                         let answer = await getAnswerFromEmoji(reaction.emoji);
                         if (answer) {
@@ -80,15 +81,15 @@ client.on('interactionCreate', async interaction => {
                             message.reply("Something went wrong. Try to start the survey again.");
                             sendNewSurvey(interaction.user);
                         }
-                    }
-                })
-            } catch (error) {
-                if (error.message === 'time') {
-                    await message.reply("You did not reply in time. Please start the survey over again.");
-                    sendNewSurvey(interaction.user);
-                }
-            }
+                    }}
+                )
+                .catch(async (error) => {
+                    if (error.message === 'time') {
+                        await message.reply("You did not reply in time. Please start the survey over again.");
+                        sendNewSurvey(interaction.user);
 
+                    }
+                });
         }
     }
 });
@@ -100,7 +101,7 @@ async function sendNewSurvey(user) {
         .setStyle(ButtonStyle.Primary);
     let row = new ActionRowBuilder()
         .addComponents(surveyButton);
-    await user.createDM({ components: [row] });
+    await user.createDM({components: [row]});
 }
 
 async function getFilterForAnswerType(answerTypeId, userId) {
@@ -108,12 +109,12 @@ async function getFilterForAnswerType(answerTypeId, userId) {
 
     if (typeName['type_name'] === "1-7") {
         const filter = (reaction, user) => {
-            return ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣'].includes(reaction.emoji.name) && user.id === userId;
+            return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name) && user.id == userId;
         }
         return filter;
     } else if (typeName['type_name'] === "true/false") {
         const filter = (reaction) => {
-            return ['👍', '👎'].includes(reaction.emoji.name) && user.id === userId;
+            return ['👍', '👎'].includes(reaction.emoji.name) && user.id == userId;
         }
         return filter;
     }
@@ -170,7 +171,7 @@ async function getAnswerFromEmoji(emoji) {
 // // Lines 37-57 source: https://discordjs.guide/creating-your-bot/command-handling.html#executing-commands
 // client.on(Events.InteractionCreate, async interaction => {
 //     if (!interaction.isChatInputCommand()) return;
-
+    
 //     const command = interaction.client.commands.get(interaction.commandName);
 
 // 	if (!command) {
