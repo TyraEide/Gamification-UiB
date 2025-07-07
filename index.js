@@ -66,17 +66,25 @@ client.on('interactionCreate', async interaction => {
             for (let reaction of reactions) {
                     message.react(reaction);
             }
-            messages.push(message);
-            
-        //     let filter = (reaction, user) => {
-        //         return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
-        //     };
 
-        //     const options = {
-        //         max: 1,
-        //         time: 3600000,
-        //         errors: ['time'],
-        //     };
+            let filter = (reaction, user) => {
+                return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
+            };
+
+            try {
+                await message.awaitReactions(
+                    {
+                        filter, 
+                        max: 1,
+                        time: 3600000,
+                        errors:['time']
+                    }
+                );
+                messages.push(message);
+            } catch (error) {
+                interaction.reply("You did not fill out the survey in time. Please start the survey over again.");
+                sendNewSurvey(interaction.user);
+            }
 
         //     try {
         //         await message.awaitReactions(filter, options);
