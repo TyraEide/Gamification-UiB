@@ -213,8 +213,8 @@ def register_hasbadge(request):
         students = run_select_students(command=badge.badge_req_code)
         print(students)
 
-        for student_id_id in students:
-            student = Student.objects.get(student_id_id=student_id_id)
+        for student in students:
+            student = Student.objects.get(id=student[0])
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 
     return redirect("gamification:changelist", "hasbadge")
