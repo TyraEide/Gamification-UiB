@@ -55,7 +55,7 @@ client.on('interactionCreate', async interaction => {
 
         for (let question of questions) {
             let message = await interaction.user.createDM(question['question_description'])
-            let filter = await getFilterForAnswerType(question['answer_type']['type_name']);
+            let filter = await getFilterForAnswerType(question['answer_type_id']);
             if (!filter) {
                 continue;
             }
@@ -93,13 +93,14 @@ client.on('interactionCreate', async interaction => {
     }
 });
 
-async function getFilterForAnswerType(answerType) {
-    if (answerType === "1-7") {
+async function getFilterForAnswerType(answerTypeId) {
+    const type_name = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    if (answerTypeId === "1-7") {
         const filter = (reaction) => {
             return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name);
         }
         return filter;
-    } else if (answerType === "true/false") {
+    } else if (answerTypeId === "true/false") {
         const filter = (reaction) => {
             return ['👍', '👎'].includes(reaction.emoji.name);
         }
