@@ -54,7 +54,7 @@ def message_channel(channel_id: str, data: dict):
             headers={
                 "Authorization": f"Bot {bot_token}",
             }, 
-            data = data)
+            json=data)
         
         if response.status_code != 200:
             print("Error:", response.status_code, " - ", response.content)
