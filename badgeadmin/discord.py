@@ -107,6 +107,19 @@ def send_questionnaire():
     for student in students:
         message = "Do you have time to answer some questions?"
         data = {
-            "content": message
+            "content": message,
+            "components": [
+                {
+                    "type": 1,
+                    "components": [
+                        {
+                            "type": 2,
+                            "label": "Start the survey",
+                            "style": 1,
+                            "custom_id": "start_survey"
+                        }
+                    ]
+                }
+            ]
         }
         message_user(student.student_discord_id, data)
