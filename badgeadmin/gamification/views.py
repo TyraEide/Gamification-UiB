@@ -211,7 +211,6 @@ def register_hasbadge(request):
 
     for badge in badges:
         students = run_select_students(command=badge.badge_req_code)
-        print(students)
 
         for student in students:
             student = Student.objects.get(id=student[0])

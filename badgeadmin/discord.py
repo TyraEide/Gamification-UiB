@@ -65,11 +65,11 @@ def message_channel(channel_id: str, data: dict):
 def message_user(user_id: str, data: dict):
     bot_token = os.getenv("DISCORD_TOKEN")
     url = f"https://discord.com/api/v10/users/@me/channels"
-    data = {"recipient_id": user_id}
+    json = {"recipient_id": user_id}
 
     # Generate DM-channel and send message to this channel
     try:
-        response = requests.post(url, json=data, 
+        response = requests.post(url, json=json, 
                         headers={"Authorization": f"Bot {bot_token}",}
                         )
         if response.status_code != 200:
