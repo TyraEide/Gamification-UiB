@@ -59,6 +59,7 @@ client.on('interactionCreate', async interaction => {
                 continue;
             }
 
+            console.log(filter)
             let channel = await interaction.user.createDM()
             let message = await channel.send(question['question_description']);
 
