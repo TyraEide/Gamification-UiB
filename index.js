@@ -27,17 +27,20 @@ client.on(Events.MessageCreate, async message => {
             if (res) {
                 console.log("Success!")
                 let lastMessageTime = res[`last_message_time`];
-                let now = moment.utc();
-
-                let diff = now.diff(lastMessageTime, 'seconds');
-                if(diff > 30) {
-                    // Update points and last message point time
-                    try {            
-                        updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
-                        await execute(db, updatePoints, [message.author.id]);
-                    } catch (error) {
-                        console.log(error);
+                
+                if (lastMessageTime) {
+                    let now = moment.utc();
+                    let diff = now.diff(lastMessageTime, 'seconds');
+                    if(diff < 30) {
+                        return
                     }
+                }
+                // Update points and last message point time
+                try {            
+                    updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
+                    await execute(db, updatePoints, [message.author.id]);
+                } catch (error) {
+                    console.log(error);
                 }
             }
         }
