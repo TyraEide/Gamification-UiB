@@ -53,14 +53,26 @@ client.on('interactionCreate', async interaction => {
         const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false]);
 
         for (let question of questions) {
-            let filter = await getFilterForAnswerType(question['answer_type_id'], interaction.user.id);
-            
-            if (!filter) {
+            let reactions = await getReactionsForAnswerType(question['answer_type_id']);
+
+            // Skip question if the answer type is not supported
+            if (reactions.length === 0) {
                 continue;
             }
 
             let channel = await interaction.user.createDM()
-            let message = await channel.send(question['question_description']);
+            let message = await channel.send(question['question_description'])
+                .then((message) => {
+                    for (let reaction of reactions) {
+                        message.react(reaction);
+                    }
+                }
+            );
+            
+            
+            let filter = (reaction, user) => {
+                return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
+            };
 
             const options = {
                 max: 1,
@@ -68,7 +80,7 @@ client.on('interactionCreate', async interaction => {
                 errors: ['time'],
             };
 
-            let collected = await message
+            await message
                 .awaitReactions(filter, options)
                 .then(async (collected) => {
                     let reaction = collected.first();
@@ -104,21 +116,14 @@ async function sendNewSurvey(user) {
     await user.createDM({components: [row]});
 }
 
-async function getFilterForAnswerType(answerTypeId, userId) {
+async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-
     if (typeName['type_name'] === "1-7") {
-        const filter = (reaction, user) => {
-            return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name) && user.id == userId;
-        }
-        return filter;
+        return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'];
     } else if (typeName['type_name'] === "true/false") {
-        const filter = (reaction) => {
-            return ['👍', '👎'].includes(reaction.emoji.name) && user.id == userId;
-        }
-        return filter;
+            return ['👍', '👎'];
     }
-    else return null;
+    else return [];
 }
 
 async function getAnswerFromEmoji(emoji) {
