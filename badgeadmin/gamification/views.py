@@ -213,6 +213,7 @@ def register_hasbadge(request):
         students = run_select_students(command=badge.badge_req_code)
 
         for student_id_id in students:
+            print(student_id_id)
             student = Student.objects.get(student_id_id=student_id_id)
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 
@@ -278,7 +279,10 @@ def generate_qrcode(request, pk):
 def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
     channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
-    discord.message_channel(channel_id, message)
+    data = {
+        "content": message
+    }
+    discord.message_channel(channel_id, data)
     return redirect("index")
 
 def alert_students(request):

@@ -33,6 +33,7 @@ client.on(Events.MessageCreate, async message => {
                         return
                     }
                 }
+                
                 // Update points and last message point time
                 try {            
                     updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;

@@ -44,7 +44,7 @@ def generate_leaderboard_message(places: int):
     return leaderbaord
 
     
-def message_channel(channel_id: str, message: str):
+def message_channel(channel_id: str, data: dict):
     bot_token = os.getenv("DISCORD_TOKEN")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
 
@@ -54,9 +54,7 @@ def message_channel(channel_id: str, message: str):
             headers={
                 "Authorization": f"Bot {bot_token}",
             }, 
-            data = {
-                "content": message,
-            })
+            data = data)
         
         if response.status_code != 200:
             print("Error:", response.status_code, " - ", response.content)
@@ -64,7 +62,7 @@ def message_channel(channel_id: str, message: str):
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
 
-def message_user(user_id: str, message: str):
+def message_user(user_id: str, data: dict):
     bot_token = os.getenv("DISCORD_TOKEN")
     url = f"https://discord.com/api/v10/users/@me/channels"
     data = {"recipient_id": user_id}
@@ -79,7 +77,7 @@ def message_user(user_id: str, message: str):
 
         channel_id = response.json()['id']
 
-        message_channel(channel_id, message=message)
+        message_channel(channel_id, data)
 
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
@@ -95,14 +93,21 @@ def alert_students():
         # Generate message
         student_name = student.user.get_username().split(".")[0].capitalize()
         message = f"Congratulations, {student_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+        data = {
+            "content": message
+        }
 
         # Alert student and mark HasBadge as alerted
         with transaction.atomic():
-            message_user(student.student_discord_id, message)
+            message_user(student.student_discord_id, data)
             HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
 
 def send_questionnaire():
     students = Student.objects.all()
 
     for student in students:
-        message_user(student.student_discord_id, "Can you answer some questions for me?")
+        message = "Do you have time to answer some questions?"
+        data = {
+            "content": message
+        }
+        message_user(student.student_discord_id, data)
