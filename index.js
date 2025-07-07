@@ -23,6 +23,7 @@ client.on(Events.MessageCreate, async message => {
         if (message.content.length >= 50) {
             // Only give points once every half minute
             let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
+            console.log(res);
             let lastMessageTime = res[`last_message_time`];
             let now = moment.utc();
 
