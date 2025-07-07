@@ -218,7 +218,7 @@ class Event(models.Model):
 
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    event = models.ForeignKey(Event, on_delete=models.RESTRICT)
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
     timestamp = models.DateTimeField()
 
     def __str__(self):

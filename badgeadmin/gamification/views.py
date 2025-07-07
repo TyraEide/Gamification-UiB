@@ -5,7 +5,6 @@ from django.contrib.auth.decorators import login_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
-import qrcode.constants
 import datetime
 from gamification.apps import GamificationConfig
 import mittuib
@@ -17,8 +16,6 @@ import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 import os
-import sys
-from dotenv import load_dotenv
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
 
@@ -217,7 +214,7 @@ def register_hasbadge(request):
 
         for student_id_id in students:
             student = Student.objects.get(student_id_id=student_id_id)
-            HasBadge.objects.get_or_create(student=student, badge=badge)
+            HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 
     return redirect("gamification:changelist", "hasbadge")
 
