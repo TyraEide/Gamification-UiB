@@ -56,7 +56,9 @@ client.on('interactionCreate', async interaction => {
             let channel = await interaction.user.createDM()
             let message = await channel.send(question['question_description']);
             let filter = await getFilterForAnswerType(question['answer_type_id'], interaction.user.id);
+            
             if (!filter) {
+                console.log("No filter found.")
                 continue;
             }
 
