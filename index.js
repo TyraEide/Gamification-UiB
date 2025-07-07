@@ -59,7 +59,6 @@ client.on('interactionCreate', async interaction => {
                 continue;
             }
 
-            console.log(filter)
             let channel = await interaction.user.createDM()
             let message = await channel.send(question['question_description']);
 
@@ -70,9 +69,9 @@ client.on('interactionCreate', async interaction => {
             };
 
             try {
-                let collected = await message.awaitReaction(filter, options);
-                let reaction = collected.first();
-                if (reaction) {
+                let collector = await message.createReactionCollector({filter, options});
+                collector.on('collect', async (reaction, user) => {
+                    if (reaction) {
                     let answer = await getAnswerFromEmoji(reaction.emoji);
                     if (answer) {
                         student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
@@ -82,6 +81,7 @@ client.on('interactionCreate', async interaction => {
                         sendNewSurvey(interaction.user);
                     }
                 }
+                })
             } catch (error) {
                 if (error.message === 'time') {
                     await message.reply("You did not reply in time. Please start the survey over again.");
