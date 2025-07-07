@@ -66,8 +66,6 @@ client.on('interactionCreate', async interaction => {
                     message.react(reaction);
             }
             
-            
-            
             let filter = (reaction, user) => {
                 return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
             };
@@ -78,28 +76,26 @@ client.on('interactionCreate', async interaction => {
                 errors: ['time'],
             };
 
-            message
-                .awaitReactions(filter, options)
-                .then(async (collected) => {
-                    let reaction = collected.first();
-                    if (reaction) {
-                        let answer = await getAnswerFromEmoji(reaction.emoji);
-                        if (answer) {
-                            student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
-                            await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
-                        } else {
-                            message.reply("Something went wrong. Try to start the survey again.");
-                            sendNewSurvey(interaction.user);
-                        }
-                    }}
-                )
-                .catch(async (error) => {
+            try {
+                await message.awaitReactions(filter, options);
+                let reaction = collected.first();
+                if (reaction) {
+                    let answer = await getAnswerFromEmoji(reaction.emoji);
+                    if (answer) {
+                        student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
+                        await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
+                    } else {
+                        message.reply("Something went wrong. Try to start the survey again.");
+                        sendNewSurvey(interaction.user);
+                    }
+                }
+            } catch (error) {
                     if (error.message === 'time') {
                         await message.reply("You did not reply in time. Please start the survey over again.");
                         sendNewSurvey(interaction.user);
 
                     }
-                });
+            }
         }
     }
 });
