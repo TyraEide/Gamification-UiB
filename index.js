@@ -1,10 +1,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
+const { Client, Collection, Events, GatewayIntentBits, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
 const { token } = require('./config.json');
 const { Console } = require('node:console');
 const db = require('./utils/database');
-const { execute, fetchFirst } = require('./utils/sql');
+const { execute, fetchFirst, fetchAll } = require('./utils/sql');
 const moment = require('moment');
 
 const client = new Client({
@@ -33,7 +33,7 @@ client.on(Events.MessageCreate, async message => {
                         return
                     }
                 }
-                
+
                 // Update points and last message point time
                 try {            
                     updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
@@ -46,6 +46,90 @@ client.on(Events.MessageCreate, async message => {
 	}
 
 } );
+
+//---------------------------------------------- Start survey -------------------------------------------------------------------------------
+client.on('interactionCreate', async interaction => {
+    if (interaction.customId === 'start_survey') {
+        const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
+
+        for (let question in questions) {
+            let message = await interaction.channel.send(question['question_description'])
+            let filter = await getFilterForAnswerType(question['answer_type']['type_name']);
+            if (!filter) {
+                continue;
+            }
+
+            const options = {
+                max: 1,
+                time: 3600000,
+                errors: ['time'],
+            };
+
+            try {
+                let collected = await message.awaitReaction(filter, options);
+                let reaction = collected.first();
+                if (reaction) {
+                    let answer = await getAnswerFromEmoji(reaction.emoji);
+                    if (answer) {
+                        student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
+                        await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
+                    }
+                }
+            } catch (error) {
+                if (error.message === 'time') {
+                    await message.reply("You did not reply in time. Please start the survey over again.")
+                    let surveyButton = new ButtonBuilder()
+                        .setCustomId("start_survey")
+                        .setLabel("Start the survey")
+                        .setStyle(ButtonStyle.Primary);
+                    let row = new ActionRowBuilder()
+                        .addComponents(surveyButton);
+                    await interaction.channel.send({components: [row]});
+                }
+            }
+
+        }
+    }
+});
+
+async function getFilterForAnswerType(answerType) {
+    if (answerType === "1-7") {
+        const filter = (reaction) => {
+            return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name);
+        }
+        return filter;
+    } else if (answerType === "true/false") {
+        const filter = (reaction) => {
+            return ['👍', '👎'].includes(reaction.emoji.name);
+        }
+        return filter;
+    }
+    else return null;
+}
+
+async function getAnswerFromEmoji(emoji) {
+    if (emoji === '👍') {
+        return "true";
+    } else if (emoji === '👎') {
+        return "false";
+    } else if (emoji === '1️⃣') {
+        return "1";
+    } else if (emoji === '2️⃣') {
+        return "2";
+    } else if (emoji === '3️⃣') {
+        return "3";
+    } else if (emoji === '4️⃣') {
+        return "4";
+    } else if (emoji === '5️⃣') {
+        return "5";
+    } else if (emoji === '6️⃣') {
+        return "6";
+    } else if (emoji === '7️⃣') {
+        return "7";
+    } else {
+        return null;
+    }
+}
 
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
