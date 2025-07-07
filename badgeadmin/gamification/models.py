@@ -1,6 +1,7 @@
 from django.db import models, transaction
 from django.db.models import UniqueConstraint, F
 from django.contrib.auth.models import Group, User
+from django.core.exceptions import ValidationError
 
 # Create your models here.
 class Badge(models.Model):
@@ -11,6 +12,27 @@ class Badge(models.Model):
 
     def __str__(self):
         return self.badge_name
+    
+    def clean(self, *args, **kwargs):
+        # Should not be able to change a badge someone has already taken
+        if self.pk:
+            has_badges = HasBadge.objects.filter(badge=self)
+            if has_badges.exists():
+                # Compare old and new badge to check for modification
+                old_badge = has_badges.first().badge
+                errors = {}
+                if (old_badge.badge_points != self.badge_points):
+                    errors["badge_points"] = "Cannot modify points of a badge that has already been awarded."
+                if (old_badge.badge_req_code != self.badge_req_code):
+                    errors["badge_req_code"] = "Cannot modify requirements of a badge that has already been awarded."
+                if errors:
+                    raise ValidationError(errors)
+                    
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     
 class StaffRole(models.Model):
     role = models.CharField(max_length=16, unique=True)
@@ -62,6 +84,16 @@ class Student(models.Model):
                 self.user.groups.add(student_group)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
+        
+    def add_points(self, points):
+        self.student_total_points += points
+        self.save()
+
+    def subtract_points(self, points):
+        self.student_total_points -= points
+        if (self.student_total_points < 0):
+            self.student_total_points = 0
+        self.save()
     
 class HasBadge(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
@@ -76,17 +108,19 @@ class HasBadge(models.Model):
         try:
             with transaction.atomic():
                 super(HasBadge, self).save(*args, **kwargs)
-                Student.objects.filter(student_id=self.student.student_id).update(student_total_points=F("student_total_points") + self.badge.badge_points)
+                Student.objects.get(student_id=self.student.student_id).add_points(self.badge.badge_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     
     class Meta:
-        UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
+        constraints = [
+            UniqueConstraint(fields=['student', 'badge'], name='take_badge_once')
+        ]
     
 class Task(models.Model):
     task_name = models.CharField(max_length=200, unique=True)
-    task_mittuib_id = models.CharField(max_length=16, blank=True, null=True)
-    task_deadline = models.DateTimeField(null=True)
+    task_mittuib_id = models.CharField(max_length=16, unique=True)
+    task_deadline = models.DateTimeField(null=True, blank=True)
     
     def __str__(self):
         return self.task_name
@@ -95,6 +129,22 @@ class Task(models.Model):
         permissions = [
             ("import_task", "Can import task from MittUiB")
         ]
+
+    def clean(self, *args, **kwargs):
+        # Should not be able to change a badge someone has already taken
+        if self.pk:
+            done_tasks = DoneTask.objects.filter(task=self)
+            if done_tasks.exists():
+                # Compare old and new badge to check for modification
+                old_task = done_tasks.first().task
+                if (old_task.task_mittuib_id != self.task_mittuib_id):
+                    raise ValidationError({
+                        "task_mittuib_id": "Cannot modify the mittuib id of a task that has already been completed by students."
+                    })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
     
 class DoneTask(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE)
@@ -105,13 +155,32 @@ class DoneTask(models.Model):
         return f"{self.student}_{self.task}"
     
     class Meta:
-        UniqueConstraint(fields=['task', 'student'], name='do_task_once')
+        constraints = [
+            UniqueConstraint(fields=['task', 'student'], name='do_task_once')
+        ]
 
 class EventType(models.Model):
-    type_name = models.CharField(max_length=200)
+    type_name = models.CharField(max_length=200, unique=True)
+    type_points = models.IntegerField()
     
     def __str__(self):
         return self.type_name
+    
+    def clean(self, *args, **kwargs):
+        # Should not be able to change a badge someone has already taken
+        if self.pk:
+            has_attendeds = HasAttended.objects.filter(event__event_type=self)
+            if has_attendeds.exists():
+                # Compare old and new badge to check for modification
+                old_event_type = has_attendeds.first().event.event_type
+                if (old_event_type.type_points != self.type_points):
+                    raise ValidationError({
+                        "type_points": "Cannot modify points of an event type that students have already attended."
+                    })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
     
 class Event(models.Model):
     event_name = models.CharField(max_length=200)
@@ -123,16 +192,47 @@ class Event(models.Model):
         return self.event_name
     
     class Meta:
-        UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        constraints = [
+            UniqueConstraint(fields=['event_name', 'event_start', 'event_end'], name='unique_event')
+        ]
         permissions = [
             ("import_event", "Can import event from MittUiB"),
             ("create_qr_code_for_event", "Can create qr code for registering for event"),
         ]
+    
+    def clean(self, *args, **kwargs):
+        # Should not be able to change a badge someone has already taken
+        if self.pk:
+            has_attendeds = HasAttended.objects.filter(event=self)
+            if has_attendeds.exists():
+                # Compare old and new badge to check for modification
+                old_event = has_attendeds.first().event
+                if (old_event.event_type != self.event_type):
+                    raise ValidationError({
+                        "event_type": "Cannot modify type of an event that students have already attended."
+                    })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
 class HasAttended(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    event = models.ForeignKey(Event, on_delete=models.RESTRICT)
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
     timestamp = models.DateTimeField()
 
     def __str__(self):
         return f"{self.student}_{self.event}_{self.timestamp}"
+
+    def save(self, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                super(HasAttended, self).save(*args, **kwargs)
+                Student.objects.get(student_id=self.student.student_id).add_points(self.event.event_type.type_points)
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
+    
+    class Meta:
+        constraints = [
+            UniqueConstraint(fields=["student", "event"], name="Attend_event_once")
+        ]
