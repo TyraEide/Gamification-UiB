@@ -47,6 +47,7 @@ def generate_leaderboard_message(places: int):
 def message_channel(channel_id: str, data: dict):
     bot_token = os.getenv("DISCORD_TOKEN")
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+    print(data)
 
     try:
         response = requests.post(
@@ -77,6 +78,7 @@ def message_user(user_id: str, data: dict):
 
         channel_id = response.json()['id']
 
+        print(data)
         message_channel(channel_id, data)
 
     except requests.exceptions.RequestException as e:
@@ -99,6 +101,7 @@ def alert_students():
 
         # Alert student and mark HasBadge as alerted
         with transaction.atomic():
+            print(data)
             message_user(student.student_discord_id, data)
             HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
 
