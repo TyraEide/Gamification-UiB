@@ -74,18 +74,15 @@ client.on('interactionCreate', async interaction => {
                     if (answer) {
                         student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
                         await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
+                    } else {
+                        message.reply("Something went wrong. Try to start the survey again.");
+                        sendNewSurvey(interaction.user);
                     }
                 }
             } catch (error) {
                 if (error.message === 'time') {
-                    await message.reply("You did not reply in time. Please start the survey over again.")
-                    let surveyButton = new ButtonBuilder()
-                        .setCustomId("start_survey")
-                        .setLabel("Start the survey")
-                        .setStyle(ButtonStyle.Primary);
-                    let row = new ActionRowBuilder()
-                        .addComponents(surveyButton);
-                    await interaction.channel.send({components: [row]});
+                    await message.reply("You did not reply in time. Please start the survey over again.");
+                    sendNewSurvey(interaction.user);
                 }
             }
 
@@ -93,14 +90,24 @@ client.on('interactionCreate', async interaction => {
     }
 });
 
+async function sendNewSurvey(user) {
+    let surveyButton = new ButtonBuilder()
+        .setCustomId("start_survey")
+        .setLabel("Start the survey")
+        .setStyle(ButtonStyle.Primary);
+    let row = new ActionRowBuilder()
+        .addComponents(surveyButton);
+    await user.createDM({components: [row]});
+}
+
 async function getFilterForAnswerType(answerTypeId) {
-    const type_name = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    if (answerTypeId === "1-7") {
+    const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    if (typeName === "1-7") {
         const filter = (reaction) => {
             return ['1️⃣', '2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣'].includes(reaction.emoji.name);
         }
         return filter;
-    } else if (answerTypeId === "true/false") {
+    } else if (typeName === "true/false") {
         const filter = (reaction) => {
             return ['👍', '👎'].includes(reaction.emoji.name);
         }
