@@ -51,10 +51,10 @@ client.on(Events.MessageCreate, async message => {
 client.on('interactionCreate', async interaction => {
     console.log("Interaction detected.")
     if (interaction.customId === 'start_survey') {
-        const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
+        const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false]);
         console.log(questions)
-        
-        for (let question in questions) {
+
+        for (let question of questions) {
             console.log(question)
             let message = await interaction.channel.send(question['question_description'])
             let filter = await getFilterForAnswerType(question['answer_type']['type_name']);
