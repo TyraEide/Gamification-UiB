@@ -37,6 +37,7 @@ ALLOWED_HOSTS = ['127.0.0.1', '158.37.65.8', '158.39.74.112', 'gbot.grelli.org',
 INSTALLED_APPS = [
     'dashboard.apps.DashboardConfig',
     'gamification.apps.GamificationConfig',
+    'questionnaire.apps.QuestionnaireConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

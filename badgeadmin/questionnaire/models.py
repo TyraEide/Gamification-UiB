@@ -1,0 +1,23 @@
+from django.db import models
+from gamification.models import Student
+
+# Create your models here.
+class AnswerType(models.Model):
+    type_name = models.CharField(max_length=200, unique=True)
+
+    def __str__(self):
+        return self.type_name
+
+class Question(models.Model):
+    question_description = models.CharField(max_length=500, unique=True)
+    answer_type = models.ForeignKey(AnswerType, on_delete=models.RESTRICT)
+    excluded = models.BooleanField(default=False) # In case the question is to be excluded from further questionnaires
+
+    def __str__(self):
+        return f"{self.question_description} ({self.answer_type})"
+
+class Answer(models.Model):
+    question = models.ForeignKey(Question, on_delete=models.RESTRICT)
+    answer = models.CharField(max_length=2000)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    timestamp = models.DateTimeField()
