@@ -214,7 +214,6 @@ def register_hasbadge(request):
         print(students)
 
         for student_id_id in students:
-            
             student = Student.objects.get(student_id_id=student_id_id)
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 
