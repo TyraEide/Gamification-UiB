@@ -107,13 +107,10 @@ def send_questionnaire():
     for student in students:
         message = "Do you have time to answer some questions?"
         data = {
+            "content": "Do you have a moment to fill out this survey?"
             "components": [{
                     "type": 1,
                     "components": [
-                        {
-                            "type": 10,
-                            "content": "Do you have a moment to answer this survey?"
-                        },
                         {
                             "type": 2,
                             "label": "Start the survey",
