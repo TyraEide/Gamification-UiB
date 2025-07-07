@@ -69,7 +69,7 @@ client.on('interactionCreate', async interaction => {
             };
 
             let collected = await message
-                .awaitReaction(filter, options)
+                .awaitReactions(filter, options)
                 .then(async (collected) => {
                     let reaction = collected.first();
                     if (reaction) {
