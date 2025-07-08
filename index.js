@@ -128,6 +128,7 @@ async function shuffleArray(array) {
 }
 
 async function updateSurveyProgress(delta, user) {
+    const userSession = surveySession.get(user.id);
     const currentIndex = userSession['currentIndex'];
     const totalQuestions = userSession['questionList'].length
     if (currentIndex + delta < 0 || currentIndex + delta > totalQuestions) {
