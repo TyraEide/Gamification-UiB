@@ -145,7 +145,7 @@ async function writeAnswersToDatabase(interaction) {
     const userSession = surveySession.get(interaction.user.id);
     const answers = userSession['answers'];
 
-    const { studnet_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
     const registrationTime = moment.utc().toISOString();
 
     await answers.forEach(async (key, value) => {
