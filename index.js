@@ -171,10 +171,11 @@ async function sendNewQuestion(interaction) {
     const currentIndex = userSession['currentIndex'];
 
     if (currentIndex >= totalQuestions) {
+        await writeAnswersToDatabase(interaction);
         interaction.user.send({
             content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
         });
-        await writeAnswersToDatabase(interaction);
+        
     } else {
         const currentQuestion = userSession['questionList'][currentIndex];
         const question = currentQuestion['question'];
