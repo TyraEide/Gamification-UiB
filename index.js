@@ -66,6 +66,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId.includes('answer')) {
         try {
             await interaction.deferUpdate();
+            await sendNewQuestion(interaction);
         } catch (error) {
             replyErrorMessage(interaction);
         }
@@ -135,6 +136,8 @@ async function sendNewQuestion(interaction) {
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
         components: components
     });
+
+    currentIndex++;
 }
 
 async function deleteMessage(user, messageId) {
