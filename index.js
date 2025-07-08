@@ -49,7 +49,7 @@ client.on(Events.MessageCreate, async message => {
 } );
 
 //---------------------------------------------- Survey -------------------------------------------------------------------------------
-const questionOrder = new Map();
+const surveySession = new Map();
 
 client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
@@ -71,6 +71,8 @@ client.on('interactionCreate', async interaction => {
                 });
             }
         }
+
+
 
         // const messages = [];
 
@@ -111,7 +113,11 @@ client.on('interactionCreate', async interaction => {
 async function randomizeQuestionOrder(user) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
-        .then(q => questionOrder.set(user, q));
+        .then(q => questionOrder.set(user, {
+            questionsList: q,
+            currentIndex: 0,
+            answers: new Map(),
+        }));
 }
 
 async function getAllQuestions() {
