@@ -141,6 +141,18 @@ async function temporarilyStoreAnswers(interaction) {
     answers.set(currentQuestionId, answer);
 }
 
+async function writeAnswersToDatabase(interaction) {
+    const userSession = surveySession.get(interaction.user.id);
+    const answers = userSession['answers'];
+
+    const student = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    const registrationTime = moment.utc();
+
+    await answers.forEach(async (key, value) => {
+        await execute(db, 'INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)', [key, value, student, registrationTime]);
+    });
+}
+
 async function updateSurveyProgress(delta, user) {
     const userSession = surveySession.get(user.id);
     const currentIndex = userSession['currentIndex'];
@@ -161,7 +173,7 @@ async function sendNewQuestion(interaction) {
         interaction.user.send({
             content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
         });
-        console.log(userSession['answers'])
+        await writeAnswersToDatabase(interaction);
     } else {
         const currentQuestion = userSession['questionList'][currentIndex];
         const question = currentQuestion['question'];
@@ -235,31 +247,6 @@ async function getReactionsForAnswerType(answerTypeId) {
     }
     else return [];
 }
-
-async function getAnswerFromEmoji(emoji) {
-    if (emoji === '👍') {
-        return 'true';
-    } else if (emoji === '👎') {
-        return 'false';
-    } else if (emoji === '1️⃣') {
-        return '1';
-    } else if (emoji === '2️⃣') {
-        return '2';
-    } else if (emoji === '3️⃣') {
-        return '3';
-    } else if (emoji === '4️⃣') {
-        return '4';
-    } else if (emoji === '5️⃣') {
-        return '5';
-    } else if (emoji === '6️⃣') {
-        return '6';
-    } else if (emoji === '7️⃣') {
-        return '7';
-    } else {
-        return null;
-    }
-}
-
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
 // client.commands = new Collection();
