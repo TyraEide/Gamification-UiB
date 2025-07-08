@@ -145,7 +145,6 @@ async function sendQuestion(userId) {
 
     const currentIndex = userSession["currentIndex"];
     const currentQuestion = userSession["questionList"][currentIndex];
-    console.log(currentQuestion);
 
     const id = currentQuestion["id"];
     const question = currentQuestion["question"];
@@ -162,7 +161,7 @@ async function sendQuestion(userId) {
 async function buildReactionRow(answerTypeId) {
     const reactions = await getReactionsForAnswerType(answerTypeId);
     const rows = [];
-    let currentRow = ActionRowBuilder();
+    let currentRow = new ActionRowBuilder();
 
     reactions.forEach((reaction, index) => {
         let reactionButton = new ButtonBuilder()
@@ -214,7 +213,6 @@ async function sendNewSurvey(user) {
 
 async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    console.log(typeName);
     if (typeName['type_name'] === "1-7") {
         return ['1', '2','3','4','5','6','7'];
     } else if (typeName['type_name'] === "true/false") {
