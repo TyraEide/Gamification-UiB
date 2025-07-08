@@ -59,7 +59,7 @@ client.on('interactionCreate', async interaction => {
             await sendNewQuestion(interaction);
 
         } catch  (error) {
-            replyErrorMessage(interaction);
+            replyErrorMessage(interaction, error);
         }
     }
 
@@ -68,13 +68,13 @@ client.on('interactionCreate', async interaction => {
             await interaction.deferUpdate();
             await sendNewQuestion(interaction);
         } catch (error) {
-            replyErrorMessage(interaction);
+            replyErrorMessage(interaction, error);
         }
     }
 }
 );
 
-async function replyErrorMessage(interaction) {
+async function replyErrorMessage(interaction, error) {
     console.log('Error starting the survey:', error);
     if (interaction.deferred || interaction.replied) {
         await interaction.editReply({
