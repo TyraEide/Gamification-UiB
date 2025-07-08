@@ -145,11 +145,12 @@ async function writeAnswersToDatabase(interaction) {
     const userSession = surveySession.get(interaction.user.id);
     const answers = userSession['answers'];
 
-    const student = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
-    const registrationTime = moment.utc();
+    const [studentId] = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    console.log(studentId);
+    const registrationTime = moment.utc().toString();
 
     await answers.forEach(async (key, value) => {
-        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, student, registrationTime]);
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, studentId, registrationTime]);
     });
 }
 
