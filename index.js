@@ -66,6 +66,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId.includes('answer')) {
         try {
             await interaction.deferUpdate();
+            await temporarilyStoreAnswers(interaction);
             await updateSurveyProgress(1, interaction.user);
             await sendNewQuestion(interaction);
         } catch (error) {
@@ -129,13 +130,24 @@ async function shuffleArray(array) {
     return array
 }
 
+async function temporarilyStoreAnswers(interaction) {
+    const answer = interaction.customId.split("_")[1]
+
+    const userSession = surveySession.get(interaction.user.id);
+    const currentIndex = userSession['currentIndex'];
+    const answers = userSession['answers'];
+    const currentQuestionId = userSession['questionList'][currentIndex]['id'];
+
+    answers.set(currentQuestionId, answer);
+}
+
 async function updateSurveyProgress(delta, user) {
     const userSession = surveySession.get(user.id);
     const currentIndex = userSession['currentIndex'];
     const totalQuestions = userSession['questionList'].length
 
     if (currentIndex + delta < 0 || currentIndex + delta > totalQuestions) {
-        throw error(`Index ${currentIndex + delta} not in range for survey question list.`)
+        throw new Error(`Index ${currentIndex + delta} not in range for survey question list.`)
     }
     userSession['currentIndex'] += delta;
 }
@@ -149,10 +161,9 @@ async function sendNewQuestion(interaction) {
         interaction.user.send({
             content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
         });
+        console.log(userSession['answers'])
     } else {
         const currentQuestion = userSession['questionList'][currentIndex];
-
-        const id = currentQuestion['id'];
         const question = currentQuestion['question'];
         const answerTypeId = currentQuestion['answerTypeId'];
         
@@ -189,7 +200,7 @@ async function buildReactionRow(answerTypeId) {
         if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
             // Can only have 5 rows in one message
             if (rows.length === 5) {
-                throw error('Cannot have more than 5 rows in one message.');
+                throw new Error('Cannot have more than 5 rows in one message.');
             } else if (currentRow.components.length > 0) {
                 rows.push(currentRow);
                 currentRow = new ActionRowBuilder();
@@ -214,16 +225,6 @@ async function buildNavigationRow(currentIndex) {
                     .setStyle(ButtonStyle.Danger)
             );
 }
-
-// async function restartSurvey(user) {
-//     let surveyButton = new ButtonBuilder()
-//         .setCustomId('start_survey')
-//         .setLabel('Start the survey')
-//         .setStyle(ButtonStyle.Primary);
-//     let row = new ActionRowBuilder()
-//         .addComponents(surveyButton);
-//     await user.createDM({components: [row]});
-// }
 
 async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
