@@ -57,7 +57,7 @@ client.on('interactionCreate', async interaction => {
             interaction.deferReply();
 
             await randomizeQuestionOrder(interaction.user.id);
-            await interaction.reply("Successfully randomized question order!")
+            await interaction.editReply("Successfully randomized question order!")
 
         } catch  (error) {
             console.log("Error starting the survey:", error);
