@@ -85,13 +85,13 @@ async function replyErrorMessage(interaction, error) {
 
 async function startSurvey(interaction) {
     await initializeUserSession(interaction.user.id);
-    await sendNewQuestion(interaction.user, interaction.messageId);
+    await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
 async function registerAnswer(interaction) {
     await temporarilyStoreAnswers(interaction.user.id, interaction.customId);
     await updateSurveyProgress(1, interaction.user.id);
-    await sendNewQuestion(interaction.user, interaction.messageId);
+    await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
 async function goBack(interaction) {
