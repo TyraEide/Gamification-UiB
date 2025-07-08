@@ -87,7 +87,7 @@ client.on('interactionCreate', async interaction => {
 );
 
 async function replyErrorMessage(interaction, error) {
-    console.log('Error starting the survey:', error);
+    console.log('Error during the survey:', error);
     if (interaction.deferred || interaction.replied) {
         await interaction.editReply({
             content: 'An error occurred during the survey. Please try again later.',
@@ -95,7 +95,7 @@ async function replyErrorMessage(interaction, error) {
         });
     } else {
         await interaction.reply({
-            content: 'An error occurred during starting the survey. Please try again later.',
+            content: 'An error occurred during the survey. Please try again later.',
             components: []
         });
     }
