@@ -66,6 +66,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId.includes('answer')) {
         try {
             await interaction.deferUpdate();
+            await updateSurveyProgress(1, interaction.user);
             await sendNewQuestion(interaction);
         } catch (error) {
             replyErrorMessage(interaction, error);
@@ -75,8 +76,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'back') {
         try { 
             await interaction.deferUpdate()
-            const userSession = surveySession.get(interaction.user.id);
-            userSession['currentIndex']--;
+            await updateSurveyProgress(-1, interaction.user)
             await sendNewQuestion(interaction);
         } catch (error) {
             replyErrorMessage(interaction, error);
@@ -125,6 +125,14 @@ async function shuffleArray(array) {
         [array[m], array[i]] = [array[i], array[m]]
     }
     return array
+}
+
+async function updateSurveyProgress(delta, user) {
+    const currentIndex = userSession['currentIndex'];
+    const totalQuestions = userSession['questionList'].length
+    if (currentIndex + delta < 0 || currentIndex + delta > totalQuestions) {
+        throw error(`Index ${currentIndex + delta} not in range for survey question list.`)
+    }
 }
 
 async function sendNewQuestion(interaction) {
