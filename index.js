@@ -23,9 +23,9 @@ client.on(Events.MessageCreate, async message => {
         // Only give points for messages over 50 characters
         if (message.content.length >= 50) {
             // Only give points once every half minute
-            let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
+            let res = await fetchFirst(db, 'SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
             if (res) {
-                let lastMessageTime = res[`last_message_time`];
+                let lastMessageTime = res['last_message_time'];
                 
                 if (lastMessageTime) {
                     let now = moment.utc();
@@ -37,7 +37,7 @@ client.on(Events.MessageCreate, async message => {
 
                 // Update points and last message point time
                 try {            
-                    updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
+                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?';
                     await execute(db, updatePoints, [message.author.id]);
                 } catch (error) {
                     console.log(error);
@@ -55,59 +55,28 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
             await interaction.deferReply();
-            await deleteMessage(interaction.user, interaction.message.id);
-
             await randomizeQuestionOrder(interaction.user.id);
-            await sendQuestion(interaction);
+            await sendNewQuestion(interaction);
 
         } catch  (error) {
-            console.log("Error starting the survey:", error);
+            console.log('Error starting the survey:', error);
             if (interaction.deferred || interaction.replied) {
                 await interaction.editReply({
-                    "content": "An error occurred while starting the survey. Please try again later."
+                    content: 'An error occurred while starting the survey. Please try again later.'
                 });
             } else {
                 await interaction.reply({
-                    "content": "An error occurred while starting the survey. Please try again later."
+                    content: 'An error occurred while starting the survey. Please try again later.'
                 });
             }
         }
-
-        
-
-        // const messages = [];
-
-        // for (let question of questions) {
-        //     let reactions = await getReactionsForAnswerType(question['answer_type_id']);
-
-        //     // Skip question if the answer type is not supported
-        //     if (reactions.length === 0) {
-        //         continue;
-        //     }
-
-        //     let channel = await interaction.user.createDM()
-        //     let message = await channel.send(question['question_description']);
-            
-        //     let filter = (reaction, user) => {
-        //         return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
-        //     };
-
-        //     try {
-        //         await message.awaitReactions(
-        //             {
-        //                 filter, 
-        //                 max: 1,
-        //                 time: 3600000,
-        //                 errors:['time']
-        //             }
-        //         );
-        //         messages.push(message);
-        //     } catch (error) {
-        //         interaction.reply("You did not fill out the survey in time. Please start the survey over again.");
-        //         sendNewSurvey(interaction.user);
-        //     }
-        // }
     }
+
+    // if (interaction.customId.includes('answer')) {
+    //     try {
+    //         await interaction.deferReply();
+    //     }
+    // }
 }
 );
 
@@ -127,7 +96,7 @@ async function randomizeQuestionOrder(userId) {
 }
 
 async function getAllQuestions() {
-    return fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
+    return fetchAll(db, 'SELECT * FROM questionnaire_question WHERE excluded = ?', [false])
         .then(questions => {
             return questions.map(q => ({
                 id: q['id'],
@@ -145,21 +114,24 @@ async function shuffleArray(array) {
     return array
 }
 
-async function sendQuestion(interaction) {
+async function sendNewQuestion(interaction) {
+    await deleteMessage(interaction.user, interaction.message.id);
+    
     const userSession = surveySession.get(interaction.user.id);
-    const totalQuestions = userSession["questionList"].length;
+    const totalQuestions = userSession['questionList'].length;
 
-    const currentIndex = userSession["currentIndex"];
-    const currentQuestion = userSession["questionList"][currentIndex];
+    const currentIndex = userSession['currentIndex'];
+    const currentQuestion = userSession['questionList'][currentIndex];
 
-    const id = currentQuestion["id"];
-    const question = currentQuestion["question"];
-    const answerTypeId = currentQuestion["answerTypeId"];
+    const id = currentQuestion['id'];
+    const question = currentQuestion['question'];
+    const answerTypeId = currentQuestion['answerTypeId'];
     
     const components = await buildReactionRow(answerTypeId);
     components.push(await buildNavigationRow(currentIndex));
 
-    interaction.editReply({
+    const channel = interaction.user.createDM();
+    channel.send({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
         components: components
     });
@@ -182,7 +154,7 @@ async function buildReactionRow(answerTypeId) {
         if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
             // Can only have 5 rows in one message
             if (rows.length === 5) {
-                throw error("Cannot have more than 5 rows in one message.");
+                throw error('Cannot have more than 5 rows in one message.');
             } else if (currentRow.components.length > 0) {
                 rows.push(currentRow);
                 currentRow = new ActionRowBuilder();
@@ -197,21 +169,21 @@ async function buildNavigationRow(currentIndex) {
     return new ActionRowBuilder()
             .addComponents(
                 new ButtonBuilder()
-                    .setCustomId("back")
-                    .setLabel("Go back")
+                    .setCustomId('back')
+                    .setLabel('Go back')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0),
                 new ButtonBuilder()
-                    .setCustomId("restart")
-                    .setLabel("Restart")
+                    .setCustomId('restart')
+                    .setLabel('Restart')
                     .setStyle(ButtonStyle.Danger)
             );
 }
 
 async function sendNewSurvey(user) {
     let surveyButton = new ButtonBuilder()
-        .setCustomId("start_survey")
-        .setLabel("Start the survey")
+        .setCustomId('start_survey')
+        .setLabel('Start the survey')
         .setStyle(ButtonStyle.Primary);
     let row = new ActionRowBuilder()
         .addComponents(surveyButton);
@@ -220,9 +192,9 @@ async function sendNewSurvey(user) {
 
 async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    if (typeName['type_name'] === "1-7") {
+    if (typeName['type_name'] === '1-7') {
         return ['1', '2','3','4','5','6','7'];
-    } else if (typeName['type_name'] === "true/false") {
+    } else if (typeName['type_name'] === 'true/false') {
             return ['true', 'false'];
     }
     else return [];
@@ -230,23 +202,23 @@ async function getReactionsForAnswerType(answerTypeId) {
 
 async function getAnswerFromEmoji(emoji) {
     if (emoji === '👍') {
-        return "true";
+        return 'true';
     } else if (emoji === '👎') {
-        return "false";
+        return 'false';
     } else if (emoji === '1️⃣') {
-        return "1";
+        return '1';
     } else if (emoji === '2️⃣') {
-        return "2";
+        return '2';
     } else if (emoji === '3️⃣') {
-        return "3";
+        return '3';
     } else if (emoji === '4️⃣') {
-        return "4";
+        return '4';
     } else if (emoji === '5️⃣') {
-        return "5";
+        return '5';
     } else if (emoji === '6️⃣') {
-        return "6";
+        return '6';
     } else if (emoji === '7️⃣') {
-        return "7";
+        return '7';
     } else {
         return null;
     }
@@ -270,7 +242,7 @@ async function getAnswerFromEmoji(emoji) {
 // 		if ('data' in command && 'execute' in command) {
 // 			client.commands.set(command.data.name, command);
 // 		} else {
-// 			console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+// 			console.log(`[WARNING] The command at ${filePath} is missing a required 'data' or 'execute' property.`);
 // 		}
 // 	}
 // }
