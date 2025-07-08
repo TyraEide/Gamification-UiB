@@ -55,9 +55,9 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
             await interaction.deferReply();
-            await deleteMessage(interaction);
+            await deleteMessage(interaction.user, interaction.message.id);
 
-            await randomizeQuestionOrder(interaction.user, interaction.message.id);
+            await randomizeQuestionOrder(interaction.user.id);
             await sendQuestion(interaction);
 
         } catch  (error) {
