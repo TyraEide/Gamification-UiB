@@ -158,8 +158,6 @@ async function sendNewQuestion(interaction) {
             content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
             components: components
         });
-
-        userSession["currentIndex"]++;
     }
     await deleteMessage(interaction.user, interaction.message.id);
 
