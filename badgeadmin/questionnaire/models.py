@@ -21,3 +21,6 @@ class Answer(models.Model):
     answer = models.CharField(max_length=2000)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     timestamp = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.student}_{self.question}_{self.timestamp}"
