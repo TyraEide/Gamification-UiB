@@ -123,10 +123,10 @@ async function randomizeQuestionOrder(userId) {
 async function getAllQuestions() {
     return fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
         .then(questions => {
-            return questions.map(q => [{
+            return questions.map(q => ({
                 id: q['id'],
                 question: q['question_description'], 
-                answerTypeId: q['answer_type_id']}])});
+                answerTypeId: q['answer_type_id']}))});
 }
 
 // Souce: https://bost.ocks.org/mike/shuffle/
