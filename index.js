@@ -55,8 +55,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
             await interaction.deferReply();
-            console.log(interaction.message.id);
-            console.log(await interaction.user.createDM())
+            await deleteMessage(interaction);
 
             await randomizeQuestionOrder(interaction.user.id);
             await sendQuestion(interaction);
@@ -111,6 +110,11 @@ client.on('interactionCreate', async interaction => {
     }
 }
 );
+
+async function deleteMessage(interaction) {
+    const channel = interaction.user.createDm();
+    await channel.messages.delete(interaction.message.id);
+}
 
 async function randomizeQuestionOrder(userId) {
     return getAllQuestions()
