@@ -135,7 +135,7 @@ async function sendNewQuestion(interaction) {
         components: components
     });
 
-    currentIndex++;
+    userSession["currentIndex"]++;
     await deleteMessage(interaction.user, interaction.message.id);
 
 }
