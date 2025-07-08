@@ -141,7 +141,7 @@ async function shuffleArray(array) {
 
 async function sendQuestion(interaction) {
     const userSession = surveySession.get(interaction.user.id);
-    const totalQuestions = userSession.length;
+    const totalQuestions = userSession["questionList"].length;
 
     const currentIndex = userSession["currentIndex"];
     const currentQuestion = userSession["questionList"][currentIndex];
@@ -176,10 +176,11 @@ async function buildReactionRow(answerTypeId) {
         if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
             // Can only have 5 rows in one message
             if (rows.length === 5) {
-                throw error("Cannot have more than 5 rows in one message.")
+                throw error("Cannot have more than 5 rows in one message.");
             } else if (currentRow.components.length > 0) {
                 rows.push(currentRow);
                 currentRow = new ActionRowBuilder();
+                console.log(currentRow);
             }
         }
     });
