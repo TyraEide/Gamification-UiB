@@ -151,7 +151,7 @@ async function sendQuestion(interaction) {
     const answerTypeId = currentQuestion["answerTypeId"];
     
     const components = await buildReactionRow(answerTypeId);
-    components.push(buildNavigationRow(currentIndex));
+    components.push(await buildNavigationRow(currentIndex));
 
     interaction.editReply({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
@@ -180,7 +180,6 @@ async function buildReactionRow(answerTypeId) {
             } else if (currentRow.components.length > 0) {
                 rows.push(currentRow);
                 currentRow = new ActionRowBuilder();
-                console.log(currentRow);
             }
         }
     });
