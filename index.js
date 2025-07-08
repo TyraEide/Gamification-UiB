@@ -119,7 +119,7 @@ async function getAllQuestions() {
             return questions.map(q => [
                 q['id'], 
                 q['question_description'], 
-                q['answer_type']['type_name']])});
+                q['answer_type_id']])});
 }
 
 // Souce: https://bost.ocks.org/mike/shuffle/
