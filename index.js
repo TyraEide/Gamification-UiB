@@ -57,7 +57,7 @@ client.on('interactionCreate', async interaction => {
             await interaction.deferReply();
 
             await randomizeQuestionOrder(interaction.user.id);
-            await sendQuestion(interaction.user.id);
+            await sendQuestion(interaction);
 
         } catch  (error) {
             console.log("Error starting the survey:", error);
@@ -139,8 +139,8 @@ async function shuffleArray(array) {
     return array
 }
 
-async function sendQuestion(userId) {
-    const userSession = surveySession.get(userId);
+async function sendQuestion(interaction) {
+    const userSession = surveySession.get(interaction.user.id);
     const totalQuestions = userSession.length;
 
     const currentIndex = userSession["currentIndex"];
@@ -153,8 +153,7 @@ async function sendQuestion(userId) {
     const components = buildReactionRow(answerTypeId)
         .then(rows => rows.push(buildNavigationRow(currentIndex)));
 
-    const channel = userId.createDM();
-    channel.send({
+    interaction.editReply({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
         components: components
     });
