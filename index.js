@@ -55,7 +55,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
             await interaction.deferUpdate();
-            await randomizeQuestionOrder(interaction.user.id);
+            await initializeUserSession(interaction.user.id);
             await sendNewQuestion(interaction);
 
         } catch  (error) {
@@ -98,7 +98,7 @@ async function replyErrorMessage(interaction, error) {
     }
 }
 
-async function randomizeQuestionOrder(userId) {
+async function initializeUserSession(userId) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
         .then(q => surveySession.set(userId, {
@@ -131,7 +131,7 @@ async function updateSurveyProgress(delta, user) {
     const userSession = surveySession.get(user.id);
     const currentIndex = userSession['currentIndex'];
     const totalQuestions = userSession['questionList'].length
-    
+
     if (currentIndex + delta < 0 || currentIndex + delta > totalQuestions) {
         throw error(`Index ${currentIndex + delta} not in range for survey question list.`)
     }
@@ -163,10 +163,7 @@ async function sendNewQuestion(interaction) {
         });
     }
     await deleteMessage(interaction.user, interaction.message.id);
-
 }
-
-
 
 async function deleteMessage(user, messageId) {
     const channel = await user.createDM();
@@ -210,21 +207,21 @@ async function buildNavigationRow(currentIndex) {
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0),
                 new ButtonBuilder()
-                    .setCustomId('restart')
+                    .setCustomId('start_survey')
                     .setLabel('Restart')
                     .setStyle(ButtonStyle.Danger)
             );
 }
 
-async function sendNewSurvey(user) {
-    let surveyButton = new ButtonBuilder()
-        .setCustomId('start_survey')
-        .setLabel('Start the survey')
-        .setStyle(ButtonStyle.Primary);
-    let row = new ActionRowBuilder()
-        .addComponents(surveyButton);
-    await user.createDM({components: [row]});
-}
+// async function restartSurvey(user) {
+//     let surveyButton = new ButtonBuilder()
+//         .setCustomId('start_survey')
+//         .setLabel('Start the survey')
+//         .setStyle(ButtonStyle.Primary);
+//     let row = new ActionRowBuilder()
+//         .addComponents(surveyButton);
+//     await user.createDM({components: [row]});
+// }
 
 async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
