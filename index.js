@@ -54,7 +54,7 @@ const questionOrder = new Map();
 client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
-            interaction.deferReply();
+            await interaction.deferReply();
 
             await randomizeQuestionOrder(interaction.user.id);
             await interaction.editReply("Successfully randomized question order!")
