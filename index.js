@@ -146,7 +146,7 @@ async function writeAnswersToDatabase(userId) {
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
-    await answers.forEach(async (key, value) => {
+    await answers.forEach(async (value, key) => {
         await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, student_id, registrationTime]);
     });
 }
