@@ -112,7 +112,7 @@ client.on('interactionCreate', async interaction => {
 );
 
 async function deleteMessage(interaction) {
-    const channel = interaction.user.createDm();
+    const channel = await interaction.user.createDm();
     await channel.messages.delete(interaction.message.id);
 }
 
