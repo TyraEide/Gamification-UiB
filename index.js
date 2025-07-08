@@ -57,7 +57,7 @@ client.on('interactionCreate', async interaction => {
             await interaction.deferReply();
             await deleteMessage(interaction);
 
-            await randomizeQuestionOrder(interaction.user.id);
+            await randomizeQuestionOrder(interaction.user.id, interaction.message.id);
             await sendQuestion(interaction);
 
         } catch  (error) {
@@ -112,7 +112,7 @@ client.on('interactionCreate', async interaction => {
 );
 
 async function deleteMessage(user, messageId) {
-    const channel = await user.createDm();
+    const channel = await user.createDM();
     await channel.messages.delete(messageId);
 }
 
