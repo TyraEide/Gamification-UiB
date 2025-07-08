@@ -56,7 +56,7 @@ client.on('interactionCreate', async interaction => {
         try {
             await interaction.deferReply();
             console.log(interaction.message.id);
-            console.log(interaction.user.createDM())
+            console.log(await interaction.user.createDM())
 
             await randomizeQuestionOrder(interaction.user.id);
             await sendQuestion(interaction);
