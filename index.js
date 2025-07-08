@@ -177,7 +177,7 @@ async function buildReactionRow(answerTypeId) {
             // Can only have 5 rows in one message
             if (rows.length === 5) {
                 throw error("Cannot have more than 5 rows in one message.")
-            } else {
+            } else if (currentRow.components.length > 0) {
                 rows.push(currentRow);
                 currentRow = new ActionRowBuilder();
             }
