@@ -52,39 +52,21 @@ client.on(Events.MessageCreate, async message => {
 const surveySession = new Map();
 
 client.on('interactionCreate', async interaction => {
-    if (interaction.customId === 'start_survey') {
-        try {
-            await interaction.deferUpdate();
-            await initializeUserSession(interaction.user.id);
-            await sendNewQuestion(interaction);
+    try {
+        await interaction.deferUpdate();
 
-        } catch  (error) {
-            replyErrorMessage(interaction, error);
+        if (interaction.customId === 'start_survey') {
+            await startSurvey(interaction);
+        } else if (interaction.customId.includes('answer')) {
+            await registerAnswer(interaction);
+        } else if (interaction.customId === 'back') {
+            await goBack(interaction);
         }
-    }
 
-    if (interaction.customId.includes('answer')) {
-        try {
-            await interaction.deferUpdate();
-            await temporarilyStoreAnswers(interaction);
-            await updateSurveyProgress(1, interaction.user);
-            await sendNewQuestion(interaction);
-        } catch (error) {
-            replyErrorMessage(interaction, error);
-        }
+    } catch (error) {
+        await replyErrorMessage(interaction, error)
     }
-
-    if (interaction.customId === 'back') {
-        try { 
-            await interaction.deferUpdate()
-            await updateSurveyProgress(-1, interaction.user)
-            await sendNewQuestion(interaction);
-        } catch (error) {
-            replyErrorMessage(interaction, error);
-        }
-    }
-}
-);
+});
 
 async function replyErrorMessage(interaction, error) {
     console.log('Error during the survey:', error);
@@ -99,6 +81,22 @@ async function replyErrorMessage(interaction, error) {
             components: []
         });
     }
+}
+
+async function startSurvey(interaction) {
+    await initializeUserSession(interaction.user.id);
+    await sendNewQuestion(interaction.user, interaction.messageId);
+}
+
+async function registerAnswer(interaction) {
+    await temporarilyStoreAnswers(interaction.user.id, interaction.customId);
+    await updateSurveyProgress(1, interaction.user.id);
+    await sendNewQuestion(interaction.user, interaction.messageId);
+}
+
+async function goBack(interaction) {
+    await updateSurveyProgress(-1, interaction.user.id)
+    await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
 async function initializeUserSession(userId) {
@@ -130,10 +128,10 @@ async function shuffleArray(array) {
     return array
 }
 
-async function temporarilyStoreAnswers(interaction) {
-    const answer = interaction.customId.split("_")[1]
+async function temporarilyStoreAnswers(userId, customId) {
+    const answer = customId.split("_")[1]
 
-    const userSession = surveySession.get(interaction.user.id);
+    const userSession = surveySession.get(userId);
     const currentIndex = userSession['currentIndex'];
     const answers = userSession['answers'];
     const currentQuestionId = userSession['questionList'][currentIndex]['id'];
@@ -141,11 +139,11 @@ async function temporarilyStoreAnswers(interaction) {
     answers.set(currentQuestionId, answer);
 }
 
-async function writeAnswersToDatabase(interaction) {
-    const userSession = surveySession.get(interaction.user.id);
+async function writeAnswersToDatabase(userId) {
+    const userSession = surveySession.get(userId);
     const answers = userSession['answers'];
 
-    const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
     await answers.forEach(async (key, value) => {
@@ -153,25 +151,29 @@ async function writeAnswersToDatabase(interaction) {
     });
 }
 
-async function updateSurveyProgress(delta, user) {
-    const userSession = surveySession.get(user.id);
+async function updateSurveyProgress(delta, userId) {
+    const userSession = surveySession.get(userId);
     const currentIndex = userSession['currentIndex'];
     const totalQuestions = userSession['questionList'].length
 
-    if (currentIndex + delta < 0 || currentIndex + delta > totalQuestions) {
-        throw new Error(`Index ${currentIndex + delta} not in range for survey question list.`)
+    if (currentIndex + delta < 0) {
+        userSession['currentIndex'] = 0;
+    } else if (currentIndex + delta > totalQuestions) {
+        userSession['currentIndex'] = totalQuestions;
+    } else {
+        userSession['currentIndex'] += delta
     }
-    userSession['currentIndex'] += delta;
+
 }
 
-async function sendNewQuestion(interaction) {
-    const userSession = surveySession.get(interaction.user.id);
+async function sendNewQuestion(user, messageId) {
+    const userSession = surveySession.get(user.id);
     const totalQuestions = userSession['questionList'].length;
     const currentIndex = userSession['currentIndex'];
 
     if (currentIndex >= totalQuestions) {
-        await writeAnswersToDatabase(interaction);
-        interaction.user.send({
+        await writeAnswersToDatabase(user.id);
+        user.send({
             content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
         });
         
@@ -183,12 +185,12 @@ async function sendNewQuestion(interaction) {
         const components = await buildReactionRow(answerTypeId);
         components.push(await buildNavigationRow(currentIndex));
 
-        interaction.user.send({
+        user.send({
             content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
             components: components
         });
     }
-    await deleteMessage(interaction.user, interaction.message.id);
+    await deleteMessage(user, messageId);
 }
 
 async function deleteMessage(user, messageId) {
