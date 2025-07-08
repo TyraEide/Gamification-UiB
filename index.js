@@ -150,12 +150,14 @@ async function sendQuestion(userId) {
     const question = currentQuestion["question"];
     const answerTypeId = currentQuestion["answerTypeId"];
     
-    buildReactionRow(answerTypeId)
-        .then(rows => rows.push(buildNavigationRow(currentIndex)))
-        .then(rows => interaction.editReply({
+    const components = buildReactionRow(answerTypeId)
+        .then(rows => rows.push(buildNavigationRow(currentIndex)));
+
+    const channel = userId.createDM();
+    channel.send({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
-        components: rows
-    }));
+        components: components
+    });
 }
 
 async function buildReactionRow(answerTypeId) {
