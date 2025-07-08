@@ -241,10 +241,10 @@ async function buildNavigationRow(currentIndex) {
 }
 
 async function getReactionsForAnswerType(answerTypeId) {
-    const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    if (typeName['type_name'] === '1-7') {
+    const {typeName} = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    if (typeName === '1-7') {
         return ['1', '2','3','4','5','6','7'];
-    } else if (typeName['type_name'] === 'true/false') {
+    } else if (typeName === 'true/false') {
             return ['true', 'false'];
     }
     else return [];
