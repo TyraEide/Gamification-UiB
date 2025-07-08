@@ -54,7 +54,7 @@ const surveySession = new Map();
 client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
         try {
-            await interaction.deferReply();
+            await interaction.noReply();
             await randomizeQuestionOrder(interaction.user.id);
             await sendNewQuestion(interaction);
 
