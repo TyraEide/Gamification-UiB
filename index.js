@@ -145,12 +145,11 @@ async function writeAnswersToDatabase(interaction) {
     const userSession = surveySession.get(interaction.user.id);
     const answers = userSession['answers'];
 
-    const {studentId} = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
-    console.log(studentId);
-    const registrationTime = moment.utc().toString();
+    const { studnet_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    const registrationTime = moment.utc().toISOString();
 
     await answers.forEach(async (key, value) => {
-        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, studentId, registrationTime]);
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, student_id, registrationTime]);
     });
 }
 
@@ -241,10 +240,10 @@ async function buildNavigationRow(currentIndex) {
 }
 
 async function getReactionsForAnswerType(answerTypeId) {
-    const {typeName} = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    if (typeName === '1-7') {
+    const { type_name } = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    if (type_name === '1-7') {
         return ['1', '2','3','4','5','6','7'];
-    } else if (typeName === 'true/false') {
+    } else if (type_name === 'true/false') {
             return ['true', 'false'];
     }
     else return [];
