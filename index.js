@@ -116,9 +116,7 @@ async function shuffleArray(array) {
     return array
 }
 
-async function sendNewQuestion(interaction) {
-    await deleteMessage(interaction.user, interaction.message.id);
-    
+async function sendNewQuestion(interaction) {    
     const userSession = surveySession.get(interaction.user.id);
     const totalQuestions = userSession['questionList'].length;
 
@@ -138,6 +136,8 @@ async function sendNewQuestion(interaction) {
     });
 
     currentIndex++;
+    await deleteMessage(interaction.user, interaction.message.id);
+
 }
 
 async function deleteMessage(user, messageId) {
