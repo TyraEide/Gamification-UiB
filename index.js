@@ -116,29 +116,37 @@ async function shuffleArray(array) {
     return array
 }
 
-async function sendNewQuestion(interaction) {    
+async function sendNewQuestion(interaction) {
     const userSession = surveySession.get(interaction.user.id);
     const totalQuestions = userSession['questionList'].length;
-
     const currentIndex = userSession['currentIndex'];
-    const currentQuestion = userSession['questionList'][currentIndex];
 
-    const id = currentQuestion['id'];
-    const question = currentQuestion['question'];
-    const answerTypeId = currentQuestion['answerTypeId'];
-    
-    const components = await buildReactionRow(answerTypeId);
-    components.push(await buildNavigationRow(currentIndex));
+    if (currentIndex >= totalQuestions) {
+        interaction.user.send({
+            content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
+        });
+    } else {
+        const currentQuestion = userSession['questionList'][currentIndex];
 
-    interaction.user.send({
-        content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
-        components: components
-    });
+        const id = currentQuestion['id'];
+        const question = currentQuestion['question'];
+        const answerTypeId = currentQuestion['answerTypeId'];
+        
+        const components = await buildReactionRow(answerTypeId);
+        components.push(await buildNavigationRow(currentIndex));
 
-    userSession["currentIndex"]++;
+        interaction.user.send({
+            content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
+            components: components
+        });
+
+        userSession["currentIndex"]++;
+    }
     await deleteMessage(interaction.user, interaction.message.id);
 
 }
+
+
 
 async function deleteMessage(user, messageId) {
     const channel = await user.createDM();
