@@ -59,26 +59,32 @@ client.on('interactionCreate', async interaction => {
             await sendNewQuestion(interaction);
 
         } catch  (error) {
-            console.log('Error starting the survey:', error);
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({
-                    content: 'An error occurred while starting the survey. Please try again later.'
-                });
-            } else {
-                await interaction.reply({
-                    content: 'An error occurred while starting the survey. Please try again later.'
-                });
-            }
+            replyErrorMessage(interaction);
         }
     }
 
-    // if (interaction.customId.includes('answer')) {
-    //     try {
-    //         await interaction.deferReply();
-    //     }
-    // }
+    if (interaction.customId.includes('answer')) {
+        try {
+            await interaction.deferUpdate();
+        } catch (error) {
+            replyErrorMessage(interaction);
+        }
+    }
 }
 );
+
+async function replyErrorMessage(interaction) {
+    console.log('Error starting the survey:', error);
+    if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({
+            content: 'An error occurred while starting the survey. Please try again later.'
+        });
+    } else {
+        await interaction.reply({
+            content: 'An error occurred while starting the survey. Please try again later.'
+        });
+    }
+}
 
 async function randomizeQuestionOrder(userId) {
     return getAllQuestions()
