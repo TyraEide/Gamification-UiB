@@ -149,7 +149,7 @@ async function writeAnswersToDatabase(interaction) {
     const registrationTime = moment.utc();
 
     await answers.forEach(async (key, value) => {
-        await execute(db, 'INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)', [key, value, student, registrationTime]);
+        await execute(db, 'INSERT INTO questionnaire_answer (question, answer, student, timestamp) VALUES (?, ?, ?, ?)', [key, value, student, registrationTime]);
     });
 }
 
