@@ -111,9 +111,9 @@ client.on('interactionCreate', async interaction => {
 }
 );
 
-async function deleteMessage(interaction) {
-    const channel = await interaction.user.createDm();
-    await channel.messages.delete(interaction.message.id);
+async function deleteMessage(user, messageId) {
+    const channel = await user.createDm();
+    await channel.messages.delete(messageId);
 }
 
 async function randomizeQuestionOrder(userId) {
