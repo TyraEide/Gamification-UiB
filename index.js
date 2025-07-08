@@ -71,6 +71,17 @@ client.on('interactionCreate', async interaction => {
             replyErrorMessage(interaction, error);
         }
     }
+
+    if (interaction.customId === 'back') {
+        try { 
+            await interaction.deferUpdate()
+            const userSession = surveySession.get(interaction.user.id);
+            userSession['currentIndex']--;
+            await sendNewQuestion(interaction);
+        } catch (error) {
+            replyErrorMessage(interaction, error);
+        }
+    }
 }
 );
 
