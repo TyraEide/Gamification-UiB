@@ -80,11 +80,6 @@ client.on('interactionCreate', async interaction => {
 }
 );
 
-async function deleteMessage(user, messageId) {
-    const channel = await user.createDM();
-    await channel.messages.delete(messageId);
-}
-
 async function randomizeQuestionOrder(userId) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
@@ -130,11 +125,15 @@ async function sendNewQuestion(interaction) {
     const components = await buildReactionRow(answerTypeId);
     components.push(await buildNavigationRow(currentIndex));
 
-    const channel = interaction.user.createDM();
-    channel.send({
+    interaction.user.send({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
         components: components
     });
+}
+
+async function deleteMessage(user, messageId) {
+    const channel = await user.createDM();
+    await channel.messages.delete(messageId);
 }
 
 async function buildReactionRow(answerTypeId) {
