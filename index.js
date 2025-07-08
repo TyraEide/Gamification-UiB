@@ -48,72 +48,89 @@ client.on(Events.MessageCreate, async message => {
 
 } );
 
-//---------------------------------------------- Start survey -------------------------------------------------------------------------------
+//---------------------------------------------- Survey -------------------------------------------------------------------------------
+const questionOrder = new Map();
+
 client.on('interactionCreate', async interaction => {
     if (interaction.customId === 'start_survey') {
-        const questions = await fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false]);
-        const messages = [];
+        try {
+            interaction.deferReply();
 
-        for (let question of questions) {
-            let reactions = await getReactionsForAnswerType(question['answer_type_id']);
+            await randomizeQuestionOrder(interaction.user.id);
 
-            // Skip question if the answer type is not supported
-            if (reactions.length === 0) {
-                continue;
+        } catch  (error) {
+            console.log("Error starting the survey:", error);
+            if (interaction.deferred || interaction.replied) {
+                await interaction.editReply({
+                    "content": "An error occurred while starting the survey. Please try again later."
+                });
+            } else {
+                await interaction.reply({
+                    "content": "An error occurred while starting the survey. Please try again later."
+                });
             }
+        }
 
-            let channel = await interaction.user.createDM()
-            let message = await channel.send(question['question_description']);
-            for (let reaction of reactions) {
-                    message.react(reaction);
-            }
+        // const messages = [];
 
-            let filter = (reaction, user) => {
-                return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
-            };
+        // for (let question of questions) {
+        //     let reactions = await getReactionsForAnswerType(question['answer_type_id']);
 
-            try {
-                await message.awaitReactions(
-                    {
-                        filter, 
-                        max: 1,
-                        time: 3600000,
-                        errors:['time']
-                    }
-                );
-                messages.push(message);
-            } catch (error) {
-                interaction.reply("You did not fill out the survey in time. Please start the survey over again.");
-                sendNewSurvey(interaction.user);
-            }
+        //     // Skip question if the answer type is not supported
+        //     if (reactions.length === 0) {
+        //         continue;
+        //     }
+
+        //     let channel = await interaction.user.createDM()
+        //     let message = await channel.send(question['question_description']);
+            
+        //     let filter = (reaction, user) => {
+        //         return reactions.includes(reaction.emoji.name) && user.id == interaction.user.id;
+        //     };
 
         //     try {
-        //         await message.awaitReactions(filter, options);
-        //         if (collected.size > 0) {
-        //             let reaction = collected.first();
-        //         }
-
-        //         if (reaction) {
-        //             let answer = await getAnswerFromEmoji(reaction.emoji);
-        //             if (answer) {
-        //                 student = await fetchFirst(db, `SELECT id FROM gamification_student WHERE student_discord_id = ?`, [interaction.user.id])
-        //                 await execute(db, `INSERT INTO questionnaire_answer VALUES (?, ?, ?, ?)`, [question['id'], answer, student, moment.utc()])
-        //             } else {
-        //                 message.reply("Something went wrong. Try to start the survey again.");
-        //                 sendNewSurvey(interaction.user);
+        //         await message.awaitReactions(
+        //             {
+        //                 filter, 
+        //                 max: 1,
+        //                 time: 3600000,
+        //                 errors:['time']
         //             }
-        //         }
+        //         );
+        //         messages.push(message);
         //     } catch (error) {
-        //             if (error.message === 'time') {
-        //                 await message.reply("You did not reply in time. Please start the survey over again.");
-        //                 sendNewSurvey(interaction.user);
-
-        //             }
+        //         interaction.reply("You did not fill out the survey in time. Please start the survey over again.");
+        //         sendNewSurvey(interaction.user);
         //     }
-        }
+        // }
     }
 }
 );
+
+async function randomizeQuestionOrder(user) {
+    return getAllQuestions()
+        .then(q => shuffleArray(q))
+        .then(q => questionOrder.set(user, q));
+}
+
+async function getAllQuestions() {
+    return fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
+        .then(questions => {
+            return questions.map(q => [
+                q['id'], 
+                q['question_description'], 
+                q['answer_type']['type_name']])});
+}
+
+// Souce: https://bost.ocks.org/mike/shuffle/
+async function shuffleArray(array) {
+    let m = array.length;
+    while (m) {
+        let i = Math.floor(Math.random() * m--);
+        [array[m], array[i]] = [array[i], array[m]]
+    }
+    return array
+}
 
 async function sendNewSurvey(user) {
     let surveyButton = new ButtonBuilder()
