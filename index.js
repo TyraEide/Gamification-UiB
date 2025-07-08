@@ -145,11 +145,11 @@ async function sendQuestion(userId) {
 
     const currentIndex = userSession["currentIndex"];
     const currentQuestion = userSession["questionList"][currentIndex];
+    console.log(currentQuestion);
 
     const id = currentQuestion["id"];
     const question = currentQuestion["question"];
     const answerTypeId = currentQuestion["answerTypeId"];
-    console.log(answerTypeId);
     
     buildReactionRow(answerTypeId)
         .then(rows => rows.push(buildNavigationRow(currentIndex)))
