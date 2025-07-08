@@ -89,11 +89,13 @@ async function replyErrorMessage(interaction, error) {
     console.log('Error starting the survey:', error);
     if (interaction.deferred || interaction.replied) {
         await interaction.editReply({
-            content: 'An error occurred while starting the survey. Please try again later.'
+            content: 'An error occurred while starting the survey. Please try again later.',
+            components: []
         });
     } else {
         await interaction.reply({
-            content: 'An error occurred while starting the survey. Please try again later.'
+            content: 'An error occurred while starting the survey. Please try again later.',
+            components: []
         });
     }
 }
