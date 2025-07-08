@@ -57,6 +57,8 @@ client.on('interactionCreate', async interaction => {
             await interaction.deferReply();
 
             await randomizeQuestionOrder(interaction.user.id);
+            await sendQuestion(interaction.user.id);
+
             await interaction.editReply("Successfully randomized question order!")
 
         } catch  (error) {
@@ -72,7 +74,7 @@ client.on('interactionCreate', async interaction => {
             }
         }
 
-
+        
 
         // const messages = [];
 
@@ -110,13 +112,13 @@ client.on('interactionCreate', async interaction => {
 }
 );
 
-async function randomizeQuestionOrder(user) {
+async function randomizeQuestionOrder(userId) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
-        .then(q => questionOrder.set(user, {
-            questionsList: q,
+        .then(q => surveySession.set(userId, {
+            questionList: q,
             currentIndex: 0,
-            answers: new Map(),
+            answers: new Map()
         }));
 }
 
@@ -137,6 +139,11 @@ async function shuffleArray(array) {
         [array[m], array[i]] = [array[i], array[m]]
     }
     return array
+}
+
+async function sendQuestion(userId) {
+    const currentQuestion = surveySession.get(userId)
+    console.log(currentQuestion);
 }
 
 async function sendNewSurvey(user) {
