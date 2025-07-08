@@ -57,7 +57,7 @@ client.on('interactionCreate', async interaction => {
             await interaction.deferReply();
             await deleteMessage(interaction);
 
-            await randomizeQuestionOrder(interaction.user.id, interaction.message.id);
+            await randomizeQuestionOrder(interaction.user, interaction.message.id);
             await sendQuestion(interaction);
 
         } catch  (error) {
