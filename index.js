@@ -213,6 +213,7 @@ async function sendNewSurvey(user) {
 
 async function getReactionsForAnswerType(answerTypeId) {
     const typeName = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    console.log(typeName);
     if (typeName['type_name'] === "1-7") {
         return ['1', '2','3','4','5','6','7'];
     } else if (typeName['type_name'] === "true/false") {
