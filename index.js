@@ -90,12 +90,12 @@ async function replyErrorMessage(interaction, error) {
     console.log('Error starting the survey:', error);
     if (interaction.deferred || interaction.replied) {
         await interaction.editReply({
-            content: 'An error occurred while starting the survey. Please try again later.',
+            content: 'An error occurred during the survey. Please try again later.',
             components: []
         });
     } else {
         await interaction.reply({
-            content: 'An error occurred while starting the survey. Please try again later.',
+            content: 'An error occurred during starting the survey. Please try again later.',
             components: []
         });
     }
@@ -145,7 +145,7 @@ async function writeAnswersToDatabase(interaction) {
     const userSession = surveySession.get(interaction.user.id);
     const answers = userSession['answers'];
 
-    const [studentId] = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
+    const {studentId} = await fetchFirst(db, 'SELECT id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
     console.log(studentId);
     const registrationTime = moment.utc().toString();
 
