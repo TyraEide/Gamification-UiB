@@ -142,7 +142,9 @@ async function shuffleArray(array) {
 }
 
 async function sendQuestion(userId) {
-    const currentQuestion = surveySession.get(userId)
+    const userSession = surveySession.get(userId);
+    const currentIndex = userSession["currentIndex"];
+    const currentQuestion = userSession["questionList"][currentIndex];
     console.log(currentQuestion);
 }
 
