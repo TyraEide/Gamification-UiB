@@ -59,8 +59,6 @@ client.on('interactionCreate', async interaction => {
             await randomizeQuestionOrder(interaction.user.id);
             await sendQuestion(interaction.user.id);
 
-            await interaction.editReply("Successfully randomized question order!")
-
         } catch  (error) {
             console.log("Error starting the survey:", error);
             if (interaction.deferred || interaction.replied) {
@@ -125,10 +123,10 @@ async function randomizeQuestionOrder(userId) {
 async function getAllQuestions() {
     return fetchAll(db, `SELECT * FROM questionnaire_question WHERE excluded = ?`, [false])
         .then(questions => {
-            return questions.map(q => [
-                q['id'], 
-                q['question_description'], 
-                q['answer_type_id']])});
+            return questions.map(q => [{
+                id: q['id'],
+                question: q['question_description'], 
+                answerTypeId: q['answer_type_id']}])});
 }
 
 // Souce: https://bost.ocks.org/mike/shuffle/
@@ -143,9 +141,64 @@ async function shuffleArray(array) {
 
 async function sendQuestion(userId) {
     const userSession = surveySession.get(userId);
+    const totalQuestions = userSession.length;
+
     const currentIndex = userSession["currentIndex"];
     const currentQuestion = userSession["questionList"][currentIndex];
-    console.log(currentQuestion);
+
+    const id = currentQuestion["id"];
+    const question = currentQuestion["question"];
+    const answerTypeId = currentQuestion["answerTypeId"];
+    
+    buildReactionRow(answerTypeId)
+        .then(rows => rows.push(buildNavigationRow(currentIndex)))
+        .then(rows => interaction.editReply({
+        content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
+        components: rows
+    }));
+}
+
+async function buildReactionRow(answerTypeId) {
+    const reactions = await getReactionsForAnswerType(answerTypeId);
+    const rows = [];
+    let currentRow = ActionRowBuilder();
+
+    reactions.forEach((reaction, index) => {
+        let reactionButton = new ButtonBuilder()
+            .setCustomId(`answer_${reaction}`)
+            .setLabel(reaction)
+            .setStyle(ButtonStyle.Primary);
+        
+        currentRow.addComponents(reactionButton);
+
+        // Can only have 5 buttons in one row
+        if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
+            // Can only have 5 rows in one message
+            if (rows.length === 5) {
+                throw error("Cannot have more than 5 rows in one message.")
+            } else {
+                rows.push(currentRow);
+                currentRow = new ActionRowBuilder();
+            }
+        }
+    });
+
+    return rows;
+}
+
+async function buildNavigationRow(currentIndex) {
+    return new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId("back")
+                    .setLabel("Go back")
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(currentIndex === 0),
+                new ButtonBuilder()
+                    .setCustomId("restart")
+                    .setLabel("Restart")
+                    .setStyle(ButtonStyle.Danger)
+            );
 }
 
 async function sendNewSurvey(user) {
