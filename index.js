@@ -149,6 +149,7 @@ async function sendQuestion(userId) {
     const id = currentQuestion["id"];
     const question = currentQuestion["question"];
     const answerTypeId = currentQuestion["answerTypeId"];
+    console.log(answerTypeId);
     
     buildReactionRow(answerTypeId)
         .then(rows => rows.push(buildNavigationRow(currentIndex)))
