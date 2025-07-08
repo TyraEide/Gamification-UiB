@@ -150,8 +150,8 @@ async function sendQuestion(interaction) {
     const question = currentQuestion["question"];
     const answerTypeId = currentQuestion["answerTypeId"];
     
-    const components = buildReactionRow(answerTypeId)
-        .then(rows => rows.push(buildNavigationRow(currentIndex)));
+    const components = await buildReactionRow(answerTypeId);
+    components.push(buildNavigationRow(currentIndex));
 
     interaction.editReply({
         content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
