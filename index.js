@@ -114,7 +114,7 @@ async function getAllQuestions() {
         .then(questions => {
             return questions.map(q => ({
                 id: q['id'],
-                question: q['question_description'], 
+                question: q['question_description'],
                 answerTypeId: q['answer_type_id']}))});
 }
 
