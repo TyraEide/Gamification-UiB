@@ -166,7 +166,8 @@ async function updateSurveyProgress(delta, userId) {
 
 async function sendNewQuestion(user, messageId) {
     const { questionList, currentIndex, session } = await getUserSession(user.id);
-    console.log(session);
+    console.log("Unpacked question list:", questionList);
+    console.log("Actual question list:", session?.questionList);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
