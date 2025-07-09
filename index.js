@@ -110,7 +110,7 @@ async function initializeUserSession(userId) {
 }
 
 async function getAllQuestions() {
-    return fetchAll(db, 'SELECT * FROM questionnaire_question WHERE excluded = ?', [false])
+    return fetchAll(db, 'SELECT * FROM questionnaire_question WHERE included = ?', [true])
         .then(questions => {
             return questions.map(q => ({
                 id: q['id'],
