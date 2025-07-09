@@ -1,10 +1,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, Events, GatewayIntentBits } = require('discord.js');
+const { Client, Collection, Events, GatewayIntentBits, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
 const { token } = require('./config.json');
 const { Console } = require('node:console');
 const db = require('./utils/database');
-const { execute, fetchFirst } = require('./utils/sql');
+const { execute, fetchFirst, fetchAll } = require('./utils/sql');
 const moment = require('moment');
 
 const client = new Client({
@@ -13,6 +13,7 @@ const client = new Client({
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent,
 		GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.DirectMessageReactions,
     ]
 });
 
@@ -22,15 +23,21 @@ client.on(Events.MessageCreate, async message => {
         // Only give points for messages over 50 characters
         if (message.content.length >= 50) {
             // Only give points once every half minute
-            let res = await fetchFirst(db, `SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?`, [message.author.id]);
-            let lastMessageTime = res[`last_message_time`];
-            let now = moment.utc();
+            let res = await fetchFirst(db, 'SELECT last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            if (res) {
+                let lastMessageTime = res['last_message_time'];
+                
+                if (lastMessageTime) {
+                    let now = moment.utc();
+                    let diff = now.diff(lastMessageTime, 'seconds');
+                    if(diff < 30) {
+                        return
+                    }
+                }
 
-            let diff = now.diff(lastMessageTime, 'seconds');
-            if(diff > 30) {
                 // Update points and last message point time
                 try {            
-                    updatePoints = `UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?`;
+                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = CURRENT_TIMESTAMP WHERE student_discord_id = ?';
                     await execute(db, updatePoints, [message.author.id]);
                 } catch (error) {
                     console.log(error);
@@ -41,6 +48,203 @@ client.on(Events.MessageCreate, async message => {
 
 } );
 
+//---------------------------------------------- Survey -------------------------------------------------------------------------------
+const surveySession = new Map();
+
+client.on('interactionCreate', async interaction => {
+    try {
+        await interaction.deferUpdate();
+
+        if (interaction.customId === 'start_survey') {
+            await startSurvey(interaction);
+        } else if (interaction.customId.includes('answer')) {
+            await registerAnswer(interaction);
+        } else if (interaction.customId === 'back') {
+            await goBack(interaction);
+        }
+
+    } catch (error) {
+        await replyErrorMessage(interaction, error)
+    }
+});
+
+async function replyErrorMessage(interaction, error) {
+    console.log('Error during the survey:', error);
+    if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({
+            content: 'An error occurred during the survey. Please try again later.',
+            components: []
+        });
+    } else {
+        await interaction.reply({
+            content: 'An error occurred during the survey. Please try again later.',
+            components: []
+        });
+    }
+}
+
+async function startSurvey(interaction) {
+    await initializeUserSession(interaction.user.id);
+    await sendNewQuestion(interaction.user, interaction.message.id);
+}
+
+async function registerAnswer(interaction) {
+    await temporarilyStoreAnswers(interaction.user.id, interaction.customId);
+    await updateSurveyProgress(1, interaction.user.id);
+    await sendNewQuestion(interaction.user, interaction.message.id);
+}
+
+async function goBack(interaction) {
+    await updateSurveyProgress(-1, interaction.user.id)
+    await sendNewQuestion(interaction.user, interaction.message.id);
+}
+
+async function initializeUserSession(userId) {
+    return getAllQuestions()
+        .then(q => shuffleArray(q))
+        .then(q => surveySession.set(userId, {
+            questionList: q,
+            currentIndex: 0,
+            answers: new Map()
+        }));
+}
+
+async function getAllQuestions() {
+    return fetchAll(db, 'SELECT * FROM questionnaire_question WHERE included = ?', [true])
+        .then(questions => {
+            return questions.map(q => ({
+                id: q['id'],
+                question: q['question_description'], 
+                answerTypeId: q['answer_type_id']}))});
+}
+
+// Souce: https://bost.ocks.org/mike/shuffle/
+async function shuffleArray(array) {
+    let m = array.length;
+    while (m) {
+        let i = Math.floor(Math.random() * m--);
+        [array[m], array[i]] = [array[i], array[m]]
+    }
+    return array
+}
+
+async function getUserSession(userId) {
+    const session = surveySession.get(userId);
+    return {
+        questionList: session.questionList,
+        currentIndex: session.currentIndex,
+        answers: session.answers,
+        session
+    }
+}
+
+async function temporarilyStoreAnswers(userId, customId) {
+    const answer = customId.split("_")[1]
+    const { questionList, currentIndex, answers } = await getUserSession(userId);
+    const currentQuestionId = questionList[currentIndex]['id'];
+
+    answers.set(currentQuestionId, answer);
+}
+
+async function writeAnswersToDatabase(userId) {
+    const { answers } = await getUserSession(userId);
+    const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
+    const registrationTime = moment.utc().toISOString();
+
+    for (const [questionId, answer] of answers.entries()) {
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, registrationTime]);
+    }
+}
+
+async function updateSurveyProgress(delta, userId) {
+    const { questionList, currentIndex, session } = await getUserSession(userId);
+    const newIndex = currentIndex + delta;
+
+    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
+
+}
+
+async function sendNewQuestion(user, messageId) {
+    const { questionList, currentIndex } = await getUserSession(user.id);
+    const totalQuestions = questionList.length;
+
+    if (currentIndex >= totalQuestions) {
+        await writeAnswersToDatabase(user.id);
+        user.send({
+            content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
+        });
+        
+    } else {
+        const currentQuestion = questionList[currentIndex];
+        
+        const components = await buildReactionRow(currentQuestion.answerTypeId);
+        components.push(await buildNavigationRow(currentIndex));
+
+        await user.send({
+            content: `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
+            components: components
+        });
+    }
+    await deleteMessage(user, messageId);
+}
+
+async function deleteMessage(user, messageId) {
+    const channel = await user.createDM();
+    await channel.messages.delete(messageId);
+}
+
+async function buildReactionRow(answerTypeId) {
+    const reactions = await getReactionsForAnswerType(answerTypeId);
+    const rows = [];
+    let currentRow = new ActionRowBuilder();
+
+    reactions.forEach((reaction, index) => {
+        let reactionButton = new ButtonBuilder()
+            .setCustomId(`answer_${reaction}`)
+            .setLabel(reaction)
+            .setStyle(ButtonStyle.Primary);
+        
+        currentRow.addComponents(reactionButton);
+
+        // Can only have 5 buttons in one row
+        if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
+            // Can only have 5 rows in one message
+            if (rows.length === 5) {
+                throw new Error('Cannot have more than 5 rows in one message.');
+            } else if (currentRow.components.length > 0) {
+                rows.push(currentRow);
+                currentRow = new ActionRowBuilder();
+            }
+        }
+    });
+
+    return rows;
+}
+
+async function buildNavigationRow(currentIndex) {
+    return new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId('back')
+                    .setLabel('Go back')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(currentIndex === 0),
+                new ButtonBuilder()
+                    .setCustomId('start_survey')
+                    .setLabel('Restart')
+                    .setStyle(ButtonStyle.Danger)
+            );
+}
+
+async function getReactionsForAnswerType(answerTypeId) {
+    const { type_name } = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    if (type_name === '1-7') {
+        return ['1', '2','3','4','5','6','7'];
+    } else if (type_name === 'true/false') {
+            return ['true', 'false'];
+    }
+    else return [];
+}
 
 //---------------------------------------------- Initialize commands -------------------------------------------------------------------------------
 // client.commands = new Collection();
@@ -59,7 +263,7 @@ client.on(Events.MessageCreate, async message => {
 // 		if ('data' in command && 'execute' in command) {
 // 			client.commands.set(command.data.name, command);
 // 		} else {
-// 			console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+// 			console.log(`[WARNING] The command at ${filePath} is missing a required 'data' or 'execute' property.`);
 // 		}
 // 	}
 // }
