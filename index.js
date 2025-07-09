@@ -177,7 +177,7 @@ async function sendNewQuestion(user, messageId) {
     } else {
         const currentQuestion = questionList[currentIndex];
         
-        const components = await buildReactionRow(answerTypeId);
+        const components = await buildReactionRow(currentQuestion.answerTypeId);
         components.push(await buildNavigationRow(currentIndex));
 
         await user.send({
