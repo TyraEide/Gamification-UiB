@@ -165,7 +165,7 @@ async function updateSurveyProgress(delta, userId) {
 }
 
 async function sendNewQuestion(user, messageId) {
-    const { questionList, currentIndex, session } = await getUserSession(user.id);
+    const { questionList, currentIndex } = await getUserSession(user.id);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
@@ -183,7 +183,7 @@ async function sendNewQuestion(user, messageId) {
         ];
 
         await user.send({
-            content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
+            content: `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
             components: components
         });
     }
