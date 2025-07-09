@@ -4,6 +4,7 @@ from gamification.models import Student
 # Create your models here.
 class AnswerType(models.Model):
     type_name = models.CharField(max_length=200, unique=True)
+    type_alternatives = models.CharField(max_length=100, unique=True)
 
     def __str__(self):
         return self.type_name
