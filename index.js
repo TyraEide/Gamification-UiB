@@ -128,48 +128,45 @@ async function shuffleArray(array) {
     return array
 }
 
+async function getUserSession(userId) {
+    const session = surveySession.get(userId);
+    return {
+        questionsList: session.questionList,
+        currentIndex: session.currentIndex,
+        answers: session.answers,
+        session
+    }
+}
+
 async function temporarilyStoreAnswers(userId, customId) {
     const answer = customId.split("_")[1]
-
-    const userSession = surveySession.get(userId);
-    const currentIndex = userSession['currentIndex'];
-    const answers = userSession['answers'];
-    const currentQuestionId = userSession['questionList'][currentIndex]['id'];
+    const { questionList, currentIndex, answers } = getUserSession(userId);
+    const currentQuestionId = questionList[currentIndex]['id'];
 
     answers.set(currentQuestionId, answer);
 }
 
 async function writeAnswersToDatabase(userId) {
-    const userSession = surveySession.get(userId);
-    const answers = userSession['answers'];
-
+    const { answers } = getUserSession(userId);
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
-    await answers.forEach(async (value, key) => {
-        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [key, value, student_id, registrationTime]);
-    });
+    for (const [questionId, answer] of answers.entries()) {
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, registrationTime]);
+    }
 }
 
 async function updateSurveyProgress(delta, userId) {
-    const userSession = surveySession.get(userId);
-    const currentIndex = userSession['currentIndex'];
-    const totalQuestions = userSession['questionList'].length
+    const { questionList, currentIndex } = getUserSession(userId);
+    const newIndex = currentIndex + delta;
 
-    if (currentIndex + delta < 0) {
-        userSession['currentIndex'] = 0;
-    } else if (currentIndex + delta > totalQuestions) {
-        userSession['currentIndex'] = totalQuestions;
-    } else {
-        userSession['currentIndex'] += delta
-    }
+    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
 
 }
 
 async function sendNewQuestion(user, messageId) {
-    const userSession = surveySession.get(user.id);
-    const totalQuestions = userSession['questionList'].length;
-    const currentIndex = userSession['currentIndex'];
+    const { questionList, currentIndex } = getUserSession(user.id);
+    const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
         await writeAnswersToDatabase(user.id);
@@ -178,14 +175,14 @@ async function sendNewQuestion(user, messageId) {
         });
         
     } else {
-        const currentQuestion = userSession['questionList'][currentIndex];
-        const question = currentQuestion['question'];
-        const answerTypeId = currentQuestion['answerTypeId'];
+        const currentQuestion = questionList[currentIndex];
         
-        const components = await buildReactionRow(answerTypeId);
-        components.push(await buildNavigationRow(currentIndex));
+        const components = [
+            (await buildReactionRow(currentQuestion.answerTypeId)),
+            (await buildNavigationRow(currentIndex))
+        ];
 
-        user.send({
+        await user.send({
             content: `Question ${currentIndex + 1} of ${totalQuestions}: ${question}`,
             components: components
         });
