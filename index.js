@@ -140,14 +140,14 @@ async function getUserSession(userId) {
 
 async function temporarilyStoreAnswers(userId, customId) {
     const answer = customId.split("_")[1]
-    const { questionList, currentIndex, answers } = getUserSession(userId);
+    const { questionList, currentIndex, answers } = await getUserSession(userId);
     const currentQuestionId = questionList[currentIndex]['id'];
 
     answers.set(currentQuestionId, answer);
 }
 
 async function writeAnswersToDatabase(userId) {
-    const { answers } = getUserSession(userId);
+    const { answers } = await getUserSession(userId);
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
@@ -157,7 +157,7 @@ async function writeAnswersToDatabase(userId) {
 }
 
 async function updateSurveyProgress(delta, userId) {
-    const { questionList, currentIndex } = getUserSession(userId);
+    const { questionList, currentIndex } = await getUserSession(userId);
     const newIndex = currentIndex + delta;
 
     session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
@@ -165,7 +165,7 @@ async function updateSurveyProgress(delta, userId) {
 }
 
 async function sendNewQuestion(user, messageId) {
-    const { questionList, currentIndex } = getUserSession(user.id);
+    const { questionList, currentIndex } = await getUserSession(user.id);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
