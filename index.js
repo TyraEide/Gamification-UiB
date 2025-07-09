@@ -157,7 +157,7 @@ async function writeAnswersToDatabase(userId) {
 }
 
 async function updateSurveyProgress(delta, userId) {
-    const { questionList, currentIndex } = await getUserSession(userId);
+    const { questionList, currentIndex, session } = await getUserSession(userId);
     const newIndex = currentIndex + delta;
 
     session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
