@@ -130,6 +130,7 @@ async function shuffleArray(array) {
 
 async function getUserSession(userId) {
     const session = surveySession.get(userId);
+    console.log(session);
     return {
         questionsList: session.questionList,
         currentIndex: session.currentIndex,
