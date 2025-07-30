@@ -27,7 +27,7 @@ client.on(Events.MessageCreate, async message => {
             if (student) {
                 // Register message event in database
                 let messageTime = moment(message.createdAt.toISOString());
-                await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp) VALUES (?, ?)', [student, messageTime.toDate()]);
+                await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp) VALUES (?, ?)', [student, messageTime.toISOString()]);
                 
                 if (last_message_time) {
                     console.log(last_message_time);
@@ -40,7 +40,7 @@ client.on(Events.MessageCreate, async message => {
                 // Update points and last message point time
                 try {
                     updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                    await execute(db, updatePoints, [messageTime.toDate(), message.author.id]);
+                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
                 } catch (error) {
                     console.log(error);
                 }
