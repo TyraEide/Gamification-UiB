@@ -26,12 +26,11 @@ client.on(Events.MessageCreate, async message => {
             const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
             if (student) {
                 // Register message event in database
-                console.log(moment(message.createdAt.toISOString()).isValid());
-                console.log(message.createdAt.toISOString());
                 let messageTime = moment(message.createdAt.toISOString());
                 await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp) VALUES (?, ?)', [student, messageTime.toDate()]);
                 
                 if (last_message_time) {
+                    console.log(last_message_time);
                     let diff = messageTime.diff(last_message_time, 'seconds');
                     if(diff < 30) {
                         return
