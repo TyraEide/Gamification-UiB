@@ -5,3 +5,6 @@ node_modules
 *.pyc
 .env
 __pycache__
+
+# Ignore event qr-code folder to avoid uploading the qr-code images
+badgeadmin\static\admin\img\qr-codes
