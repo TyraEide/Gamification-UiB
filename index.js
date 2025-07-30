@@ -30,7 +30,6 @@ client.on(Events.MessageCreate, async message => {
                 
                 // Only give points once every half minute
                 if (last_message_time) {
-                    console.log(last_message_time);
                     let diff = messageTime.diff(last_message_time, 'seconds');
                     if(diff < 30) {
                         return
