@@ -1,3 +1,8 @@
+const { execute, fetchFirst, fetchAll } = require('./utils/sql');
+const { ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
+const db = require('./utils/database');
+const moment = require('moment');
+
 async function replyErrorMessage(interaction, error) {
     console.log('Error during the survey:', error);
     if (interaction.deferred || interaction.replied) {

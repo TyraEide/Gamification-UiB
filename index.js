@@ -1,10 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, Events, GatewayIntentBits, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
+const { Client, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
-const { Console } = require('node:console');
 const db = require('./utils/database');
-const { execute, fetchFirst, fetchAll } = require('./utils/sql');
+const { execute, fetchFirst } = require('./utils/sql');
 const moment = require('moment');
 const { startSurvey, registerAnswer, goBack, replyErrorMessage } = require('./survey');
 
