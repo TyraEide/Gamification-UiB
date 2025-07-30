@@ -27,7 +27,7 @@ client.on(Events.MessageCreate, async message => {
             if (student) {
                 // Register message event in database
                 console.log(message.createdAt.toISOString());
-                let messageTime = moment.utc(message.createdAt.toISOString());
+                let messageTime = moment.utc(message.createdAt.toISOString(), moment.ISO_8601);
                 await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp) VALUES (?, ?)', [student, messageTime]);
                 
                 if (last_message_time) {
