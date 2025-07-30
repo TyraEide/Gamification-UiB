@@ -27,7 +27,7 @@ client.on(Events.MessageCreate, async message => {
             if (student) {
                 // Register message event in database
                 let messageTime = moment(message.createdAt);
-                await execute(db, 'INSERT INTO monitoring_discord_message (student, timestamp) VALUES (?, ?)', [student, messageTime]);
+                await execute(db, 'INSERT INTO monitoring_discordmessage (student, timestamp) VALUES (?, ?)', [student, messageTime]);
                 
                 if (last_message_time) {
                     let diff = messageTime.diff(last_message_time, 'seconds');
