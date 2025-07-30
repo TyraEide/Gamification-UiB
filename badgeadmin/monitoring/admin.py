@@ -3,7 +3,7 @@ from .models import DiscordMessage
 
 # Register your models here.
 class DiscordMessageAdmin(admin.ModelAdmin):
-    list_display = ["student_id", "timestamp"]
-    search_fields = ["student_id__sid"]
+    list_display = ["student", "timestamp"]
+    search_fields = ["student__user__username"]
 
 admin.site.register(DiscordMessage, DiscordMessageAdmin)
