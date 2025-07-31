@@ -27,10 +27,10 @@ client.on(Events.MessageCreate, async message => {
                 if (message.content.length >= 50) {
                 
                     // Only give points once every half minute
-                    let messageTime = moment(message.createdAt.toISOString());
-                    const point = false;
+                    const messageTime = moment(message.createdAt.toISOString());
+                    let point = false;
                     if (last_message_time) {
-                        let diff = messageTime.diff(last_message_time, 'seconds');
+                        const diff = messageTime.diff(last_message_time, 'seconds');
                         if(diff > 30) {
                             point = true;
                         }
