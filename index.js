@@ -50,8 +50,6 @@ client.on(Events.MessageCreate, async message => {
 } );
 
 //---------------------------------------------- Survey -------------------------------------------------------------------------------
-const surveySession = new Map();
-
 client.on('interactionCreate', async interaction => {
     try {
         await interaction.deferUpdate();

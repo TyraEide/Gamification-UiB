@@ -3,6 +3,8 @@ const { ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
 const db = require('./utils/database');
 const moment = require('moment');
 
+const surveySession = new Map();
+
 async function replyErrorMessage(interaction, error) {
     console.log('Error during the survey:', error);
     if (interaction.deferred || interaction.replied) {
