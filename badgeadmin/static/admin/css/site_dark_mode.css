@@ -1,6 +1,6 @@
 @media (prefers-color-scheme: dark) {
     :root {
-        --primary: #3e265d;
+        --primary: #4c326e;
         --primary-fg: #f7f7f7;
 
         --body-fg: #eeeeee;
@@ -26,7 +26,7 @@
 
         --darkened-bg: #212121;
         --selected-bg: #1b1b1b;
-        --selected-row: #391549;
+        --selected-row: #42294d;
 
         --close-button-bg: #333333;
         --close-button-hover-bg: #666666;
@@ -37,7 +37,7 @@
 
 
 html[data-theme="dark"] {
-    --primary: #3e265d;
+    --primary: #4c326e;
     --primary-fg: #f7f7f7;
 
     --body-fg: #eeeeee;
@@ -63,7 +63,7 @@ html[data-theme="dark"] {
 
     --darkened-bg: #212121;
     --selected-bg: #1b1b1b;
-    --selected-row: #391549;
+    --selected-row: #42294d;
 
     --close-button-bg: #333333;
     --close-button-hover-bg: #666666;
