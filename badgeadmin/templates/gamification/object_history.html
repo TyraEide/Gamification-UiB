@@ -3,7 +3,7 @@
 
 {% block breadcrumbs %}
 <div class="breadcrumbs">
-<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 &rsaquo; <a href="{% url opts|gamification_urlname:'app_index' %}">{{ opts.app_config.verbose_name }}</a>
 &rsaquo; <a href="{% url opts|gamification_urlname:'changelist' model_name=opts.model_name %}">{{ module_name }}</a>
 &rsaquo; <a href="{% url opts|gamification_urlname:'change' model_name=opts.model_name pk=object.pk %}">{{ object|truncatewords:"18" }}</a>
