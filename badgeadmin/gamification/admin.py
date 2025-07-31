@@ -90,7 +90,7 @@ class BadgeAdmin(GamificationAdmin):
 
     def get_has_badge(self, obj):
         return obj.has_badge
-    get_has_badge.short_description = "has attended"
+    get_has_badge.short_description = "has badge"
     get_has_badge.boolean = True
 
     def get_list_display(self, request):
