@@ -23,24 +23,23 @@ client.on(Events.MessageCreate, async message => {
         try {
             const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
             if (student) {
-                // Only give points for messages over 50 characters
-                if (message.content.length >= 50) {
-                
+                const messageTime = moment(message.createdAt.toISOString());
+                let point = false;
+                if (last_message_time) {
+                    const diff = messageTime.diff(last_message_time, 'seconds');
                     // Only give points once every half minute
-                    const messageTime = moment(message.createdAt.toISOString());
-                    let point = false;
-                    if (last_message_time) {
-                        const diff = messageTime.diff(last_message_time, 'seconds');
-                        if(diff > 30) {
+                    if(diff > 30) {
+                        // Only give points for messages over 50 characters
+                        if (message.content.length >= 50) {
                             point = true;
                         }
                     }
+                }
 
-                    // Update points and last message time
-                    if (point) {
-                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
-                    }
+                // Update points and last message time
+                if (point) {
+                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
+                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
                 }
 
                 // Register message event
@@ -50,9 +49,7 @@ client.on(Events.MessageCreate, async message => {
         } catch (error) {
             console.log(error);
         }
-        
 	}
-
 } );
 
 //---------------------------------------------- Survey -------------------------------------------------------------------------------
