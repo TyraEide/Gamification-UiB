@@ -10,8 +10,18 @@
 
 {% block content %}
 
-<h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}! You have {{ total_badges }} 
-    {% if total_badges == 1 %}badge{% else %}badges{% endif %} and {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %}.</h2>
+<h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}! You have earned {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} so far from
+{% if total_badges %}
+    {{ total_badges }} {% if total_badges == 1 %}badge{% else %}badges{% endif %}{% if attended_events and messages_sent %},{% elif attended_events or messages_sent %} and{% else %}!{% endif %}
+{% endif %}
+{% if attended_events %}
+    attending {{ attended_events }} {% if attended_events == 1 %}event{% else %}events{% endif %}{% if messages_sent %} and{% else %}!{% endif %}
+{% endif %}
+{% if messages_sent %}
+    sending {{ messages_sent }} {% if messages_sent == 1 %}message{% else %}messages{% endif %} on Discord!
+{% endif %}
+</h2>
+    
 <div id="content-main">
     {% include "dashboard/latest_badges.html" %}
     {% include "dashboard/upcoming_tasks.html" %}

@@ -11,7 +11,8 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student, HasBadge, Task, Event
+from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended
+from monitoring.models import DiscordMessage
 from .models import Feedback
 
 # Create your views here.
@@ -33,8 +34,10 @@ def index(request):
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
-        upcoming_tasks = Task.objects.all().filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-        upcoming_events = Event.objects.all().filter(event_start__gte=timezone.now()).order_by("event_start")
+        upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
+        upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
+        attended_events = HasAttended.objects.all().filter(student=student)
+        messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
         context.update({
              "latest_badges": has_badges[:5],
@@ -42,7 +45,9 @@ def index(request):
              "upcoming_events": upcoming_events[:5],
              "first_name": user.first_name,
              "total_points": student.student_total_points,
-             "total_badges": has_badges.count()
+             "total_badges": has_badges.count(),
+             "attended_events": attended_events.count(),
+             "messages_sent": messages_sent.count()
         })
         return render(request, "dashboard/student_dashboard.html", context)
     
