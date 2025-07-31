@@ -21,6 +21,13 @@
     {% include "admin/color_theme_toggle.html" %}
 {% endblock %}
 
+{% block breadcrumbs %}
+          <div class="breadcrumbs">
+            <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+            {% if title %} &rsaquo; {{ title }}{% endif %}
+          </div>
+{% endblock %}
+
 {% block nav-sidebar %}
   {% include "gamification/nav_sidebar.html" %}
 {% endblock %}
