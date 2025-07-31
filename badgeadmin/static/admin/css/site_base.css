@@ -1181,8 +1181,10 @@ a.deletelink:focus, a.deletelink:hover {
 /* FEEDBACK */
 #feedback-form {
     display: inline-block;
+    margin: 0px 24px;
 }
 
 #feedback-form input[type=text] {
+    margin: 3px 0;
     min-width: 250px;
 }
