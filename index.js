@@ -20,31 +20,36 @@ const client = new Client({
 //---------------------------------------------- Points for messages -------------------------------------------------------------------------------
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
-        const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
-        if (student) {
-            // Register message event in database
-            let messageTime = moment(message.createdAt.toISOString());
-            await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp) VALUES (?, ?)', [student, messageTime.toISOString()]);
- 
-            // Only give points for messages over 50 characters
-            if (message.content.length >= 50) {
-                // Only give points once every half minute
-                if (last_message_time) {
-                    let diff = messageTime.diff(last_message_time, 'seconds');
-                    if(diff < 30) {
-                        return
+        try {
+            const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            if (student) {
+                // Only give points for messages over 50 characters
+                if (message.content.length >= 50) {
+                
+                    // Only give points once every half minute
+                    let messageTime = moment(message.createdAt.toISOString());
+                    const point = false;
+                    if (last_message_time) {
+                        let diff = messageTime.diff(last_message_time, 'seconds');
+                        if(diff > 30) {
+                            point = true;
+                        }
+                    }
+
+                    // Register message event
+                    await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp, character_count, gave_point) VALUES (?, ?, ?, ?)', [student, messageTime.toISOString(), message.content.length, point]);
+
+                    // Update points and last message time
+                    if (point) {
+                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
+                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
                     }
                 }
-
-                // Update points and last message time
-                try {
-                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
-                } catch (error) {
-                    console.log(error);
-                }
             }
+        } catch (error) {
+            console.log(error);
         }
+        
 	}
 
 } );

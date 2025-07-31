@@ -5,3 +5,5 @@ from gamification.models import Student
 class DiscordMessage(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     timestamp = models.DateTimeField()
+    character_count = models.IntegerField()
+    gave_point = models.BooleanField()
