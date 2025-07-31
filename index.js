@@ -36,15 +36,16 @@ client.on(Events.MessageCreate, async message => {
                         }
                     }
 
-                    // Register message event
-                    await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp, character_count, gave_point) VALUES (?, ?, ?, ?)', [student, messageTime.toISOString(), message.content.length, point]);
-
                     // Update points and last message time
                     if (point) {
                         updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
                         await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
                     }
                 }
+
+                // Register message event
+                await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp, character_count, gave_point) VALUES (?, ?, ?, ?)', [student, messageTime.toISOString(), message.content.length, point]);
+
             }
         } catch (error) {
             console.log(error);
