@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models.expressions import F
 from django.utils import timezone
@@ -11,7 +11,8 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student, HasBadge, Task, Event
+from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended
+from monitoring.models import DiscordMessage
 from .models import Feedback
 
 # Create your views here.
@@ -22,10 +23,10 @@ def index(request):
     #---------- NON-REGISTERED STUDENT ---------------
     if (user.groups.filter(name="NoDiscord").exists()):
         return redirect("verification")
-        
+    
     context = {
+        "app_list": gamification_site.get_app_list(request),
         "title": "Home",
-        "app_list": gamification_site.get_app_list(request)
     }
     context.update(gamification_site.each_context(request))
     
@@ -33,8 +34,10 @@ def index(request):
     if (user.groups.filter(name="Student").exists()):
         student = Student.objects.get(user=user)
         has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
-        upcoming_tasks = Task.objects.all().filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-        upcoming_events = Event.objects.all().filter(event_start__gte=timezone.now()).order_by("event_start")
+        upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
+        upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
+        attended_events = HasAttended.objects.all().filter(student=student)
+        messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
         context.update({
              "latest_badges": has_badges[:5],
@@ -42,31 +45,63 @@ def index(request):
              "upcoming_events": upcoming_events[:5],
              "first_name": user.first_name,
              "total_points": student.student_total_points,
-             "total_badges": has_badges.count()
+             "total_badges": has_badges.count(),
+             "total_events": attended_events.count(),
+             "total_messages": messages_sent.count()
         })
         return render(request, "dashboard/student_dashboard.html", context)
     
     #---------- TEACHER DASHBOARD ---------------
-    if (user.groups.filter(name="Teacher").exists()):
+    if (user.groups.filter(name="Teacher").exists() or user.groups.filter(name="Ta").exists()):
         leaderboard = Student.objects.all().order_by("-student_total_points")
 
         today = timezone.now()
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        number_of_badges = badges.__len__()
+        events = HasAttended.objects.filter(timestamp__gte=start_of_week)
+        messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
+
+        teacher = user.groups.filter(name="Teacher").exists()
+        view_student_permission = request.user.has_perm("gamification.view_student")
+
         total_points = 0
         for badge in badges:
             total_points += badge.badge.badge_points
+        for event in events:
+            total_points += event.event.event_type.type_points
+        for _ in messages:
+            total_points += 1
 
         context.update({
              "leaderboard": leaderboard[:5],
-             "number_of_badges": number_of_badges,
+             "total_badges": badges.count(),
+             "total_events": events.count(),
+             "total_messages": messages.count(),
              "total_points": total_points,
+             "teacher": teacher,
+             "view_student_permission": view_student_permission,
+
         })
         return render(request, "dashboard/teacher_dashboard.html", context)
 
     return render(request, "gamification/index.html", context)
+
+@permission_required('gamification.view_badge', raise_exception=True)
+def leaderboard(request):
+    teacher = request.user.groups.filter(name="Teacher").exists()
+    view_student_permission = request.user.has_perm("gamification.view_student")
+    leaderboard = Student.objects.all().order_by("-student_total_points")
+
+    context = {
+        "title": "Leaderboard",
+        "app_list": gamification_site.get_app_list(request),
+        "leaderboard": leaderboard[:5],
+        "teacher": teacher,
+        "view_student_permission": view_student_permission,
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "dashboard/leaderboard_view.html", context)
 
 def validate_feide_access(request, feide_id):
     """

@@ -1,0 +1,56 @@
+<div class="dashboard module">
+    <table>
+        <caption>
+            <a href="{% url 'leaderboard' %}" class="section" title="See all students">Leaderboard</a>
+        </caption>
+        {% if leaderboard %}
+        <thead>
+            <tr>
+                <th scope="col">Student ID</th>
+                <th scope="col">User</th>
+                <th scope="col">Total points</th>
+            </tr>
+        </thead>
+        
+        <tfoot>
+            <tr>
+                <td>{% if teacher %}
+                    <a class="table-links" href="{% url 'gamification:share_leaderboard' %}" onclick="confirmSharing(event)">Share to Discord</a>
+                    <a class="table-links">&bullet;</a>
+                    {% endif %}
+                    {% if view_student_permission %}
+                    <a class="table-links" href="{% url 'gamification:changelist' 'student'%}?o=-4">See all students</a>
+                    {% endif %}
+                </td>
+            </tr>
+        </tfoot>
+        
+        {% for student in leaderboard %}
+            <tr>
+                <th class="nowrap">
+                    {% if view_student_permission %}
+                        {% with student.pk as pk %}
+                        <a href="{% url 'gamification:change' 'student' pk %}">{{ student.student_id }}</a>
+                        {% endwith %}
+                    {% else %}
+                        {{ student.student_id }}
+                    {% endif %}
+                </th>
+                <td class="nowrap">
+                    {{ student.user }}
+                </td>
+                <td>
+                    {{ student.student_total_points }}
+                </td>
+            </tr>
+        {% endfor %}
+        {% else %}
+        <tbody>
+            <tr>
+                <th scope="col">There are no students yet.</th>
+            </tr>
+        </tbody>
+        {% endif %}
+    </table>
+    
+</div>
