@@ -1,0 +1,13 @@
+{% extends "gamification/base_site.html" %}
+{% load i18n static %}
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/custom_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/responsive.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+          <div class="breadcrumbs">
+            <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+          </div>
+{% endblock %}
+

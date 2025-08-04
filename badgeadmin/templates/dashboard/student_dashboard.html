@@ -1,9 +1,5 @@
-{% extends "gamification/base_site.html" %}
+{% extends "dashboard/dashboard.html" %}
 {% load i18n static %}
-{% block extrastyle %}{{ block.super }}
-    <link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
-    <link rel="stylesheet" href="{% static 'admin/css/responsive.css' %}">
-{% endblock %}
 
 {% block content %}
 <h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}! You have earned {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} so far from
@@ -19,9 +15,9 @@
 </h2>
     
 <div id="content-main">
-    {% include "dashboard/latest_badges.html" %}
-    {% include "dashboard/upcoming_tasks.html" %}
-    {% include "dashboard/upcoming_events.html" %}
+    {% include "dashboard/modules/latest_badges.html" %}
+    {% include "dashboard/modules/upcoming_tasks.html" %}
+    {% include "dashboard/modules/upcoming_events.html" %}
 </div>
 <div id="content-related" style="width: 100%; clear: both; margin: 0; background: var(--body-bg)">
     <h2><a href="{% url 'leaderboard' %}">Go to leaderboard</a></h2>

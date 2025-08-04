@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models.expressions import F
 from django.utils import timezone
@@ -25,7 +25,9 @@ def index(request):
         return redirect("verification")
         
     context = {
-        "app_list": gamification_site.get_app_list(request)
+        "app_list": gamification_site.get_app_list(request),
+        "teacher": user.groups.filter(name="Teacher").exists(),
+        "title": "Home",
     }
     context.update(gamification_site.each_context(request))
     
@@ -72,13 +74,16 @@ def index(request):
 
     return render(request, "gamification/index.html", context)
 
+@permission_required('gamification.view_badge', raise_exception=True)
 def leaderboard(request):
+    teacher = request.user.groups.filter(name="Teacher").exists()
     leaderboard = Student.objects.all().order_by("-student_total_points")
 
     context = {
         "title": "Leaderboard",
         "app_list": gamification_site.get_app_list(request),
-        "leaderboard": leaderboard[:5]
+        "leaderboard": leaderboard[:5],
+        "teacher": teacher
     }
     context.update(gamification_site.each_context(request))
     return render(request, "dashboard/leaderboard_view.html", context)
