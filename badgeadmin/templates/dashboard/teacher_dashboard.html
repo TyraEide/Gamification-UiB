@@ -1,17 +1,13 @@
-{% extends "gamification/index.html" %}
+{% extends "gamification/base_site.html" %}
 {% load i18n static %}
 {% block extrastyle %}{{ block.super }}
-    <link rel="stylesheet" href="{% static 'admin/css/student_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/custom_dashboard.css' %}">
     <script src="{% static 'admin/js/leaderboard.js' %}"></script>
-{% endblock %}
-
-{% block nav-sidebar %}
-{% include "gamification/nav_sidebar.html" %}
 {% endblock %}
 
 {% block content %}
 <h2>Your students have collected {{number_of_badges}} badges totalling to {{ total_points }} points this week!</h2>
 <div id="content-main">
-    {%include "dashboard/leaderboard.html" %}
+    {% include "dashboard/leaderboard.html" %}
 </div>    
 {% endblock %}

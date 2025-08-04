@@ -25,7 +25,6 @@ def index(request):
         return redirect("verification")
         
     context = {
-        "title": "Home",
         "app_list": gamification_site.get_app_list(request)
     }
     context.update(gamification_site.each_context(request))
@@ -72,6 +71,17 @@ def index(request):
         return render(request, "dashboard/teacher_dashboard.html", context)
 
     return render(request, "gamification/index.html", context)
+
+def leaderboard(request):
+    leaderboard = Student.objects.all().order_by("-student_total_points")
+
+    context = {
+        "title": "Leaderboard",
+        "app_list": gamification_site.get_app_list(request),
+        "leaderboard": leaderboard[:5]
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "dashboard/leaderboard_view.html", context)
 
 def validate_feide_access(request, feide_id):
     """

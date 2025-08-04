@@ -1,4 +1,4 @@
-<div class="student_dashboard module">
+<div class="dashboard module">
     <table>
         <caption>
             <a href="{% url 'gamification:changelist' 'student'%}?o=-3" class="section" title="See all students">Leaderboard</a>
@@ -14,9 +14,9 @@
         <tfoot>
             <tr>
                 <td>
-                        <a class="table-links" href="{% url 'gamification:share_leaderboard' %}" onclick="confirmSharing(event)">Share to Discord</a>
-                        <a class="table-links">&bullet;</a>
-                        <a class="table-links" href="{% url 'gamification:changelist' 'student' %}">See all students</a>
+                    <a class="table-links" href="{% url 'gamification:share_leaderboard' %}" onclick="confirmSharing(event)">Share to Discord</a>
+                    <a class="table-links">&bullet;</a>
+                    <a class="table-links" href="{% url 'gamification:changelist' 'student' %}">See all students</a>
                 </td>
             </tr>
         </tfoot>

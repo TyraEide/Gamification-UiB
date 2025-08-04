@@ -22,20 +22,20 @@
 
 /* STUDENT DASHBOARD */
 
-.student_dashboard.module {
+.dashboard.module {
     display: block;
     margin-right: 30px;
     width: 100%;
 }
-.student_dashboard.module table {
+.dashboard.module table {
     width: 100%;
     table-layout: fixed;
 }
 
-.student_dashboard.module table th {
+.dashboard.module table th {
     width: auto;
 }
 
-.student_dashboard.module a.table-links {
+.dashboard.module a.table-links {
     display: inline-block;
 }

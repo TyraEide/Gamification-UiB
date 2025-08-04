@@ -1,0 +1,12 @@
+{% extends "gamification/base_site.html" %}
+{% load i18n static %}
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/custom_dashboard.css' %}">
+    <script src="{% static 'admin/js/leaderboard.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    {% include "dashboard/leaderboard.html" %}
+</div>
+{% endblock %}
