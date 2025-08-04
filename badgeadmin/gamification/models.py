@@ -9,6 +9,7 @@ class Badge(models.Model):
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
+    high_control = models.BooleanField()
 
     def __str__(self):
         return self.badge_name
@@ -32,6 +33,11 @@ class Badge(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+    class Meta:
+        permissions = [
+            ("view_high_control_badges", "Can view badges marked with high control")
+        ]
 
     
 class StaffRole(models.Model):
