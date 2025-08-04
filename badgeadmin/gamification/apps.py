@@ -30,7 +30,7 @@ class GamificationConfig(AppConfig):
             "DoneTask": {"ALL"},
         },
         "Ta": {
-            "Badge": {"view"},
+            "Badge": {"view", "view_high_control"},
             "Event": {"ALL"},
             "EventType": {"ALL"},
             "Task": {"view"},

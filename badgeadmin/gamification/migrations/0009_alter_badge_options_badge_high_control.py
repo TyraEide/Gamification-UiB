@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='badge',
-            options={'permissions': [('view_high_control_badges', 'Can view badges marked with high control')]},
+            options={'permissions': [('view_high_control_badge', 'Can view badge marked with high control')]},
         ),
         migrations.AddField(
             model_name='badge',

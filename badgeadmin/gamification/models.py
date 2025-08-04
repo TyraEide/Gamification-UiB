@@ -36,7 +36,7 @@ class Badge(models.Model):
 
     class Meta:
         permissions = [
-            ("view_high_control_badges", "Can view badges marked with high control")
+            ("view_high_control_badge", "Can view badge marked with high control")
         ]
 
     

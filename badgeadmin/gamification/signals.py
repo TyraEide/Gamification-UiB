@@ -70,21 +70,6 @@ def initialize_groups(sender, **kwargs):
         except Exception as e:
             raise Exception(f"Could not create groups {group_name}: {e}")
 
-
-    try:
-        with transaction.atomic():
-            student_group, _ = Group.objects.get_or_create(name="Student")
-            if _:
-                permissions = {
-                    Permission.objects.get(name="Can view badge"),
-                    Permission.objects.get(name="Can view event"),
-                    Permission.objects.get(name="Can view task"),
-                }
-
-                student_group.permissions.add(*permissions)
-    except Exception as e:
-        raise Exception(f"Could not create group Student: {e}")
-
 def create_staff_roles(sender, **kwargs):
     """
     Creates gamification.models.StaffRole objects for the roles passed as staff_roles in kwargs.
