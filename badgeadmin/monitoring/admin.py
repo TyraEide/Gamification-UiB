@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import DiscordMessage
+from .models import DiscordMessage, PageAccess
 
 # Register your models here.
 class DiscordMessageAdmin(admin.ModelAdmin):
@@ -7,4 +7,10 @@ class DiscordMessageAdmin(admin.ModelAdmin):
     search_fields = ["student__user__username"]
     list_filter = ["gave_point"]
 
+class PageAccessAdmin(admin.ModelAdmin):
+    list_display = ["student", "page", "timestamp"]
+    search_fields = ["student__user__username"]
+    list_filter = ["page"]
+
 admin.site.register(DiscordMessage, DiscordMessageAdmin)
+admin.site.register(PageAccess, PageAccessAdmin)

@@ -7,3 +7,8 @@ class DiscordMessage(models.Model):
     timestamp = models.DateTimeField()
     character_count = models.IntegerField()
     gave_point = models.BooleanField()
+
+class PageAccess(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    page = models.CharField(max_length=50)
+    timestamp = models.DateTimeField()
