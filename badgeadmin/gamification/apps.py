@@ -11,8 +11,13 @@ class GamificationConfig(AppConfig):
     }
     groups = {
         "NoDiscord": {}, 
-        "Student": {
+        "LC_Student": {
             "Badge": {"view"},
+            "Event": {"view"},
+            "Task": {"view"},
+        },
+        "HC_Student": {
+            "Badge": {"view", "view_high_control"},
             "Event": {"view"},
             "Task": {"view"},
         },
