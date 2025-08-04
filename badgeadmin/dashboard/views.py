@@ -48,8 +48,8 @@ def index(request):
              "first_name": user.first_name,
              "total_points": student.student_total_points,
              "total_badges": has_badges.count(),
-             "attended_events": attended_events.count(),
-             "messages_sent": messages_sent.count()
+             "total_events": attended_events.count(),
+             "total_messages": messages_sent.count()
         })
         return render(request, "dashboard/student_dashboard.html", context)
     
@@ -61,14 +61,22 @@ def index(request):
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        number_of_badges = badges.__len__()
+        events = HasAttended.objects.filter(timestamp__gte=start_of_week)
+        messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
+
         total_points = 0
         for badge in badges:
             total_points += badge.badge.badge_points
+        for event in events:
+            total_points += event.event.event_type.type_points
+        for message in messages:
+            total_points += 1
 
         context.update({
              "leaderboard": leaderboard[:5],
-             "number_of_badges": number_of_badges,
+             "total_badges": badges.count(),
+             "total_events": events.count(),
+             "total_messages": messages.count(),
              "total_points": total_points,
         })
         return render(request, "dashboard/teacher_dashboard.html", context)
