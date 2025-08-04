@@ -27,6 +27,7 @@ def index(request):
     context = {
         "app_list": gamification_site.get_app_list(request),
         "teacher": user.groups.filter(name="Teacher").exists(),
+        "view_student_permission": user.has_perm('gamification.view_student'),
         "title": "Home",
     }
     context.update(gamification_site.each_context(request))

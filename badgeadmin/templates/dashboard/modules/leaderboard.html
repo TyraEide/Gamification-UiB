@@ -25,9 +25,13 @@
         {% for student in leaderboard %}
             <tr>
                 <th class="nowrap">
-                    {% with student.pk as pk %}
-                    <a href="{% url 'gamification:change' 'student' pk %}">{{ student.student_id }}</a>
-                    {% endwith %}
+                    {% if view_student_permission %}
+                        {% with student.pk as pk %}
+                        <a href="{% url 'gamification:change' 'student' pk %}">{{ student.student_id }}</a>
+                        {% endwith %}
+                    {% else %}
+                        {{ student.student_id }}
+                    {% endif %}
                 </th>
                 <td class="nowrap">
                     {{ student.user }}
