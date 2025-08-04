@@ -127,6 +127,10 @@ class BadgeAdmin(GamificationAdmin):
                 default=Value(False),
                 output_field=BooleanField()
             ))
+        if (request.user.groups.filter(name="High Control")):
+            return qs.filter(high_control=True)
+        if (request.user.groups.filter(name="Low Control")):
+            return qs.filter(high_control=False)
         return qs
 
 class TaskAdmin(GamificationAdmin):
