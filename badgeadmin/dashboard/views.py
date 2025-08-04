@@ -23,11 +23,9 @@ def index(request):
     #---------- NON-REGISTERED STUDENT ---------------
     if (user.groups.filter(name="NoDiscord").exists()):
         return redirect("verification")
-        
+    
     context = {
         "app_list": gamification_site.get_app_list(request),
-        "teacher": user.groups.filter(name="Teacher").exists(),
-        "view_student_permission": user.has_perm('gamification.view_student'),
         "title": "Home",
     }
     context.update(gamification_site.each_context(request))
@@ -54,7 +52,7 @@ def index(request):
         return render(request, "dashboard/student_dashboard.html", context)
     
     #---------- TEACHER DASHBOARD ---------------
-    if (user.groups.filter(name="Teacher").exists()):
+    if (user.groups.filter(name="Teacher").exists() or user.groups.filter(name="Ta").exists()):
         leaderboard = Student.objects.all().order_by("-student_total_points")
 
         today = timezone.now()
@@ -64,12 +62,15 @@ def index(request):
         events = HasAttended.objects.filter(timestamp__gte=start_of_week)
         messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
 
+        teacher = user.groups.filter(name="Teacher").exists()
+        view_student_permission = request.user.has_perm("gamification.view_student")
+
         total_points = 0
         for badge in badges:
             total_points += badge.badge.badge_points
         for event in events:
             total_points += event.event.event_type.type_points
-        for message in messages:
+        for _ in messages:
             total_points += 1
 
         context.update({
@@ -78,6 +79,9 @@ def index(request):
              "total_events": events.count(),
              "total_messages": messages.count(),
              "total_points": total_points,
+             "teacher": teacher,
+             "view_student_permission": view_student_permission,
+
         })
         return render(request, "dashboard/teacher_dashboard.html", context)
 
@@ -86,13 +90,15 @@ def index(request):
 @permission_required('gamification.view_badge', raise_exception=True)
 def leaderboard(request):
     teacher = request.user.groups.filter(name="Teacher").exists()
+    view_student_permission = request.user.has_perm("gamification.view_student")
     leaderboard = Student.objects.all().order_by("-student_total_points")
 
     context = {
         "title": "Leaderboard",
         "app_list": gamification_site.get_app_list(request),
         "leaderboard": leaderboard[:5],
-        "teacher": teacher
+        "teacher": teacher,
+        "view_student_permission": view_student_permission,
     }
     context.update(gamification_site.each_context(request))
     return render(request, "dashboard/leaderboard_view.html", context)

@@ -11,17 +11,20 @@
                 <th scope="col">Total points</th>
             </tr>
         </thead>
-        {% if teacher %}
+        
         <tfoot>
             <tr>
-                <td>
+                <td>{% if teacher %}
                     <a class="table-links" href="{% url 'gamification:share_leaderboard' %}" onclick="confirmSharing(event)">Share to Discord</a>
                     <a class="table-links">&bullet;</a>
+                    {% endif %}
+                    {% if view_student_permission %}
                     <a class="table-links" href="{% url 'gamification:changelist' 'student'%}?o=-4">See all students</a>
+                    {% endif %}
                 </td>
             </tr>
         </tfoot>
-        {% endif %}
+        
         {% for student in leaderboard %}
             <tr>
                 <th class="nowrap">
