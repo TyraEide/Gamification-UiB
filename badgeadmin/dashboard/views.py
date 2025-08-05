@@ -49,6 +49,20 @@ def index(request):
              "total_events": attended_events.count(),
              "total_messages": messages_sent.count()
         })
+
+        # HIGH CONTROL EXPERIMENT GROUP
+        if (user.groups.filter(name="High Control").exists()):
+            leaderboard = Student.objects.order_by("-student_total_points")
+            index = list(leaderboard).index(student)
+
+            rank = index + 1
+            points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
+
+            context.update({
+                "rank": rank,
+                "points_to_next_rank": points_to_next_rank,
+            })
+
         return render(request, "dashboard/student_dashboard.html", context)
     
     #---------- TEACHER DASHBOARD ---------------
