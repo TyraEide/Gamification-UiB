@@ -21,7 +21,7 @@ const client = new Client({
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
-            const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            const { student, user_id, last_message_time } = await fetchFirst(db, 'SELECT id AS student, user_id, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
@@ -36,10 +36,13 @@ client.on(Events.MessageCreate, async message => {
                     }
                 }
 
-                // Update points and last message time
+                // Update points if student is in experiment group and last message time
                 if (point) {
-                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
+                    const { user_group } = await execute('SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id])
+                    if (user_group.some(e => e === 'High Control') || user_group.some(e => e === 'Low Control')) {
+                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
+                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
+                    }
                 }
 
                 // Register message event
