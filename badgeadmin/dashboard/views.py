@@ -76,6 +76,9 @@ def index(request):
         events = HasAttended.objects.filter(timestamp__gte=start_of_week)
         messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
 
+        print(badges)
+        print(events)
+
         teacher = user.groups.filter(name="Teacher").exists()
         view_student_permission = request.user.has_perm("gamification.view_student")
 
