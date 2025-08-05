@@ -234,7 +234,9 @@ class HasAttended(models.Model):
         try:
             with transaction.atomic():
                 super(HasAttended, self).save(*args, **kwargs)
-                Student.objects.get(student_id=self.student.student_id).add_points(self.event.event_type.type_points)
+                # Only give points to students in experiment groups
+                if (self.student.user.groups.filter(name__in=["High Control", "Low Control"])):
+                    self.student.add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     

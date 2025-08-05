@@ -245,7 +245,7 @@ def register_attendance(request, token):
         with transaction.atomic():
             user = request.user
             if (user.groups.filter(name="Student").exists()):
-                student = Student.objects.get(user=request.user)
+                student = Student.objects.get(user=user)
                 event = Event.objects.get(pk=data["pk"])
 
                 _, created = HasAttended.objects.get_or_create(

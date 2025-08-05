@@ -32,36 +32,42 @@ def index(request):
     
     #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
-        student = Student.objects.get(user=user)
-        has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
-        upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-        upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
-        attended_events = HasAttended.objects.all().filter(student=student)
-        messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
+        experiment_group = user.groups.filter(name__in=["High Control", "Low Control"])
 
-        context.update({
-             "latest_badges": has_badges[:5],
-             "upcoming_tasks": upcoming_tasks[:5],
-             "upcoming_events": upcoming_events[:5],
-             "first_name": user.first_name,
-             "total_points": student.student_total_points,
-             "total_badges": has_badges.count(),
-             "total_events": attended_events.count(),
-             "total_messages": messages_sent.count()
-        })
-
-        # HIGH CONTROL EXPERIMENT GROUP
-        if (user.groups.filter(name="High Control").exists()):
-            leaderboard = Student.objects.order_by("-student_total_points")
-            index = list(leaderboard).index(student)
-
-            rank = index + 1
-            points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
+        if (experiment_group):
+            # BOTH EXPERIMENT GROUPS
+            student = Student.objects.get(user=user)
+            has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
+            upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
+            upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
+            attended_events = HasAttended.objects.all().filter(student=student)
+            messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
             context.update({
-                "rank": rank,
-                "points_to_next_rank": points_to_next_rank,
+                "latest_badges": has_badges[:5],
+                "upcoming_tasks": upcoming_tasks[:5],
+                "upcoming_events": upcoming_events[:5],
+                "first_name": user.first_name,
+                "total_points": student.student_total_points,
+                "total_badges": has_badges.count(),
+                "total_events": attended_events.count(),
+                "total_messages": messages_sent.count()
             })
+
+            # HIGH CONTROL EXPERIMENT GROUP
+            if (user.groups.filter(name="High Control").exists()):
+                leaderboard = Student.objects.order_by("-student_total_points")
+                index = list(leaderboard).index(student)
+
+                rank = index + 1
+                points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
+
+                context.update({
+                    "rank": rank,
+                    "points_to_next_rank": points_to_next_rank,
+                })
+        else:
+            return render(request, "gamification/index.html", context)
 
         return render(request, "dashboard/student_dashboard.html", context)
     
