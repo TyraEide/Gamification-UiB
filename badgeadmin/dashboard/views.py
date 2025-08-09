@@ -73,17 +73,17 @@ def index(request):
     
     #---------- TEACHER DASHBOARD ---------------
     if (user.groups.filter(name="Teacher").exists() or user.groups.filter(name="Ta").exists()):
-        leaderboard = Student.objects.all().order_by("-student_total_points")
-
         today = timezone.now()
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
         events = HasAttended.objects.filter(timestamp__gte=start_of_week)
+        upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
 
         teacher = user.groups.filter(name="Teacher").exists()
-        view_student_permission = request.user.has_perm("gamification.view_student")
+        has_create_qr_code_for_event_permission = user.has_perm("create_qr_code_for_event")
+        view_student_permission = user.has_perm("view_student")
 
         total_points = 0
         for badge in badges:
@@ -94,12 +94,13 @@ def index(request):
             total_points += 1
 
         context.update({
-             "leaderboard": leaderboard[:5],
              "total_badges": badges.count(),
              "total_events": events.count(),
              "total_messages": messages.count(),
              "total_points": total_points,
              "teacher": teacher,
+             "upcoming_events": upcoming_events[:5],
+             "has_create_qr_code_for_event_permission": has_create_qr_code_for_event_permission,
              "view_student_permission": view_student_permission,
 
         })

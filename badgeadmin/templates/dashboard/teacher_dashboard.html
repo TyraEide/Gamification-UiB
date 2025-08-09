@@ -18,6 +18,9 @@
 </h2>
 
 <div id="content-main">
-    {% include "dashboard/modules/leaderboard.html" %}
-</div>    
+    {% include "dashboard/modules/upcoming_events.html" %}
+</div>
+<div id="content-related" style="width: 100%; clear: both; margin: 0; background: var(--body-bg)">
+    <a href="{% url 'leaderboard' %}" class="button" style="padding: 8px;">Go to leaderboard</a>
+</div>
 {% endblock %}
