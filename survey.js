@@ -169,7 +169,7 @@ async function sendNewQuestion(interaction, surveyNumber) {
         await replyToInteraction(
             interaction, 
             `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
-            [components]
+            components
         );
     }
 }
