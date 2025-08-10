@@ -56,7 +56,7 @@ async function validateSurvey(interaction) {
             return
         }
     }
-    startSurvey(interaction);
+    startSurvey(interaction, surveyNumber);
 }
 
 async function registerAnswer(interaction) {
