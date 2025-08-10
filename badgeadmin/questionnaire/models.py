@@ -41,7 +41,7 @@ class Answer(models.Model):
     survey = models.ForeignKey(Survey, on_delete=models.RESTRICT)
 
     def __str__(self):
-        return f"{self.student}_{self.question}_{self.timestamp}"
+        return f"{self.student}_{self.question}_{self.survey}"
     
 class HasResponded(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
