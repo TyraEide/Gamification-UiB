@@ -21,6 +21,13 @@ async function replyErrorMessage(interaction, error) {
 }
 
 async function startSurvey(interaction, surveyNumber) {
+    const { hasresponded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?)', [interaction.user.id, surveyNumber])
+    if (hasresponded) {
+        interaction.reply({
+            contet: 'You have already filled out this survey. Thank you for your participation!',
+            components: [],
+        })
+    }
     await initializeUserSession(interaction.user.id, surveyNumber);
     await sendNewQuestion(interaction.user, interaction.message.id);
 }
@@ -90,10 +97,10 @@ async function writeAnswersToDatabase(userId) {
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
-    await execute(db, 'INSERT INTO questionnaire_hasresponded (student, surrvey, timestamp) VALUES (?, ?, ?)', [student_id, surveyNumber, registrationTime])
+    await execute(db, 'INSERT INTO questionnaire_hasresponded (student_id, surrvey_id, timestamp) VALUES (?, ?, ?)', [student_id, surveyNumber, registrationTime])
 
     for (const [questionId, answer] of answers.entries()) {
-        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, survey) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, surveyNumber]);
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, survey_id) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, surveyNumber]);
     }
 }
 
