@@ -40,6 +40,7 @@ async function registerAnswer(interaction) {
     const answerNumber = interaction.customId.split("_")[1];
     const surveyNumber = interaction.customId.split("_")[2];
     const userSession = await getUserSession(interaction.user.id);
+    console.log(userSession);
     
     if (userSession) {
         await temporarilyStoreAnswers(userSession, answerNumber);
