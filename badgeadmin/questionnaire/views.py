@@ -11,7 +11,7 @@ app_name = QuestionnaireConfig.name
 # Create your views here.
 def send_survey(request):
     # Send surveys as scheduled
-    surveys = Survey.objects.filter(scheduled_at__lte=timezone.now(), sent=False)
+    surveys = Survey.objects.filter(scheduled_time__lte=timezone.now(), sent=False)
     for survey in surveys:
         with transaction.atomic():
             discord.send_questionnaire()
