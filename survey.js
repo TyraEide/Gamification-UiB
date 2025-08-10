@@ -159,6 +159,8 @@ async function writeAnswersToDatabase(userId, surveyNumber) {
     for (const [questionId, answer] of answers.entries()) {
         await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, survey_id) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, surveyNumber]);
     }
+
+    surveySession.delete(userId);
 }
 
 async function updateSurveyProgress(delta, userId) {
