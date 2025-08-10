@@ -52,10 +52,10 @@ async function validateSurvey(interaction) {
                 "It seems you're already filling out a survey. Please finish that before starting this one.",
                 [restartButton]
             )
+            return
         }
-    } else {
-        startSurvey(interaction);
     }
+    startSurvey(interaction);
 }
 
 async function registerAnswer(interaction) {
