@@ -138,7 +138,11 @@ async function sendNewQuestion(user, messageId) {
 
 async function deleteMessage(user, messageId) {
     const channel = await user.createDM();
-    await channel.messages.delete(messageId);
+    try {
+        await channel.messages.delete(messageId);
+    } catch (err) {
+        console.log("Could not delete the message:", err)
+    }
 }
 
 async function buildReactionRow(answerTypeId) {
