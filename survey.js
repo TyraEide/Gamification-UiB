@@ -64,7 +64,7 @@ async function goBack(interaction) {
         
     if (userSession) {
         await updateSurveyProgress(-1, interaction.user.id)
-        await sendNewQuestion(interaction.user, interaction.message.id);
+        await sendNewQuestion(interaction, surveyNumber);
     } else {
         restartButton = new ActionRowBuilder()
             .addComponents(
@@ -171,15 +171,6 @@ async function sendNewQuestion(interaction, surveyNumber) {
             `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
             components
         );
-    }
-}
-
-async function deleteMessage(user, messageId) {
-    const channel = await user.createDM();
-    try {
-        await channel.messages.delete(messageId);
-    } catch (err) {
-        console.log("Could not delete the message:", err)
     }
 }
 
