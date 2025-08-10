@@ -30,6 +30,7 @@ async function startSurvey(interaction) {
                 content: 'You have already filled out this survey. Thank you for your participation!',
                 components: [],
             })
+            return
         }
         await initializeUserSession(interaction.user.id, surveyNumber);
         await sendNewQuestion(interaction.user, interaction.message.id);
