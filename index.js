@@ -5,7 +5,7 @@ const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst } = require('./utils/sql');
 const moment = require('moment');
-const { validateSurvey, registerAnswer, goBack, replyToInteraction, validateSurvey } = require('./survey');
+const { validateSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
 
 const client = new Client({
     intents: [
