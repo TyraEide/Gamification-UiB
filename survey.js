@@ -5,35 +5,31 @@ const moment = require('moment');
 
 const surveySession = new Map();
 
-async function replyErrorMessage(interaction, error) {
-    console.log('Error during the survey:', error);
+async function replyToInteraction(interaction, content, components) {
     if (interaction.deferred || interaction.replied) {
         await interaction.editReply({
-            content: 'An error occurred during the survey. Please try again later.',
-            components: []
+            content: content,
+            components: components
         });
     } else {
         await interaction.reply({
-            content: 'An error occurred during the survey. Please try again later.',
-            components: []
+            content: content,
+            components: components
         });
     }
 }
 
 async function startSurvey(interaction) {
-    const surveyNumber = interaction.customId.split("_").at(-1)
+    const surveyNumber = interaction.customId.split("_")[2]
     if (!isNaN(parseInt(surveyNumber))) {
         const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
         const { has_responded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?) AS has_responded', [student_id, surveyNumber])
         if (has_responded) {
-            interaction.editReply({
-                content: 'You have already filled out this survey. Thank you for your participation!',
-                components: [],
-            })
+            replyToInteraction(interaction, "You have already filled out this survey. Thank you for your participation!", []);
             return
         }
         await initializeUserSession(interaction.user.id, surveyNumber);
-        await sendNewQuestion(interaction.user, interaction.message.id);
+        await sendNewQuestion(interaction.user, interaction.message.id, surveyNumber);
     
     } else {
         interaction.reply("This does not seem to be connected to a valid survey, please contact the page administrator.")
@@ -41,21 +37,51 @@ async function startSurvey(interaction) {
 }
 
 async function registerAnswer(interaction) {
-    await temporarilyStoreAnswers(interaction.user.id, interaction.customId);
-    await updateSurveyProgress(1, interaction.user.id);
-    await sendNewQuestion(interaction.user, interaction.message.id);
+    const answerNumber = interaction.customId.split("_")[1];
+    const surveyNumber = interaction.customId.split("_")[2];
+    const userSession = await getUserSession(interaction.user.id);
+    
+    if (userSession) {
+        await temporarilyStoreAnswers(userSession, answerNumber);
+        await updateSurveyProgress(1, interaction.user.id);
+        await sendNewQuestion(interaction.user, interaction.message.id);
+    } else {
+        restartButton = new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`start_survey${surveyNumber}`)
+                    .setLabel('Start survey')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(currentIndex === 0)
+                );
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", components);
+    }
 }
 
 async function goBack(interaction) {
-    await updateSurveyProgress(-1, interaction.user.id)
-    await sendNewQuestion(interaction.user, interaction.message.id);
+    const answerNumber = interaction.customId.split("_")[1];
+    const userSession = await getUserSession(interaction.user.id);
+        await updateSurveyProgress(-1, interaction.user.id)
+        await sendNewQuestion(interaction.user, interaction.message.id);
+    if (userSession) {
+        
+    } else {
+        restartButton = new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`start_survey${surveyNumber}`)
+                    .setLabel('Start survey')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(currentIndex === 0)
+                );
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", components);
+    }
 }
 
-async function initializeUserSession(userId, surveyNumber) {
+async function initializeUserSession(userId) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
         .then(q => surveySession.set(userId, {
-            surveyNumber: surveyNumber,
             questionList: q,
             currentIndex: 0,
             answers: new Map(),
@@ -84,7 +110,6 @@ async function shuffleArray(array) {
 async function getUserSession(userId) {
     const session = surveySession.get(userId);
     return {
-        surveyNumber: session.surveyNumber,
         questionList: session.questionList,
         currentIndex: session.currentIndex,
         answers: session.answers,
@@ -92,16 +117,15 @@ async function getUserSession(userId) {
     }
 }
 
-async function temporarilyStoreAnswers(userId, customId) {
-    const answer = customId.split("_")[1]
-    const { questionList, currentIndex, answers } = await getUserSession(userId);
+async function temporarilyStoreAnswers(userSession, answerNumber) {
+    const { questionList, currentIndex, answers } = userSession;
     const currentQuestionId = questionList[currentIndex]['id'];
 
-    answers.set(currentQuestionId, answer);
+    answers.set(currentQuestionId, answerNumber);
 }
 
-async function writeAnswersToDatabase(userId) {
-    const { surveyNumber, answers } = await getUserSession(userId);
+async function writeAnswersToDatabase(userId, surveyNumber) {
+    const { answers } = await getUserSession(userId);
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
@@ -120,12 +144,12 @@ async function updateSurveyProgress(delta, userId) {
 
 }
 
-async function sendNewQuestion(user, messageId) {
-    const { questionList, currentIndex, surveyNumber } = await getUserSession(user.id);
+async function sendNewQuestion(user, messageId, surveyNumber) {
+    const { questionList, currentIndex } = await getUserSession(user.id);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
-        await writeAnswersToDatabase(user.id);
+        await writeAnswersToDatabase(user.id, surveyNumber);
         user.send({
             content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
         });
@@ -133,7 +157,7 @@ async function sendNewQuestion(user, messageId) {
     } else {
         const currentQuestion = questionList[currentIndex];
         
-        const components = await buildReactionRow(currentQuestion.answerTypeId);
+        const components = await buildReactionRow(currentQuestion.answerTypeId, surveyNumber);
         components.push(await buildNavigationRow(currentIndex, surveyNumber));
 
         await user.send({
@@ -153,14 +177,14 @@ async function deleteMessage(user, messageId) {
     }
 }
 
-async function buildReactionRow(answerTypeId) {
+async function buildReactionRow(answerTypeId, surveyNumber) {
     const reactions = await getReactionsForAnswerType(answerTypeId);
     const rows = [];
     let currentRow = new ActionRowBuilder();
 
     reactions.forEach((reaction, index) => {
         let reactionButton = new ButtonBuilder()
-            .setCustomId(`answer_${reaction}`)
+            .setCustomId(`answer_${reaction}_${surveyNumber}`)
             .setLabel(reaction)
             .setStyle(ButtonStyle.Primary);
         
@@ -185,12 +209,12 @@ async function buildNavigationRow(currentIndex, surveyNumber) {
     return new ActionRowBuilder()
             .addComponents(
                 new ButtonBuilder()
-                    .setCustomId('back')
+                    .setCustomId(`back_${surveyNumber}`)
                     .setLabel('Go back')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0),
                 new ButtonBuilder()
-                    .setCustomId(`restart_survey_${surveyNumber}`)
+                    .setCustomId(`start_survey_${surveyNumber}`)
                     .setLabel('Restart')
                     .setStyle(ButtonStyle.Danger)
             );
@@ -201,4 +225,4 @@ async function getReactionsForAnswerType(answerTypeId) {
     return type_alternatives.split(" ")
 }
 
-module.exports = { startSurvey, registerAnswer, goBack, replyErrorMessage }
+module.exports = { startSurvey, registerAnswer, goBack, replyToInteraction }

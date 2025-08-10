@@ -5,7 +5,7 @@ const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst } = require('./utils/sql');
 const moment = require('moment');
-const { startSurvey, registerAnswer, goBack, replyErrorMessage } = require('./survey');
+const { startSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
 
 const client = new Client({
     intents: [
@@ -69,7 +69,7 @@ client.on('interactionCreate', async interaction => {
         }
 
     } catch (error) {
-        await replyErrorMessage(interaction, error)
+        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please contact bot administrator for help.")
     }
 });
 
