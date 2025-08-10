@@ -69,6 +69,7 @@ client.on('interactionCreate', async interaction => {
         }
 
     } catch (error) {
+        console.log("An error occured:", error)
         await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please contact bot administrator for help.", [])
     }
 });
