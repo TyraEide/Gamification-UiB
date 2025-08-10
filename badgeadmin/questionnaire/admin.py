@@ -50,7 +50,7 @@ class SurveyAdmin(admin.ModelAdmin):
 
 class AnswerAdmin(admin.ModelAdmin):
     list_display = ["question", "answer", "student", "survey"]
-    search_fields = ["question", "answer", "student"]
+    search_fields = ["question", "answer", "student__user__username"]
     list_filter = ["survey"]
 
 class HasRespondedAdmin(admin.ModelAdmin):
