@@ -78,7 +78,7 @@ client.on('interactionCreate', async interaction => {
                             .setStyle(ButtonStyle.Secondary)
                             .setDisabled(currentIndex === 0)
                         );
-        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please try again and contact the bot administrator if the error persists.", restartButton)
+        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please try again and contact the bot administrator if the error persists.", [restartButton])
     }
 });
 

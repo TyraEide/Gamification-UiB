@@ -53,7 +53,7 @@ async function registerAnswer(interaction) {
                     .setLabel('Start survey')
                     .setStyle(ButtonStyle.Primary)
                 );
-        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", [restartButton]);
     }
 }
 
@@ -72,7 +72,7 @@ async function goBack(interaction) {
                     .setLabel('Start survey')
                     .setStyle(ButtonStyle.Primary)
                 );
-        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", [restartButton]);
     }
 }
 
@@ -168,7 +168,7 @@ async function sendNewQuestion(interaction, surveyNumber) {
         await replyToInteraction(
             interaction, 
             `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
-            components
+            [components]
         );
     }
 }
