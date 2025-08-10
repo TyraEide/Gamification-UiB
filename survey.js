@@ -32,7 +32,7 @@ async function startSurvey(interaction) {
         await sendNewQuestion(interaction.user, interaction.message.id, surveyNumber);
     
     } else {
-        interaction.reply("This does not seem to be connected to a valid survey, please contact the page administrator.")
+        interaction.replyToInteraction(interaction, "This does not seem to be connected to a valid survey, please contact the page administrator.", [])
     }
 }
 
@@ -59,7 +59,7 @@ async function registerAnswer(interaction) {
 }
 
 async function goBack(interaction) {
-    const answerNumber = interaction.customId.split("_")[1];
+    const surveyNumber = interaction.customId.split("_")[1];
     const userSession = await getUserSession(interaction.user.id);
         await updateSurveyProgress(-1, interaction.user.id)
         await sendNewQuestion(interaction.user, interaction.message.id);
