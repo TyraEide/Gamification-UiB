@@ -61,10 +61,10 @@ async function registerAnswer(interaction) {
 async function goBack(interaction) {
     const surveyNumber = interaction.customId.split("_")[1];
     const userSession = await getUserSession(interaction.user.id);
+        
+    if (userSession) {
         await updateSurveyProgress(-1, interaction.user.id)
         await sendNewQuestion(interaction.user, interaction.message.id);
-    if (userSession) {
-        
     } else {
         restartButton = new ActionRowBuilder()
             .addComponents(
