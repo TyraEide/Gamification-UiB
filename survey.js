@@ -20,8 +20,8 @@ async function replyErrorMessage(interaction, error) {
     }
 }
 
-async function startSurvey(interaction) {
-    await initializeUserSession(interaction.user.id);
+async function startSurvey(interaction, surveyNumber) {
+    await initializeUserSession(interaction.user.id, surveyNumber);
     await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
@@ -36,13 +36,14 @@ async function goBack(interaction) {
     await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
-async function initializeUserSession(userId) {
+async function initializeUserSession(userId, surveyNumber) {
     return getAllQuestions()
         .then(q => shuffleArray(q))
         .then(q => surveySession.set(userId, {
+            surveyNumber: surveyNumber,
             questionList: q,
             currentIndex: 0,
-            answers: new Map()
+            answers: new Map(),
         }));
 }
 
@@ -68,6 +69,7 @@ async function shuffleArray(array) {
 async function getUserSession(userId) {
     const session = surveySession.get(userId);
     return {
+        surveyNumber: session.surveyNumber,
         questionList: session.questionList,
         currentIndex: session.currentIndex,
         answers: session.answers,
@@ -84,12 +86,14 @@ async function temporarilyStoreAnswers(userId, customId) {
 }
 
 async function writeAnswersToDatabase(userId) {
-    const { answers } = await getUserSession(userId);
+    const { surveyNumber, answers } = await getUserSession(userId);
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
+    await execute(db, 'INSERT INTO questionnaire_hasresponded (student, surrvey, timestamp) VALUES (?, ?, ?)', [student_id, surveyNumber, registrationTime])
+
     for (const [questionId, answer] of answers.entries()) {
-        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, timestamp) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, registrationTime]);
+        await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, survey) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, surveyNumber]);
     }
 }
 
@@ -174,13 +178,8 @@ async function buildNavigationRow(currentIndex) {
 }
 
 async function getReactionsForAnswerType(answerTypeId) {
-    const { type_name } = await fetchFirst(db, `SELECT type_name FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    if (type_name === '1-7') {
-        return ['1', '2','3','4','5','6','7'];
-    } else if (type_name === 'true/false') {
-            return ['true', 'false'];
-    }
-    else return [];
+    const { type_alternatives } = await fetchFirst(db, `SELECT type_alternatives FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    return type_alternatives.split(" ")
 }
 
 module.exports = { startSurvey, registerAnswer, goBack, replyErrorMessage }

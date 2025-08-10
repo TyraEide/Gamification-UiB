@@ -60,7 +60,7 @@ client.on('interactionCreate', async interaction => {
     try {
         await interaction.deferUpdate();
 
-        if (interaction.customId === 'start_survey') {
+        if (interaction.customId.includes('start_survey')) {
             await startSurvey(interaction);
         } else if (interaction.customId.includes('answer')) {
             await registerAnswer(interaction);
