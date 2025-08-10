@@ -21,7 +21,6 @@ async function replyToInteraction(interaction, content, components) {
 
 async function startSurvey(interaction) {
     const surveyNumber = interaction.customId.split("_")[2];
-    console.log(surveyNumber);
     if (!isNaN(parseInt(surveyNumber))) {
         const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
         const { has_responded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?) AS has_responded', [student_id, surveyNumber])
