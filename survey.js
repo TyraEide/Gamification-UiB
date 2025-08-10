@@ -27,7 +27,7 @@ async function startSurvey(interaction) {
         const { has_responded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?) AS has_responded', [student_id, surveyNumber])
         if (has_responded) {
             interaction.user.send({
-                contet: 'You have already filled out this survey. Thank you for your participation!',
+                content: 'You have already filled out this survey. Thank you for your participation!',
                 components: [],
             })
             deleteMessage(interaction.user, interaction.message.id)
