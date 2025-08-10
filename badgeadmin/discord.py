@@ -121,4 +121,4 @@ def send_questionnaire(survey_number):
             }]
         }
         message_user(student.student_discord_id, data)
-        Survey.objects.filter(pk=survey_number).update(sent=True)
+    Survey.objects.filter(pk=survey_number).update(sent=True)
