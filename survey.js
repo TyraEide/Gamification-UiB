@@ -30,7 +30,7 @@ async function startSurvey(interaction) {
             return
         }
         await initializeUserSession(interaction.user.id, surveyNumber);
-        await sendNewQuestion(interaction, interaction.user, interaction.message.id, surveyNumber);
+        await sendNewQuestion(interaction, surveyNumber);
     
     } else {
         replyToInteraction(interaction, "This does not seem to be connected to a valid survey, please contact the page administrator.", [])
