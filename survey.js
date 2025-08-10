@@ -120,7 +120,7 @@ async function updateSurveyProgress(delta, userId) {
 }
 
 async function sendNewQuestion(user, messageId) {
-    const { questionList, currentIndex } = await getUserSession(user.id);
+    const { questionList, currentIndex, surveyNumber } = await getUserSession(user.id);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
@@ -133,7 +133,7 @@ async function sendNewQuestion(user, messageId) {
         const currentQuestion = questionList[currentIndex];
         
         const components = await buildReactionRow(currentQuestion.answerTypeId);
-        components.push(await buildNavigationRow(currentIndex));
+        components.push(await buildNavigationRow(currentIndex, surveyNumber));
 
         await user.send({
             content: `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
@@ -180,7 +180,7 @@ async function buildReactionRow(answerTypeId) {
     return rows;
 }
 
-async function buildNavigationRow(currentIndex) {
+async function buildNavigationRow(currentIndex, surveyNumber) {
     return new ActionRowBuilder()
             .addComponents(
                 new ButtonBuilder()
@@ -189,7 +189,7 @@ async function buildNavigationRow(currentIndex) {
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0),
                 new ButtonBuilder()
-                    .setCustomId('start_survey')
+                    .setCustomId(`restart_survey_${surveyNumber}`)
                     .setLabel('Restart')
                     .setStyle(ButtonStyle.Danger)
             );
