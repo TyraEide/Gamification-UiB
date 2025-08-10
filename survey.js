@@ -97,7 +97,7 @@ async function writeAnswersToDatabase(userId) {
     const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [userId]);
     const registrationTime = moment.utc().toISOString();
 
-    await execute(db, 'INSERT INTO questionnaire_hasresponded (student_id, surrvey_id, timestamp) VALUES (?, ?, ?)', [student_id, surveyNumber, registrationTime])
+    await execute(db, 'INSERT INTO questionnaire_hasresponded (student_id, survey_id, timestamp) VALUES (?, ?, ?)', [student_id, surveyNumber, registrationTime])
 
     for (const [questionId, answer] of answers.entries()) {
         await execute(db, 'INSERT INTO questionnaire_answer (question_id, answer, student_id, survey_id) VALUES (?, ?, ?, ?)', [questionId, answer, student_id, surveyNumber]);
@@ -154,9 +154,9 @@ async function buildReactionRow(answerTypeId) {
         
         currentRow.addComponents(reactionButton);
 
-        // Can only have 5 buttons in one row
-        if ((index + 1) % 5 === 0 || index === reactions.length - 1) {
-            // Can only have 5 rows in one message
+        // Can only have 5 buttons in one row, but put 4 so it looks nicer on mobile
+        if ((index + 1) % 4 === 0 || index === reactions.length - 1) {
+            // Can only have 4 rows including navigation row in one message
             if (rows.length === 5) {
                 throw new Error('Cannot have more than 5 rows in one message.');
             } else if (currentRow.components.length > 0) {
