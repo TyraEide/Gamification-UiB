@@ -37,7 +37,7 @@ async function startSurvey(interaction) {
 }
 
 async function validateSurvey(interaction) {
-    if (interaction.customId.includes('restart_survey')) {
+    if (!interaction.customId.includes('restart_survey')) {
         const userSession = await getUserSession(interaction.user.id);
         if (userSession) {
             restartButton = new ActionRowBuilder()
