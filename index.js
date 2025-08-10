@@ -70,7 +70,15 @@ client.on('interactionCreate', async interaction => {
 
     } catch (error) {
         console.log("An error occured:", error)
-        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please contact bot administrator for help.", [])
+        restartButton = new ActionRowBuilder()
+                    .addComponents(
+                        new ButtonBuilder()
+                            .setCustomId(`start_survey${surveyNumber}`)
+                            .setLabel('Start survey')
+                            .setStyle(ButtonStyle.Secondary)
+                            .setDisabled(currentIndex === 0)
+                        );
+        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please try again and contact the bot administrator if the error persists.", restartButton)
     }
 });
 
