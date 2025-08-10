@@ -40,7 +40,6 @@ async function registerAnswer(interaction) {
     const answerNumber = interaction.customId.split("_")[1];
     const surveyNumber = interaction.customId.split("_")[2];
     const userSession = await getUserSession(interaction.user.id);
-    console.log(userSession);
     
     if (userSession) {
         await temporarilyStoreAnswers(userSession, answerNumber);
@@ -110,11 +109,15 @@ async function shuffleArray(array) {
 
 async function getUserSession(userId) {
     const session = surveySession.get(userId);
-    return {
-        questionList: session.questionList,
-        currentIndex: session.currentIndex,
-        answers: session.answers,
-        session
+    if (session) {
+        return {
+            questionList: session.questionList,
+            currentIndex: session.currentIndex,
+            answers: session.answers,
+            session
+        };
+    } else {
+        return null;
     }
 }
 
