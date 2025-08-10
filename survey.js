@@ -20,7 +20,8 @@ async function replyErrorMessage(interaction, error) {
     }
 }
 
-async function startSurvey(interaction, surveyNumber) {
+async function startSurvey(interaction) {
+    const surveyNumber = interaction.customId.split("_")[-1]
     const { hasresponded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?)', [interaction.user.id, surveyNumber])
     if (hasresponded) {
         interaction.reply({
