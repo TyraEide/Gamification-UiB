@@ -1,6 +1,7 @@
 import os
 import requests
 from gamification.models import Student, Badge, HasBadge
+from questionnaire.models import Survey
 from django.db import transaction
 
 def verify_discord_user(username):
@@ -120,3 +121,4 @@ def send_questionnaire(survey_number):
             }]
         }
         message_user(student.student_discord_id, data)
+        Survey.objects.filter(pk=survey_number).update(sent=True)

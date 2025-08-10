@@ -13,8 +13,5 @@ def send_survey(request):
     # Send surveys as scheduled
     surveys = Survey.objects.filter(scheduled_time__lte=timezone.now(), sent=False)
     for survey in surveys:
-        with transaction.atomic():
-            discord.send_questionnaire(survey.pk)
-            survey.sent = True
-            survey.save()
+        discord.send_questionnaire(survey.pk)
     return redirect("index")
