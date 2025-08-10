@@ -5,7 +5,7 @@ const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst } = require('./utils/sql');
 const moment = require('moment');
-const { startSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
+const { validateSurvey, registerAnswer, goBack, replyToInteraction, validateSurvey } = require('./survey');
 
 const client = new Client({
     intents: [
@@ -61,7 +61,7 @@ client.on('interactionCreate', async interaction => {
         await interaction.deferUpdate();
 
         if (interaction.customId.includes('start_survey')) {
-            await startSurvey(interaction);
+            await validateSurvey(interaction);
         } else if (interaction.customId.includes('answer')) {
             await registerAnswer(interaction);
         } else if (interaction.customId.includes('back')) {

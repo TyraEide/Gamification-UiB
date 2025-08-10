@@ -21,7 +21,6 @@ async function replyToInteraction(interaction, content, components) {
 
 async function startSurvey(interaction) {
     const surveyNumber = interaction.customId.split("_")[2];
-    console.log(surveyNumber);
     if (!isNaN(parseInt(surveyNumber))) {
         const { student_id } = await fetchFirst(db, 'SELECT id AS student_id FROM gamification_student WHERE student_discord_id = ?', [interaction.user.id]);
         const { has_responded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?) AS has_responded', [student_id, surveyNumber])
@@ -34,6 +33,28 @@ async function startSurvey(interaction) {
     
     } else {
         replyToInteraction(interaction, "This does not seem to be connected to a valid survey, please contact the page administrator.", [])
+    }
+}
+
+async function validateSurvey(interaction) {
+    if (interaction.customId.includes('restart_survey')) {
+        const userSession = await getUserSession(interaction.user.id);
+        if (userSession) {
+            restartButton = new ActionRowBuilder()
+                .addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`start_survey_${surveyNumber}`)
+                        .setLabel('Start survey')
+                        .setStyle(ButtonStyle.Primary)
+                    );
+            await replyToInteraction(
+                interaction,
+                "It seems you're already filling out a survey. Please finish that before starting this one.",
+                [restartButton]
+            )
+        }
+    } else {
+        startSurvey(interaction);
     }
 }
 
@@ -211,7 +232,7 @@ async function buildNavigationRow(currentIndex, surveyNumber) {
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0),
                 new ButtonBuilder()
-                    .setCustomId(`start_survey_${surveyNumber}`)
+                    .setCustomId(`restart_survey_${surveyNumber}`)
                     .setLabel('Restart')
                     .setStyle(ButtonStyle.Danger)
             );
@@ -222,4 +243,4 @@ async function getReactionsForAnswerType(answerTypeId) {
     return type_alternatives.split(" ")
 }
 
-module.exports = { startSurvey, registerAnswer, goBack, replyToInteraction }
+module.exports = { validateSurvey, registerAnswer, goBack, replyToInteraction }
