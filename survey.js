@@ -54,7 +54,7 @@ async function registerAnswer(interaction) {
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0)
                 );
-        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", components);
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
     }
 }
 
@@ -74,7 +74,7 @@ async function goBack(interaction) {
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(currentIndex === 0)
                 );
-        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", components);
+        await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
     }
 }
 
