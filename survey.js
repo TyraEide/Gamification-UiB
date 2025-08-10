@@ -24,6 +24,7 @@ async function startSurvey(interaction) {
     const surveyNumber = interaction.customId.split("_").at(-1)
     if (!isNaN(parseInt(surveyNumber))) {
         const { hasResponded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?) AS hasResponded', [interaction.user.id, surveyNumber])
+        console.log(hasResponded)
         if (hasResponded) {
             interaction.reply({
                 contet: 'You have already filled out this survey. Thank you for your participation!',
