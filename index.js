@@ -64,7 +64,7 @@ client.on('interactionCreate', async interaction => {
             await startSurvey(interaction);
         } else if (interaction.customId.includes('answer')) {
             await registerAnswer(interaction);
-        } else if (interaction.customId.include('back')) {
+        } else if (interaction.customId.includes('back')) {
             await goBack(interaction);
         }
 
