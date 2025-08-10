@@ -51,8 +51,7 @@ async function registerAnswer(interaction) {
                 new ButtonBuilder()
                     .setCustomId(`start_survey_${surveyNumber}`)
                     .setLabel('Start survey')
-                    .setStyle(ButtonStyle.Secondary)
-                    .setDisabled(currentIndex === 0)
+                    .setStyle(ButtonStyle.Primary)
                 );
         await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
     }
@@ -71,8 +70,7 @@ async function goBack(interaction) {
                 new ButtonBuilder()
                     .setCustomId(`start_survey_${surveyNumber}`)
                     .setLabel('Start survey')
-                    .setStyle(ButtonStyle.Secondary)
-                    .setDisabled(currentIndex === 0)
+                    .setStyle(ButtonStyle.Primary)
                 );
         await replyToInteraction(interaction, "It seems your session has expired. Please try again.", restartButton);
     }
