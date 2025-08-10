@@ -45,7 +45,7 @@ async function registerAnswer(interaction) {
     if (userSession) {
         await temporarilyStoreAnswers(userSession, answerNumber);
         await updateSurveyProgress(1, interaction.user.id);
-        await sendNewQuestion(interaction, interaction.user, interaction.message.id, surveyNumber);
+        await sendNewQuestion(interaction, surveyNumber);
     } else {
         restartButton = new ActionRowBuilder()
             .addComponents(
