@@ -1,5 +1,7 @@
 from django.db import models
 from gamification.models import Student
+from django.utils import timezone
+from django.core.exceptions import ValidationError
 
 # Create your models here.
 class AnswerType(models.Model):
@@ -19,9 +21,18 @@ class Question(models.Model):
     
 class Survey(models.Model):
     scheduled_time = models.DateTimeField()
+    sent = models.BooleanField(default=False)
 
     def __str__(self):
         return f"survey_{self.pk}"
+    
+    def clean(self):
+        # Should not be able to schedule surveys in the past
+        if (self.scheduled_time < timezone.now()):
+            raise ValidationError({
+                "scheduled_time": "Cannot schedule events for a time that has passed."
+            })
+
     
 class Answer(models.Model):
     question = models.ForeignKey(Question, on_delete=models.RESTRICT)

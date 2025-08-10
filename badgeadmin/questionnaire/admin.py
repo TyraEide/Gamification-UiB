@@ -44,8 +44,9 @@ class QuestionAdmin(admin.ModelAdmin):
         )
 
 class SurveyAdmin(admin.ModelAdmin):
-    list_display = ["pk", "scheduled_time"]
+    list_display = ["pk", "scheduled_time", "sent"]
     search_fields = ["pk"]
+    list_filter = ["sent"]
 
 class AnswerAdmin(admin.ModelAdmin):
     list_display = ["question", "answer", "student", "survey"]
