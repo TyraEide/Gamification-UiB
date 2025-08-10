@@ -16,12 +16,23 @@ class Question(models.Model):
 
     def __str__(self):
         return f"{self.question_description} ({self.answer_type})"
+    
+class Survey(models.Model):
+    scheduled_time = models.DateTimeField()
 
+    def __str__(self):
+        return f"survey_{self.pk}"
+    
 class Answer(models.Model):
     question = models.ForeignKey(Question, on_delete=models.RESTRICT)
     answer = models.CharField(max_length=2000)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
-    timestamp = models.DateTimeField()
+    survey = models.ForeignKey(Survey, on_delete=models.RESTRICT)
 
     def __str__(self):
         return f"{self.student}_{self.question}_{self.timestamp}"
+    
+class HasResponded(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    survey = models.ForeignKey(Survey, on_delete=models.RESTRICT)
+    timestamp = models.DateTimeField()

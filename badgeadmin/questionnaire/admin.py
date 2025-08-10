@@ -3,7 +3,9 @@ from django.utils.translation import ngettext
 from .models import (
     AnswerType,
     Answer,
-    Question
+    Question,
+    Survey,
+    HasResponded
 )
 
 # Register your models here.
@@ -41,10 +43,22 @@ class QuestionAdmin(admin.ModelAdmin):
             messages.SUCCESS,
         )
 
+class SurveyAdmin(admin.ModelAdmin):
+    list_display = ["pk", "scheduled_time"]
+    search_fields = ["pk"]
+
 class AnswerAdmin(admin.ModelAdmin):
-    list_display = ["question", "answer", "student", "timestamp"]
-    search_fields = ["question", "answer", "student", "timestamp"]
+    list_display = ["question", "answer", "student", "survey"]
+    search_fields = ["question", "answer", "student"]
+    list_filter = ["survey"]
+
+class HasRespondedAdmin(admin.ModelAdmin):
+    list_display = ["student", "survey", "timestamp"]
+    search_fields = ["student"]
+    list_filter = ["survey"]
 
 admin.site.register(AnswerType)
-admin.site.register(Answer, AnswerAdmin)
 admin.site.register(Question, QuestionAdmin)
+admin.site.register(Survey, SurveyAdmin)
+admin.site.register(Answer, AnswerAdmin)
+admin.site.register(HasResponded, HasRespondedAdmin)
