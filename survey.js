@@ -30,7 +30,7 @@ async function startSurvey(interaction) {
             return
         }
         await initializeUserSession(interaction.user.id, surveyNumber);
-        await sendNewQuestion(interaction.user, interaction.message.id, surveyNumber);
+        await sendNewQuestion(interaction, interaction.user, interaction.message.id, surveyNumber);
     
     } else {
         replyToInteraction(interaction, "This does not seem to be connected to a valid survey, please contact the page administrator.", [])
@@ -45,7 +45,7 @@ async function registerAnswer(interaction) {
     if (userSession) {
         await temporarilyStoreAnswers(userSession, answerNumber);
         await updateSurveyProgress(1, interaction.user.id);
-        await sendNewQuestion(interaction.user, interaction.message.id, surveyNumber);
+        await sendNewQuestion(interaction, interaction.user, interaction.message.id, surveyNumber);
     } else {
         restartButton = new ActionRowBuilder()
             .addComponents(
@@ -145,15 +145,18 @@ async function updateSurveyProgress(delta, userId) {
 
 }
 
-async function sendNewQuestion(user, messageId, surveyNumber) {
-    const { questionList, currentIndex } = await getUserSession(user.id);
+async function sendNewQuestion(interaction, surveyNumber) {
+    const userId = interaction.user.id;
+    const { questionList, currentIndex } = await getUserSession(userId);
     const totalQuestions = questionList.length;
 
     if (currentIndex >= totalQuestions) {
-        await writeAnswersToDatabase(user.id, surveyNumber);
-        user.send({
-            content: 'Thank you for responding to this survey! Your input is greatly appreciated.'
-        });
+        await writeAnswersToDatabase(userId, surveyNumber);
+        await replyToInteraction(
+            interaction,
+            "Thank you for responding to this survey! Your input is greatly appreciated.",
+            []
+        );
         
     } else {
         const currentQuestion = questionList[currentIndex];
@@ -161,12 +164,12 @@ async function sendNewQuestion(user, messageId, surveyNumber) {
         const components = await buildReactionRow(currentQuestion.answerTypeId, surveyNumber);
         components.push(await buildNavigationRow(currentIndex, surveyNumber));
 
-        await user.send({
-            content: `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
-            components: components
-        });
+        await replyToInteraction(
+            interaction, 
+            `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
+            components
+        );
     }
-    await deleteMessage(user, messageId);
 }
 
 async function deleteMessage(user, messageId) {
