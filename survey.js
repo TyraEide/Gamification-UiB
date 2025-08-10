@@ -30,7 +30,6 @@ async function startSurvey(interaction) {
                 content: 'You have already filled out this survey. Thank you for your participation!',
                 components: [],
             })
-            deleteMessage(interaction.user, interaction.message.id)
         }
         await initializeUserSession(interaction.user.id, surveyNumber);
         await sendNewQuestion(interaction.user, interaction.message.id);
