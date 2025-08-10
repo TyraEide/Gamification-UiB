@@ -22,16 +22,21 @@ async function replyErrorMessage(interaction, error) {
 
 async function startSurvey(interaction) {
     const surveyNumber = interaction.customId.split("_").at(-1)
-    console.log(surveyNumber)
-    const { hasresponded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?)', [interaction.user.id, surveyNumber])
-    if (hasresponded) {
-        interaction.reply({
-            contet: 'You have already filled out this survey. Thank you for your participation!',
-            components: [],
-        })
+    if (surveyNumber.isNumeric()) {
+        console.log(surveyNumber)
+        const { hasresponded } = await fetchFirst(db, 'SELECT EXISTS(SELECT 1 FROM questionnaire_hasresponded WHERE student_id = ? AND survey_id = ?)', [interaction.user.id, surveyNumber])
+        if (hasresponded) {
+            interaction.reply({
+                contet: 'You have already filled out this survey. Thank you for your participation!',
+                components: [],
+            })
+        }
+        await initializeUserSession(interaction.user.id, surveyNumber);
+        await sendNewQuestion(interaction.user, interaction.message.id);
+    
+    } else {
+        interaction.reply("This does not seem to be connected to a valid survey, please contact the page administrator.")
     }
-    await initializeUserSession(interaction.user.id, surveyNumber);
-    await sendNewQuestion(interaction.user, interaction.message.id);
 }
 
 async function registerAnswer(interaction) {
