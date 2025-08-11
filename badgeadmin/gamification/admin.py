@@ -4,10 +4,11 @@ from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
 from django.db.models import Case, When, Value, BooleanField
 from django.template.response import TemplateResponse
 from django.utils.html import format_html
+from django.utils import timezone
 from django.urls import reverse
 from django.http import HttpResponseRedirect, HttpRequest
 from .changelist import GamificationChangeList
-from .filters import HasAttendedFilter, DoneTaskFilter, HasBadgeFilter
+from .filters import HasAttendedFilter, DoneTaskFilter, HasBadgeFilter, UpcomingEventFilter
 from sites import gamification_site
 from .models import (
     Badge, 
@@ -175,6 +176,7 @@ class TaskAdmin(GamificationAdmin):
 class EventAdmin(GamificationAdmin):
     change_list_template = "event/change_list.html"
     search_fields = ["event_name", "event_type__type_name"]
+    ordering = ["event_start", "pk"]
 
     def get_event_points(self, obj):
         return obj.event_type.type_points
@@ -192,7 +194,7 @@ class EventAdmin(GamificationAdmin):
         return list_display
     
     def get_list_filter(self, request):
-        list_filter = ["event_type"]
+        list_filter = ["event_type", UpcomingEventFilter]
         if (Student.objects.filter(user=request.user).exists()):
             list_filter.append(HasAttendedFilter)
         return list_filter
