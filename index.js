@@ -75,8 +75,7 @@ client.on('interactionCreate', async interaction => {
                         new ButtonBuilder()
                             .setCustomId(`start_survey${surveyNumber}`)
                             .setLabel('Start survey')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(currentIndex === 0)
+                            .setStyle(ButtonStyle.Primary)
                         );
         await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please try again and contact the bot administrator if the error persists.", [restartButton])
     }
