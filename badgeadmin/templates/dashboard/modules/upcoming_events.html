@@ -8,6 +8,9 @@
             <tr>
                 <th scope="col">Event name</th>
                 <th scope="col">Event start</th>
+                {% if has_create_qr_code_for_event_permission %}
+                <th scope="col">Register attendance</th>
+                {% endif %}
             </tr>
         </thead>
         {% for event in upcoming_events %}
@@ -20,6 +23,11 @@
                 <td>
                     {{ event.event_start }}
                 </td>
+                {% if has_create_qr_code_for_event_permission %}
+                {% with event.pk as pk %}
+                <td><a href="{% url 'gamification:generate_qrcode' pk%}" class="button round">Generate qr-code</a></td>
+                {% endwith %}
+                {% endif %}
             </tr>
         {% endfor %}
         {% else %}

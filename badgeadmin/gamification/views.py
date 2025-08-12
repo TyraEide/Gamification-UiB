@@ -223,6 +223,11 @@ def register_hasbadge(request):
 
         for student in students:
             student = Student.objects.get(id=student[0])
+            experiment_group = student.user.groups.filter(name__contains="Experiment").first()
+            if (badge.high_control and not experiment_group.name == "Experiment_High"):
+                continue
+            if (not badge.high_control and not experiment_group.name == "Experiment_Low"):
+                continue
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 
     return redirect("gamification:changelist", "hasbadge")
@@ -241,7 +246,7 @@ def register_attendance(request, token):
         with transaction.atomic():
             user = request.user
             if (user.groups.filter(name="Student").exists()):
-                student = Student.objects.get(user=request.user)
+                student = Student.objects.get(user=user)
                 event = Event.objects.get(pk=data["pk"])
 
                 _, created = HasAttended.objects.get_or_create(
@@ -253,7 +258,12 @@ def register_attendance(request, token):
                 )
 
                 if created:
-                    messages.success(request, f"Successfully registered attendance for {event}. You gained {event.event_type.type_points} points!")
+                    experiment_group = user.groups.filter(name__contains="Experiment").first()
+                    if (experiment_group.name == "Experiment_Control"):
+                        messages.success(request, f"Successfully registered attendance for {event}!")
+                    else:
+                        messages.success(request, f"Successfully registered attendance for {event}. You gained {event.event_type.type_points} points!")
+ 
                 else:
                     messages.warning(request, f"You have already registered attendance for {event}.")
             else:

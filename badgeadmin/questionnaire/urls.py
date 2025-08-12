@@ -5,5 +5,5 @@ from . import views
 app_name = QuestionnaireConfig.name
 
 urlpatterns = [
-    path("send/", views.send_questionnaire, name="send")
+    path("send/", views.send_survey, name="send")
 ]

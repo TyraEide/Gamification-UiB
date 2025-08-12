@@ -9,6 +9,7 @@ class Badge(models.Model):
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
+    high_control = models.BooleanField()
 
     def __str__(self):
         return self.badge_name
@@ -32,6 +33,11 @@ class Badge(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+    class Meta:
+        permissions = [
+            ("view_high_control_badge", "Can view badge marked with high control")
+        ]
 
     
 class StaffRole(models.Model):
@@ -77,11 +83,19 @@ class Student(models.Model):
     def save(self, *args, **kwargs):
         try:
             with transaction.atomic():
+                if(not self.pk):
+                    no_discord_group = Group.objects.get(name="NoDiscord")
+                    student_group = Group.objects.get(name="Student")
+                    experiment_groups = Group.objects.filter(name__contains="Experiment")
+                    
+                    self.user.groups.remove(no_discord_group)
+                    self.user.groups.add(student_group)
+                    
+                    import random
+                    random_group = random.choice(experiment_groups)
+                    self.user.groups.add(random_group)
                 super(Student, self).save(*args, **kwargs)
-                no_discord_group = Group.objects.get(name="NoDiscord")
-                student_group = Group.objects.get(name="Student")
-                self.user.groups.remove(no_discord_group)
-                self.user.groups.add(student_group)
+
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
         
@@ -228,7 +242,9 @@ class HasAttended(models.Model):
         try:
             with transaction.atomic():
                 super(HasAttended, self).save(*args, **kwargs)
-                Student.objects.get(student_id=self.student.student_id).add_points(self.event.event_type.type_points)
+                # Only give points to students in experiment groups
+                if (self.student.user.groups.filter(name__in=["Experiment_High", "Experiment_Low"])):
+                    self.student.add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     

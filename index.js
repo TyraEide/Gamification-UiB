@@ -5,7 +5,7 @@ const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst } = require('./utils/sql');
 const moment = require('moment');
-const { startSurvey, registerAnswer, goBack, replyErrorMessage } = require('./survey');
+const { validateSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
 
 const client = new Client({
     intents: [
@@ -21,7 +21,7 @@ const client = new Client({
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
-            const { student, last_message_time } = await fetchFirst(db, 'SELECT id AS student, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            const { student, user_id, last_message_time } = await fetchFirst(db, 'SELECT id AS student, user_id, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
@@ -36,10 +36,13 @@ client.on(Events.MessageCreate, async message => {
                     }
                 }
 
-                // Update points and last message time
+                // Update points if student is in experiment group and last message time
                 if (point) {
-                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
+                    const { user_group } = await execute('SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id])
+                    if (user_group.some(e => e === 'Experiment_High') || user_group.some(e => e === 'Experiment_Low')) {
+                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
+                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
+                    }
                 }
 
                 // Register message event
@@ -57,16 +60,24 @@ client.on('interactionCreate', async interaction => {
     try {
         await interaction.deferUpdate();
 
-        if (interaction.customId === 'start_survey') {
-            await startSurvey(interaction);
+        if (interaction.customId.includes('start_survey')) {
+            await validateSurvey(interaction);
         } else if (interaction.customId.includes('answer')) {
             await registerAnswer(interaction);
-        } else if (interaction.customId === 'back') {
+        } else if (interaction.customId.includes('back')) {
             await goBack(interaction);
         }
 
     } catch (error) {
-        await replyErrorMessage(interaction, error)
+        console.log("An error occured:", error)
+        restartButton = new ActionRowBuilder()
+                    .addComponents(
+                        new ButtonBuilder()
+                            .setCustomId(`start_survey${surveyNumber}`)
+                            .setLabel('Start survey')
+                            .setStyle(ButtonStyle.Primary)
+                        );
+        await replyToInteraction(interaction, "An unknown error occured while filling out the survey. Please try again and contact the bot administrator if the error persists.", [restartButton])
     }
 });
 

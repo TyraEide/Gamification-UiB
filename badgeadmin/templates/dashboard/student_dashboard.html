@@ -22,7 +22,13 @@ You have earned {{ total_points }} {% if total_points == 1%}point{% else %}point
     {% include "dashboard/modules/upcoming_events.html" %}
 </div>
 <div id="content-related" style="width: 100%; clear: both; margin: 0; background: var(--body-bg)">
-    <h2><a href="{% url 'leaderboard' %}">Go to leaderboard</a></h2>
+    {% if rank %}
+        <h2>You are number {{ rank }} on the leaderboard!
+            {% if points_to_next_rank %}You need {{ points_to_next_rank }} {% if points_to_next_rank == 1%}point{% else %}points{% endif %} to rank up!
+            {% elif not rank == 1 %}You have the same amount of points as the person ranking above you!
+            {% endif %}</h2>
+    {% endif %}
+    <a href="{% url 'leaderboard' %}" class="button" style="padding: 8px;">Go to leaderboard</a>
     
 </div>
 {% endblock %}

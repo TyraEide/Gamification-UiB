@@ -12,8 +12,11 @@ def delete_students(sender, instance: Student, **kwargs):
         with transaction.atomic():
             no_discord_group = Group.objects.get(name="NoDiscord")
             student_group = Group.objects.get(name="Student")
+            experiment_groups = Group.objects.filter(name__contains="Experiment")
             instance.user.groups.add(no_discord_group)
             instance.user.groups.remove(student_group)
+            for group in experiment_groups:
+                instance.user.groups.remove(group)
 
 @receiver(pre_delete, sender=HasAttended)
 def delete_attendance(sender, instance: HasAttended, **kwargs):
@@ -69,21 +72,6 @@ def initialize_groups(sender, **kwargs):
                             group.permissions.add(*group_perms)
         except Exception as e:
             raise Exception(f"Could not create groups {group_name}: {e}")
-
-
-    try:
-        with transaction.atomic():
-            student_group, _ = Group.objects.get_or_create(name="Student")
-            if _:
-                permissions = {
-                    Permission.objects.get(name="Can view badge"),
-                    Permission.objects.get(name="Can view event"),
-                    Permission.objects.get(name="Can view task"),
-                }
-
-                student_group.permissions.add(*permissions)
-    except Exception as e:
-        raise Exception(f"Could not create group Student: {e}")
 
 def create_staff_roles(sender, **kwargs):
     """

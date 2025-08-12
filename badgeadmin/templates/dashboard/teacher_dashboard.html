@@ -7,17 +7,20 @@
 {% block content %}
 <h2>Your students have earned {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} this week{% if total_badges or total_events or total_messages %} from{% else %}.{% endif %}
 {% if total_badges %}
-    {{ total_badges }} {% if total_badges == 1 %}badge{% else %}badges{% endif %}{% if attended_events and messages_sent %},{% elif attended_events or messages_sent %} and{% else %}!{% endif %}
+    {{ total_badges }} {% if total_badges == 1 %}badge{% else %}badges{% endif %}{% if total_events and total_messages %},{% elif total_events or total_messages %} and{% else %}!{% endif %}
 {% endif %}
-{% if attended_events %}
-    attending {{ attended_events }} {% if attended_events == 1 %}event{% else %}events{% endif %}{% if messages_sent %} and{% else %}!{% endif %}
+{% if total_events %}
+    attending {{ total_events }} {% if total_events == 1 %}event{% else %}events{% endif %}{% if total_messages %} and{% else %}!{% endif %}
 {% endif %}
-{% if messages_sent %}
-    sending {{ messages_sent }} {% if messages_sent == 1 %}message{% else %}messages{% endif %} on Discord!
+{% if total_messages %}
+    sending {{ total_messages }} {% if total_messages == 1 %}message{% else %}messages{% endif %} on Discord!
 {% endif %}
 </h2>
 
 <div id="content-main">
-    {% include "dashboard/modules/leaderboard.html" %}
-</div>    
+    {% include "dashboard/modules/upcoming_events.html" %}
+</div>
+<div id="content-related" style="width: 100%; clear: both; margin: 0; background: var(--body-bg)">
+    <a href="{% url 'leaderboard' %}" class="button" style="padding: 8px;">Go to leaderboard</a>
+</div>
 {% endblock %}

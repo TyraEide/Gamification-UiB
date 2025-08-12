@@ -1,6 +1,7 @@
 import os
 import requests
 from gamification.models import Student, Badge, HasBadge
+from questionnaire.models import Survey
 from django.db import transaction
 
 def verify_discord_user(username):
@@ -101,7 +102,7 @@ def alert_students():
             message_user(student.student_discord_id, data)
             HasBadge.objects.filter(student=student, badge=badge).update(alerted=1)
 
-def send_questionnaire():
+def send_questionnaire(survey_number):
     students = Student.objects.all()
 
     for student in students:
@@ -114,9 +115,10 @@ def send_questionnaire():
                             "type": 2,
                             "label": "Start the survey",
                             "style": 1,
-                            "custom_id": "start_survey"
+                            "custom_id": f"start_survey_{survey_number}"
                         }
                     ]
             }]
         }
         message_user(student.student_discord_id, data)
+    Survey.objects.filter(pk=survey_number).update(sent=True)
