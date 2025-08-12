@@ -32,9 +32,13 @@ def index(request):
     
     #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
+        context.update({
+            "first_name": user.first_name
+        })
+
         experiment_group = user.groups.get(name__contains="Experiment")
 
-        if (experiment_group):
+        if (experiment_group.name != "Experiment_Control"):
             # BOTH EXPERIMENT GROUPS
             student = Student.objects.get(user=user)
             has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
@@ -47,7 +51,6 @@ def index(request):
                 "latest_badges": has_badges[:5],
                 "upcoming_tasks": upcoming_tasks[:5],
                 "upcoming_events": upcoming_events[:5],
-                "first_name": user.first_name,
                 "total_points": student.student_total_points,
                 "total_badges": has_badges.count(),
                 "total_events": attended_events.count(),
@@ -67,7 +70,7 @@ def index(request):
                     "points_to_next_rank": points_to_next_rank,
                 })
         else:
-            return render(request, "gamification/index.html", context)
+            return render(request, "dashboard/control_dashboard.html", context)
 
         return render(request, "dashboard/student_dashboard.html", context)
     
