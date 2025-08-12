@@ -176,6 +176,7 @@ class TaskAdmin(GamificationAdmin):
 class EventAdmin(GamificationAdmin):
     change_list_template = "event/change_list.html"
     search_fields = ["event_name", "event_type__type_name"]
+    ordering = ["event_start", "pk"]
 
     def get_event_points(self, obj):
         return obj.event_type.type_points

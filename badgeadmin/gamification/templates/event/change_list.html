@@ -4,7 +4,7 @@
 {% block search %}
 <h2>
 {% if request.GET.passed == "yes" %}
-<a href="{% url 'gamification:changelist' 'event' %}" style="color: white">Show only upcoming events</a>
+<a href="{% url 'gamification:changelist' 'event' %}" style="color: white">Hide passed events</a>
 {% else %}
 <a href="{% url 'gamification:changelist' 'event' %}?passed=yes" style="color: white">Show passed events</a>
 {% endif %}
