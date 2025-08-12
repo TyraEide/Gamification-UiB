@@ -78,7 +78,7 @@ def index(request):
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
         events = HasAttended.objects.filter(timestamp__gte=start_of_week)
-        upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
+        upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
 
         teacher = user.groups.filter(name="Teacher").exists()
