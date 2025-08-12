@@ -4,7 +4,7 @@ from gamification.models import EventType
 
 # Filters HasAttendedFilter, HasBadgeFilter and DoneTaskFilter was implemented with help from Microsoft Copilot
 class HasAttendedFilter(SimpleListFilter):
-    title = "attendance"
+    title = "By attendance"
     parameter_name = "has_attended"
 
     def lookups(self, request, model_admin):
