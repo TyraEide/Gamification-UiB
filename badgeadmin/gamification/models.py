@@ -86,8 +86,14 @@ class Student(models.Model):
                 super(Student, self).save(*args, **kwargs)
                 no_discord_group = Group.objects.get(name="NoDiscord")
                 student_group = Group.objects.get(name="Student")
+                experiment_groups = Group.objects.filter(name__contains="Experiment")
+                
                 self.user.groups.remove(no_discord_group)
                 self.user.groups.add(student_group)
+                
+                import random
+                random_group = random.choice(experiment_groups)
+                self.user.groups.add(random_group)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
         
@@ -235,7 +241,7 @@ class HasAttended(models.Model):
             with transaction.atomic():
                 super(HasAttended, self).save(*args, **kwargs)
                 # Only give points to students in experiment groups
-                if (self.student.user.groups.filter(name__in=["High Control", "Low Control"])):
+                if (self.student.user.groups.filter(name__in=["Experiment_High", "Experiment_Low"])):
                     self.student.add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")

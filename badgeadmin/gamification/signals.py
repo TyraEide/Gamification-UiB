@@ -12,8 +12,11 @@ def delete_students(sender, instance: Student, **kwargs):
         with transaction.atomic():
             no_discord_group = Group.objects.get(name="NoDiscord")
             student_group = Group.objects.get(name="Student")
+            experiment_groups = Group.objects.filter(name__contains="Experiment")
             instance.user.groups.add(no_discord_group)
             instance.user.groups.remove(student_group)
+            for group in experiment_groups:
+                instance.user.groups.remove(group)
 
 @receiver(pre_delete, sender=HasAttended)
 def delete_attendance(sender, instance: HasAttended, **kwargs):

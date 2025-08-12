@@ -32,7 +32,7 @@ def index(request):
     
     #---------- STUDENT DASHBOARD ---------------
     if (user.groups.filter(name="Student").exists()):
-        experiment_group = user.groups.filter(name__in=["High Control", "Low Control"])
+        experiment_group = user.groups.get(name__contains="Experiment")
 
         if (experiment_group):
             # BOTH EXPERIMENT GROUPS
@@ -55,7 +55,7 @@ def index(request):
             })
 
             # HIGH CONTROL EXPERIMENT GROUP
-            if (user.groups.filter(name="High Control").exists()):
+            if (experiment_group.name == "Experiment_High"):
                 leaderboard = Student.objects.order_by("-student_total_points")
                 index = list(leaderboard).index(student)
 

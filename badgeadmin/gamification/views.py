@@ -223,9 +223,10 @@ def register_hasbadge(request):
 
         for student in students:
             student = Student.objects.get(id=student[0])
-            if (student.user.groups.filter(name="Low Control").exists() and badge.high_control):
+            experiment_group = student.user.groups.filter(name__contains="Experiment").first()
+            if (badge.high_control and not experiment_group.name == "Experiment_High"):
                 continue
-            if (student.user.groups.filter(name="High Control").exists() and not badge.high_control):
+            if (not badge.high_control and not experiment_group.name == "Experiment_Low"):
                 continue
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.datetime.now()})
 

@@ -127,10 +127,12 @@ class BadgeAdmin(GamificationAdmin):
                 When(id__in=has_badge_ids, then=Value(True)),
                 default=Value(False),
                 output_field=BooleanField()
-            ))
-        if (request.user.groups.filter(name="High Control")):
+            )
+        )
+        experiment_group = request.user.groups.filter(name__contains="Experiment").first()
+        if (experiment_group.name == "Experiment_High"):
             return qs.filter(high_control=True)
-        if (request.user.groups.filter(name="Low Control")):
+        if (experiment_group.name == "Experiment_Low"):
             return qs.filter(has_badge=True, high_control=False)
         return qs
 
