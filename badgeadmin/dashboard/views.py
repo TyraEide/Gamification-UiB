@@ -36,7 +36,7 @@ def index(request):
             "first_name": user.first_name
         })
 
-        experiment_group = user.groups.get(name__contains="Experiment")
+        experiment_group = user.groups.filter(name__contains="Experiment").first()
 
         if (experiment_group.name != "Experiment_Control"):
             # BOTH EXPERIMENT GROUPS

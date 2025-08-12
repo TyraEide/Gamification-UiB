@@ -258,8 +258,8 @@ def register_attendance(request, token):
                 )
 
                 if created:
-                    experiment_group = user.groups.filter(name__contains="Experiment")
-                    if experiment_group.name != "Experiment_Control":
+                    experiment_group = user.groups.filter(name__contains="Experiment").first()
+                    if (experiment_group.name == "Experiment_Control"):
                         messages.success(request, f"Successfully registered attendance for {event}!")
                     else:
                         messages.success(request, f"Successfully registered attendance for {event}. You gained {event.event_type.type_points} points!")
