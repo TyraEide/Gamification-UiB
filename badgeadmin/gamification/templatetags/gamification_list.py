@@ -2,6 +2,8 @@ from .base import InclusionAdminNode
 from django.template import Library
 from django.contrib.admin.templatetags.admin_list import result_list, items_for_result, result_headers
 from django.utils.safestring import mark_safe
+from django.template.loader import get_template
+
 
 register = Library()
 
@@ -43,4 +45,15 @@ def change_list_object_tools_tag(parser, token):
         token,
         func=lambda context: context,
         template_name="change_list_object_tools.html",
+    )
+
+@register.simple_tag
+def event_list_filter(cl, spec):
+    tpl = get_template("event/filter.html")
+    return tpl.render(
+        {
+            "title": spec.title,
+            "choices": list(spec.choices(cl)),
+            "spec": spec,
+        }
     )
