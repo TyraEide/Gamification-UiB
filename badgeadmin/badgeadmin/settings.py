@@ -26,10 +26,10 @@ DB_DIR = Path(__file__).resolve().parent.parent.parent.parent / "db"
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 COURSE_CODE = ""
-COURSE_ID = f"{os.getenv('COURSE_ID')}_{COURSE_CODE}"
-DISCORD_TOKEN = f"{os.getenv('DISCORD_TOKEN')}_{COURSE_CODE}"
-DISCORD_GUILD_ID = f"{os.getenv('DISCORD_GUILD_ID')}_{COURSE_CODE}"
-DISCORD_ANNOUNCEMENT_CHANNEL_ID = f"{os.getenv('DISCORD_ANNOUNCEMENT_CHANNEL_ID')}_{COURSE_CODE}"
+COURSE_ID = os.getenv(f'COURSE_ID_{COURSE_CODE}')
+DISCORD_TOKEN = os.getenv(f'DISCORD_TOKEN_{COURSE_CODE}')
+DISCORD_GUILD_ID = os.getenv(f'DISCORD_GUILD_ID_{COURSE_CODE}')
+DISCORD_ANNOUNCEMENT_CHANNEL_ID = os.getenv(f'DISCORD_ANNOUNCEMENT_CHANNEL_ID_{COURSE_CODE}')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
