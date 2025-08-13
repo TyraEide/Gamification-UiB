@@ -3,10 +3,11 @@ import requests
 from gamification.models import Student, Badge, HasBadge
 from questionnaire.models import Survey
 from django.db import transaction
+from badgeadmin.settings import DISCORD_TOKEN, DISCORD_GUILD_ID
 
 def verify_discord_user(username):
-    bot_token = os.getenv("DISCORD_TOKEN")
-    guild_id = os.getenv("DISCORD_GUILD_ID")
+    bot_token = DISCORD_TOKEN
+    guild_id = DISCORD_GUILD_ID
     url = f"https://discord.com/api/v10/guilds/{guild_id}/members/search"
 
     try:
@@ -46,7 +47,7 @@ def generate_leaderboard_message(places: int):
 
     
 def message_channel(channel_id: str, data: dict):
-    bot_token = os.getenv("DISCORD_TOKEN")
+    bot_token = DISCORD_TOKEN
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
 
     try:
@@ -64,7 +65,7 @@ def message_channel(channel_id: str, data: dict):
         print("Error: ", e)
 
 def message_user(user_id: str, data: dict):
-    bot_token = os.getenv("DISCORD_TOKEN")
+    bot_token = DISCORD_TOKEN
     url = f"https://discord.com/api/v10/users/@me/channels"
     json = {"recipient_id": user_id}
 

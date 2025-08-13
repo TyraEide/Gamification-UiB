@@ -292,11 +292,11 @@ def generate_qrcode(request, pk):
     context.update(gamification_site.each_context(request))
     return render(request, "event/qr-code.html", context=context)
 
-
+from badgeadmin.settings import DISCORD_ANNOUNCEMENT_CHANNEL_ID
 @login_required
 def share_leaderboard(request):
     message = discord.generate_leaderboard_message(5)
-    channel_id = os.getenv("DISCORD_ANNOUNCEMENT_CHANNEL_ID")
+    channel_id = DISCORD_ANNOUNCEMENT_CHANNEL_ID
     data = {
         "content": message
     }
