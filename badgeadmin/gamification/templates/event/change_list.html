@@ -1,5 +1,9 @@
 {% extends "gamification/change_list.html" %}
-{% load i18n admin_list gamification_list %}
+{% load i18n admin_list gamification_list static %}
+
+{% block extrastyle %}{{ block.super }}
+  <script src="{% static  'admin/js/events.js' %}"></script>
+{% endblock %}
 
 {% block search %}
 <h2>
