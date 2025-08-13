@@ -1,6 +1,7 @@
 import requests
 import os
 from gamification.models import Student, Task, DoneTask
+from badgeadmin.settings import COURSE_ID
 
 def print(*args, **kwargs):
     import sys
@@ -8,7 +9,7 @@ def print(*args, **kwargs):
     builtins.print(*args, **kwargs, file=sys.stderr)
 
 def import_users(enrollment_type: list):
-    course_id = os.getenv("COURSE_ID")
+    course_id = COURSE_ID
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/users"
 
@@ -51,7 +52,7 @@ def import_users(enrollment_type: list):
     return result
 
 def import_events():
-    course_id = os.getenv("COURSE_ID")
+    course_id = COURSE_ID
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/calendar_events/"
     
@@ -84,7 +85,7 @@ def import_events():
         return []
 
 def import_tasks():
-    course_id = os.getenv("COURSE_ID")
+    course_id = COURSE_ID
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/assignments"
     
@@ -118,7 +119,7 @@ def import_tasks():
         return []
     
 def filter_published_tasks(tasks):
-    course_id = os.getenv("COURSE_ID")
+    course_id = COURSE_ID
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/assignments/"
 
@@ -152,7 +153,7 @@ def register_donetask(students, tasks):
     Gets all submissions from the mitt uib api for a given set of students and tasks (identified with mitt uib id)
     and registers this task as done for the students that have submitted.
     """
-    course_id = os.getenv("COURSE_ID")
+    course_id = COURSE_ID
     authtoken = os.getenv("AUTHTOKEN")
     url = f"https://mitt.uib.no/api/v1/courses/{course_id}/students/submissions/"
 
