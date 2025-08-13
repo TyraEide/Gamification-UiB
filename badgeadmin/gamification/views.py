@@ -297,17 +297,16 @@ from qrcode.image.svg import SvgPathImage
 def generate_qrcode(request, pk):
     activation_time = request.GET.get("activation_time")
     if not activation_time:
-        activation_time = timezone.now()
+        activation_time = timezone.localtime(timezone.now())
     else:
-        activation_time = parse_datetime(activation_time)
-    activation_time_str = timezone.localtime(activation_time).strftime("%d.%m.%Y, %H:%M")
+        activation_time = timezone.localtime(parse_datetime(activation_time)).replace(tzinfo=None)
 
     relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_time))
     absolute_url = request.build_absolute_uri(relative_url)
     img = qrcode.make(absolute_url, image_factory=SvgPathImage)
     file_name = f"admin/img/qr-codes/event_{pk}.svg"
     img.save(f"{settings.BASE_DIR}/static/{file_name}")
-    messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_time_str)
+    messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + str(activation_time))
     
     context={
         "qrcode": file_name,
