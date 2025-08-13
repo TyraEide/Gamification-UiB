@@ -126,14 +126,14 @@ class BadgeAdmin(GamificationAdmin):
             qs = qs.annotate(has_badge=Case(
                 When(id__in=has_badge_ids, then=Value(True)),
                 default=Value(False),
-                output_field=BooleanField()
+                output_field=BooleanField())
             )
-        )
-        experiment_group = request.user.groups.filter(name__contains="Experiment").first()
-        if (experiment_group.name == "Experiment_High"):
-            return qs.filter(high_control=True)
-        if (experiment_group.name == "Experiment_Low"):
-            return qs.filter(has_badge=True, high_control=False)
+            
+            experiment_group = request.user.groups.filter(name__contains="Experiment").first()
+            if (experiment_group.name == "Experiment_High"):
+                return qs.filter(high_control=True)
+            if (experiment_group.name == "Experiment_Low"):
+                return qs.filter(has_badge=True, high_control=False)
         return qs
 
 class TaskAdmin(GamificationAdmin):
