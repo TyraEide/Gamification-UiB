@@ -12,7 +12,8 @@
 
 {% block content %}
     {{ message }}
-    <br><br>
+    <p>By submitting your username, you are agreeing to the <a href="{% url 'user_agreement' %}">user agreement.</a></p>
+    <br>
     <form action="{% url 'verification' %}" method="post">
         {% csrf_token %}
         {{ form }}

@@ -7,4 +7,5 @@ urlpatterns = [
     path("submit_feedback/", views.submit_feedback, name="submit_feedback"),
     path("access_denied/", views.access_denied, name="access_denied"),
     path("leaderboard", views.leaderboard, name="leaderboard"),
+    path("user_agreement", views.user_agreement, name="user_agreement"),
 ]

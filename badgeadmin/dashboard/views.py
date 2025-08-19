@@ -257,7 +257,8 @@ def verify_user(request):
                 "title": "Finish registration",
                 "message": """
                             You have not finished registration! 
-                            Please submit your discord username to start receiving badges and points.""",
+                            Please submit your discord username to start receiving badges and points.
+                            """,
                 "form": form,
             }
 
@@ -298,6 +299,12 @@ def submit_feedback(request):
             
 
     return redirect("index")
+
+def user_agreement(request):
+    context = {
+        "title": "User Agreement"
+    }
+    return render(request, "dashboard/user_agreement.html", context)
 
 def access_denied(request):
     context = {
