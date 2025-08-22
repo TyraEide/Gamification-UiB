@@ -301,10 +301,7 @@ def submit_feedback(request):
     return redirect("index")
 
 def user_agreement(request):
-    context = {
-        "title": "User Agreement"
-    }
-    return render(request, "dashboard/user_agreement.html", context)
+    return render(request, "dashboard/user_agreement.html")
 
 def access_denied(request):
     context = {

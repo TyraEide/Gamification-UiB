@@ -12,7 +12,7 @@
 
 {% block content %}
     {{ message }}
-    <p>By submitting your username, you are agreeing to the <a href="{% url 'user_agreement' %}">user agreement.</a></p>
+    <p>By submitting your username, you agree to participate in this study. Please see the <a href="{% url 'user_agreement' %}">user agreement</a> for more details about the study.</p>
     <br>
     <form action="{% url 'verification' %}" method="post">
         {% csrf_token %}
