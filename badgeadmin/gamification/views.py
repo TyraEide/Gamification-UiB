@@ -303,7 +303,7 @@ def generate_qrcode(request, pk):
     context.update(gamification_site.each_context(request))
     
     if request.method == "GET":
-        form = QrCodeActivationForm({"activation_date": timezone.now().date(), "activation_time": timezone.now().time()})
+        form = QrCodeActivationForm({"activation_date": timezone.now().date(), "activation_time": timezone.localtime(timezone.now()).time()})
 
         context.update({
             "form": form,
