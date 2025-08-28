@@ -318,6 +318,7 @@ def generate_qrcode(request, pk):
 
             local_tz = timezone.get_current_timezone()
             activation_datetime = timezone.make_aware(datetime.combine(activation_date, activation_time), local_tz)
+            activation_datetime_display = timezone.localtime(activation_datetime).strftime("%d.%m.%Y, %H:%M")
 
             relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_datetime))
             absolute_url = request.build_absolute_uri(relative_url)
@@ -325,7 +326,7 @@ def generate_qrcode(request, pk):
             img = qrcode.make(absolute_url, image_factory=SvgPathImage)
             file_name = f"admin/img/qr-codes/event_{pk}.svg"
             img.save(f"{settings.BASE_DIR}/static/{file_name}")
-            messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + str(activation_date) + " " + str(activation_time))
+            messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_datetime_display)
             
             context.update({
                 "qrcode": file_name,
