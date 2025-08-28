@@ -25,7 +25,7 @@
                 </td>
                 {% if has_create_qr_code_for_event_permission %}
                 {% with event.pk as pk %}
-                <td><a href="{% url 'gamification:generate_qrcode' pk%}" class="button round" onclick="setActivationTime(event)">Generate qr-code</a></td>
+                <td><a href="{% url 'gamification:generate_qrcode' pk%}" class="button round">Generate qr-code</a></td>
                 {% endwith %}
                 {% endif %}
             </tr>

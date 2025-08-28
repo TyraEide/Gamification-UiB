@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
@@ -243,17 +243,15 @@ def register_attendance(request, token):
     serializer = URLSafeTimedSerializer(settings.SECRET_KEY)
     try:
         data = serializer.loads(token)
-        print(data["activation_time"])
-        print(timezone.now())
-        activation_time = parse_datetime(data["activation_time"])
-        if timezone.now() > activation_time + timedelta(minutes=15):
+        activation_datetime = parse_datetime(data["activation_datetime"])
+        if timezone.now() > activation_datetime + timedelta(minutes=15):
             raise SignatureExpired("The registration code has expired.")
-        if timezone.now() < activation_time:
+        if timezone.now() < activation_datetime:
             raise SignatureNotActivated()
     except SignatureExpired:
         messages.error(request, "The registration code has expired.")
     except SignatureNotActivated:
-        activation_time_str = timezone.localtime(activation_time).strftime("%d.%m.%Y, %H:%M")
+        activation_time_str = timezone.localtime(activation_datetime).strftime("%d.%m.%Y, %H:%M")
         messages.error(request, "The registration code is not active yet. Try again at " + activation_time_str)
     except BadSignature:
         messages.error(request, "The registration code does not exist.")
@@ -287,30 +285,48 @@ def register_attendance(request, token):
 
 import qrcode
 from qrcode.image.svg import SvgPathImage
+from gamification.forms import QrCodeActivationForm
 @login_required
+@permission_required("gamification.create_qr_code_for_event", raise_exception=True)
 def generate_qrcode(request, pk):
-    activation_time = request.GET.get("activation_time")
-    if not activation_time:
-        activation_time = timezone.now()
-    else:
-        activation_time = parse_datetime(activation_time)
-    activation_time_str = timezone.localtime(activation_time).strftime("%d.%m.%Y, %H:%M")
-
-    relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_time))
-    absolute_url = request.build_absolute_uri(relative_url)
-    img = qrcode.make(absolute_url, image_factory=SvgPathImage)
-    file_name = f"admin/img/qr-codes/event_{pk}.svg"
-    img.save(f"{settings.BASE_DIR}/static/{file_name}")
-    messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_time_str)
-    
-    context={
-        "qrcode": file_name,
-        "url": absolute_url,
+    context = {
         "title": f"QR Code for event",
         "subtitle": f"{Event.objects.get(pk=pk)}",
         "opts": EventAdmin(Event, gamification_site).opts,
         "has_view_permission": EventAdmin(Event, gamification_site).has_view_permission(request),
     }
+    context.update(gamification_site.each_context(request))
+    
+    if request.method == "GET":
+        form = QrCodeActivationForm()
+
+        context.update({
+            "form": form,
+            "event_pk": pk,
+        })
+
+    elif request.method == "POST":
+        form = QrCodeActivationForm(request.POST)
+        if form.is_valid():
+            activation_date = form.cleaned_data["activation_date"]
+            activation_time = form.cleaned_data["activation_time"]
+
+            local_tz = timezone.get_current_timezone()
+            activation_datetime = timezone.make_aware(datetime.combine(activation_date, activation_time), local_tz)
+
+            relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_datetime))
+            absolute_url = request.build_absolute_uri(relative_url)
+            
+            img = qrcode.make(absolute_url, image_factory=SvgPathImage)
+            file_name = f"admin/img/qr-codes/event_{pk}.svg"
+            img.save(f"{settings.BASE_DIR}/static/{file_name}")
+            messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + str(activation_date) + " " + str(activation_time))
+            
+            context.update({
+                "qrcode": file_name,
+                "url": absolute_url,
+            })
+
     context.update(gamification_site.each_context(request))
     return render(request, "event/qr-code.html", context=context)
 
