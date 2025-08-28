@@ -13,9 +13,8 @@ class QrCodeActivationForm(forms.Form):
     activation_time = forms.TimeField(
         label=False,
         required=True,
-        widget=forms.TimeInput(attrs={
+        widget=forms.TimeInput(format='%H:%M', attrs={
             'type': 'time',
-            'class': 'form-control',
-            'format': '%H:%M'
+            'class': 'form-control'
         })
     )
