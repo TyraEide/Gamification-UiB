@@ -324,6 +324,8 @@ def generate_qrcode(request, pk):
             messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_datetime_display)
             
             context.update({
+                "form": form,
+                "event_pk": pk,
                 "qrcode": file_name,
                 "url": absolute_url,
             })
