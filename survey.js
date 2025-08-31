@@ -51,7 +51,6 @@ async function validateSurvey(interaction) {
     if (deadlinePassed) {
         await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
         return
-
     }
 
     if (!interaction.customId.includes('restart_survey')) {
@@ -78,6 +77,14 @@ async function validateSurvey(interaction) {
 async function registerAnswer(interaction) {
     const answerNumber = interaction.customId.split("_")[1];
     const surveyNumber = interaction.customId.split("_")[2];
+
+    const deadlinePassed = await isDeadlinePassed(surveyNumber);
+
+    if (deadlinePassed) {
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
+        return
+    }
+
     const userSession = await getUserSession(interaction.user.id);
     
     if (userSession) {
@@ -98,6 +105,14 @@ async function registerAnswer(interaction) {
 
 async function goBack(interaction) {
     const surveyNumber = interaction.customId.split("_")[1];
+
+    const deadlinePassed = await isDeadlinePassed(surveyNumber);
+
+    if (deadlinePassed) {
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
+        return
+    }
+
     const userSession = await getUserSession(interaction.user.id);
         
     if (userSession) {
