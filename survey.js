@@ -49,7 +49,7 @@ async function validateSurvey(interaction) {
     const deadlinePassed = await isDeadlinePassed(surveyNumber);
 
     if (deadlinePassed) {
-        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!");
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
         return
 
     }
