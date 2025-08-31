@@ -108,7 +108,7 @@ def send_questionnaire(survey_number):
 
     for student in students:
         data = {
-            "content": "Do you have a moment to fill out this survey?",
+            "content": "Do you have a moment to fill out this survey? The survey is available for three days.",
             "components": [{
                     "type": 1,
                     "components": [
