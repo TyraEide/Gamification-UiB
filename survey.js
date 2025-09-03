@@ -35,8 +35,23 @@ async function startSurvey(interaction, surveyNumber) {
     }
 }
 
+async function isDeadlinePassed(surveyNumber) {
+    const { scheduled_time } = await fetchFirst(db, 'SELECT scheduled_time FROM questionnaire_survey WHERE id = ?', [surveyNumber]);
+    const diff = moment().diff(scheduled_time, "days");
+    if (diff > 3) {
+        return true;
+    }
+    return false;
+}
+
 async function validateSurvey(interaction) {
     const surveyNumber = interaction.customId.split("_")[2];
+    const deadlinePassed = await isDeadlinePassed(surveyNumber);
+
+    if (deadlinePassed) {
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
+        return
+    }
 
     if (!interaction.customId.includes('restart_survey')) {
         const userSession = await getUserSession(interaction.user.id);
@@ -62,6 +77,14 @@ async function validateSurvey(interaction) {
 async function registerAnswer(interaction) {
     const answerNumber = interaction.customId.split("_")[1];
     const surveyNumber = interaction.customId.split("_")[2];
+
+    const deadlinePassed = await isDeadlinePassed(surveyNumber);
+
+    if (deadlinePassed) {
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
+        return
+    }
+
     const userSession = await getUserSession(interaction.user.id);
     
     if (userSession) {
@@ -82,6 +105,14 @@ async function registerAnswer(interaction) {
 
 async function goBack(interaction) {
     const surveyNumber = interaction.customId.split("_")[1];
+
+    const deadlinePassed = await isDeadlinePassed(surveyNumber);
+
+    if (deadlinePassed) {
+        await replyToInteraction(interaction, "The reply window for this survey has unfortunately closed. Thank you for your participation so far, please wait for the next survey!", []);
+        return
+    }
+
     const userSession = await getUserSession(interaction.user.id);
         
     if (userSession) {
