@@ -6,7 +6,7 @@ from django.apps import apps
 from django.conf import settings
 from django.db import transaction
 from django.core.exceptions import PermissionDenied
-from datetime from datetime import datetime, timedelta, timedelta
+from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
 import mittuib
 import discord
