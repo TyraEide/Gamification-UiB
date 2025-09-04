@@ -119,12 +119,13 @@ class HasBadge(models.Model):
         return f"{self.student}_{self.badge}"
     
     def save(self, *args, **kwargs):
-        try:
-            with transaction.atomic():
-                super(HasBadge, self).save(*args, **kwargs)
-                Student.objects.get(student_id=self.student.student_id).add_points(self.badge.badge_points)
-        except Exception as e:
-            raise Exception(f"Could not save object: {e}")
+            try:
+                with transaction.atomic():
+                    if (not self.pk):
+                        Student.objects.get(student_id=self.student.student_id).add_points(self.badge.badge_points)
+                    super(HasBadge, self).save(*args, **kwargs)
+            except Exception as e:
+                raise Exception(f"Could not save object: {e}")
     
     class Meta:
         constraints = [
@@ -241,10 +242,10 @@ class HasAttended(models.Model):
     def save(self, *args, **kwargs):
         try:
             with transaction.atomic():
+                if (not self.pk):
+                    if (self.student.user.groups.filter(name__in=["Experiment_High", "Experiment_Low"])):
+                        self.student.add_points(self.event.event_type.type_points)
                 super(HasAttended, self).save(*args, **kwargs)
-                # Only give points to students in experiment groups
-                if (self.student.user.groups.filter(name__in=["Experiment_High", "Experiment_Low"])):
-                    self.student.add_points(self.event.event_type.type_points)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
     
