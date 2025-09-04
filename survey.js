@@ -38,7 +38,6 @@ async function startSurvey(interaction, surveyNumber) {
 async function isDeadlinePassed(surveyNumber) {
     const { scheduled_time } = await fetchFirst(db, 'SELECT scheduled_time FROM questionnaire_survey WHERE id = ?', [surveyNumber]);
     const diff = moment().diff(scheduled_time, "days");
-    console.log(diff);
     if (diff >= 3) {
         return true;
     }
