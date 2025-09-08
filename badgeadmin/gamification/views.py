@@ -101,9 +101,10 @@ def import_events(request):
                 event_name=data["event_name"], 
                 event_start=parse_datetime(data["event_start"]), 
                 event_end=parse_datetime(data["event_end"]),
-                event_type=EventType.objects.get(type_name="Lecture"))
-            
-        return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
+                defaults={
+                    "event_type": EventType.objects.get(type_name="Lecture")
+                })
+            return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
 
 @permission_required("gamification.import_task", raise_exception=True)
 @login_required
