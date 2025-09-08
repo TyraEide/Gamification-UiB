@@ -97,14 +97,14 @@ def import_events(request):
         for data_str in form_data:
             json_str = data_str.replace("'", '"')
             data = json.loads(json_str)
-            Event.objects.update_or_create(
+            Event.objects.get_or_create(
                 event_name=data["event_name"], 
                 event_start=parse_datetime(data["event_start"]), 
                 event_end=parse_datetime(data["event_end"]),
                 defaults={
                     "event_type": EventType.objects.get(type_name="Lecture")
                 })
-            return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
+        return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
 
 @permission_required("gamification.import_task", raise_exception=True)
 @login_required
