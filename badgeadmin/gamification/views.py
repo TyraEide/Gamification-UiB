@@ -71,7 +71,7 @@ def delete(request, model_name, pk):
 
     return admin_class.delete_view(request, pk)
 
-@permission_required("ganification.import_event", raise_exception=True)
+@permission_required("gamification.import_event", raise_exception=True)
 @login_required
 def import_events(request):
     if request.method == 'GET':
@@ -105,7 +105,7 @@ def import_events(request):
             
         return redirect(reverse("gamification:changelist", kwargs={"model_name": "event"}))
 
-@permission_required("ganification.import_task", raise_exception=True)
+@permission_required("gamification.import_task", raise_exception=True)
 @login_required
 def import_task(request):
     if request.method == "GET":
@@ -143,7 +143,7 @@ def import_task(request):
 
     return redirect(reverse("gamification:changelist", kwargs={"model_name": "task"}))
 
-@permission_required("ganification.import_studentid", raise_exception=True)
+@permission_required("gamification.import_studentid", raise_exception=True)
 @login_required
 def import_studentid(request):
     if request.method == 'GET':
@@ -176,7 +176,7 @@ def import_studentid(request):
 
     return redirect("gamification:changelist", "studentid")
 
-@permission_required("ganification.import_staffid", raise_exception=True)
+@permission_required("gamification.import_staffid", raise_exception=True)
 @login_required
 def import_staffid(request):
     if request.method == 'GET':
