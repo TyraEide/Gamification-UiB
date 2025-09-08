@@ -277,7 +277,7 @@ def register_attendance(request, token):
 
 import qrcode
 from qrcode.image.svg import SvgPathImage
-@permission_required("ganification.create_qr_code_for_event", raise_exception=True)
+@permission_required("gamification.create_qr_code_for_event", raise_exception=True)
 @login_required
 def generate_qrcode(request, pk):
     relative_url = generate_timed_relative_url("gamification:register_attendance", pk)
