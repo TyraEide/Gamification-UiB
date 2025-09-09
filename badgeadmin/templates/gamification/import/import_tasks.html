@@ -40,7 +40,7 @@
                                     <input type="checkbox" name="_selected_action" value="{{ item }}" class="action-select" aria-label="Select this task for importing">
                                 </td>
                                 <th class="field-__str__">{{ item.task_name }}</th>
-                                <td class="field-__str__">{{ item.task_deadline }}</td>
+                                <td class="field-__str__">{{ item.task_deadline|format_time|date:"d M Y H:i" }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
