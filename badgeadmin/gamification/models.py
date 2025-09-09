@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 
 # Create your models here.
 class Badge(models.Model):
-    badge_name = models.CharField(max_length=200, unique=True)
+    badge_name = models.CharField(max_length=200)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
@@ -37,6 +37,9 @@ class Badge(models.Model):
     class Meta:
         permissions = [
             ("view_high_control_badge", "Can view badge marked with high control")
+        ]
+        constraints = [
+            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group')
         ]
 
     
