@@ -25,32 +25,33 @@ client.on(Events.MessageCreate, async message => {
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
-                let cooldown_finished = true;
 
+                // Only give points once every half minute
+                let cooldown_finished = true;
                 if (last_message_time) {
                     const diff = messageTime.diff(last_message_time, 'seconds');
-                    // Only give points once every half minute
                     if(diff < 30) {
                         cooldown_finished = false;
                     }
                 }
 
+                // Only give point if user is in one of the experiment groups
+                let experiement_group = false;
+                const result = await fetchAll(db, 'SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id]);
+                const user_groups = result.map(row => row.user_group);
+                if (user_groups.includes("Experiment_High") || user_groups.includes("Experiment_Low")) {
+                    experiement_group = true;
+                }
+
                 // Only give points for messages over 50 characters
-                if (message.content.length >= 50 && cooldown_finished) {
+                if (message.content.length >= 50 && cooldown_finished && experiement_group) {
                     point = true;
                 }
 
-                // Update points if student is in experiment group and last message time
-                if (point) {
-                    const result = await fetchAll(db, 'SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id]);
-                    const user_groups = result.map(row => row.user_group);
-                    if (user_groups.includes("Experiment_High") || user_groups.includes("Experiment_Low")) {
-                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
-                    }
-                }
-
                 // Register message event
+                if (point) {
+                    await execute(db, 'UPDATE gamification_student SET last_message_time = ? WHERE student_discord_id = ?', [messageTime.toISOString(), message.author.id]);
+                }
                 await execute(db, 'INSERT INTO monitoring_discordmessage (student_id, timestamp, character_count, gave_point) VALUES (?, ?, ?, ?)', [student, messageTime.toISOString(), message.content.length, point]);
 
             }
