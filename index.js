@@ -22,6 +22,7 @@ client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
             const { student, user_id, last_message_time } = await fetchFirst(db, 'SELECT id AS student, user_id, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            console.log(student, user_id, last_message_time);
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
