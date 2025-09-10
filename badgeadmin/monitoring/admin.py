@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import DiscordMessage, PageAccess
-from django.contrib.auth.models import Group
-from django.db.models import Case, When, Value, BooleanField
+from django.contrib.auth.models import Group, User
+from django.db.models import Case, When, Value, BooleanField, OuterRef, Exists
 from .filters import InExperimentGroupFilter
 
 # Register your models here.
@@ -17,12 +17,14 @@ class DiscordMessageAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        experiment_group_ids = Group.objects.filter(name__in=["Experiment_High", "Experiment_Low"]).values_list("name", flat=True)
-        qs = qs.annotate(in_experiment_group=Case(
-            When(id__in=experiment_group_ids, then=Value(True)),
-            default=Value(False),
-            output_field=BooleanField()
-        ))
+        experiment_group_ids = Group.objects.filter(name__in=["Experiment_High", "Experiment_Low"]).values_list("id", flat=True)
+        
+        user_groups_qs = User.groups.through.objects.filter(
+            user_id=OuterRef('student__user_id'),
+            group_id__in=experiment_group_ids
+        )
+
+        qs = qs.annotate(in_experiment_group=Exists(user_groups_qs))
         return qs
 
 
