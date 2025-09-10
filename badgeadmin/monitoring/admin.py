@@ -2,13 +2,13 @@ from django.contrib import admin
 from .models import DiscordMessage, PageAccess
 from django.contrib.auth.models import Group
 from django.db.models import Case, When, Value, BooleanField
-
+from .filters import InExperimentGroupFilter
 
 # Register your models here.
 class DiscordMessageAdmin(admin.ModelAdmin):
     list_display = ["student", "in_experiment_group", "timestamp", "character_count", "gave_point"]
     search_fields = ["student__user__username"]
-    list_filter = ["gave_point"]
+    list_filter = ["gave_point", InExperimentGroupFilter]
 
     def in_experiment_group(self, obj):
         return obj.in_experiment_group
