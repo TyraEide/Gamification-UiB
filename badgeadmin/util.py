@@ -11,8 +11,8 @@ from itsdangerous import URLSafeTimedSerializer
 from django.conf import settings
 from django.urls import reverse
 
-def generate_timed_relative_url(viewname, pk):
+def generate_timed_relative_url(viewname, pk, activation_datetime):
     serializer = URLSafeTimedSerializer(settings.SECRET_KEY)
-    token = serializer.dumps({"pk": pk})
+    token = serializer.dumps({"pk": pk, "activation_datetime": activation_datetime})
     url = reverse(viewname, kwargs={'token': token})
     return url
