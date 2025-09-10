@@ -82,10 +82,10 @@ def index(request):
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
         events = HasAttended.objects.filter(timestamp__gte=start_of_week)
         upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
-        messages = DiscordMessage.objects.filter(timestamp__gte=start_of_week)
+        messages = DiscordMessage.objects.filter(gave_point=True).filter(timestamp__gte=start_of_week)
 
         teacher = user.groups.filter(name="Teacher").exists()
-        has_create_qr_code_for_event_permission = user.has_perm("create_qr_code_for_event")
+        has_create_qr_code_for_event_permission = user.has_perm("gamification.create_qr_code_for_event")
         view_student_permission = user.has_perm("view_student")
 
         total_points = 0

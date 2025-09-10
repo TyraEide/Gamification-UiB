@@ -83,6 +83,29 @@ def message_user(user_id: str, data: dict):
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
 
+def generate_badge_alert_message(student: Student, badge: Badge):
+    user = student.user
+    if (user.groups.filter(name="Experiment_High").exists):
+        leaderboard = Student.objects.order_by("-student_total_points")
+        index = list(leaderboard).index(student)
+        rank = index + 1
+        points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
+
+        message = f"Congratulations, {user.first_name}, you just received the badge {badge.badge_name}."
+                
+        if (rank == 1): 
+            message += f"You are currently number {rank} on the leaderboard, amazing work! :partying_face:"
+
+        else:
+            message += f"You are currently number {rank} on the leaderboard, and you only need {points_to_next_rank if points_to_next_rank != 0 else 1} more points to rank up! :partying_face:"
+
+        return message
+                
+        
+    else:
+        return f"Congratulations, {user.first_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+
+
 
 def alert_students():
     unalerted_badges = HasBadge.objects.filter(alerted = 0)
@@ -92,8 +115,7 @@ def alert_students():
         badge = unalerted_badge.badge
 
         # Generate message
-        student_name = student.user.get_username().split(".")[0].capitalize()
-        message = f"Congratulations, {student_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+        message = generate_badge_alert_message(student, badge)
         data = {
             "content": message
         }

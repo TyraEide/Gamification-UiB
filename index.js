@@ -3,7 +3,7 @@ const path = require('node:path');
 const { Client, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
 const db = require('./utils/database');
-const { execute, fetchFirst } = require('./utils/sql');
+const { execute, fetchFirst, fetchAll } = require('./utils/sql');
 const moment = require('moment');
 const { validateSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
 
@@ -25,24 +25,30 @@ client.on(Events.MessageCreate, async message => {
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
+
+                // Only give points once every half minute
+                let cooldown_finished = true;
                 if (last_message_time) {
                     const diff = messageTime.diff(last_message_time, 'seconds');
-                    // Only give points once every half minute
-                    if(diff > 30) {
-                        // Only give points for messages over 50 characters
-                        if (message.content.length >= 50) {
-                            point = true;
-                        }
+                    if(diff < 30) {
+                        cooldown_finished = false;
                     }
                 }
 
-                // Update points if student is in experiment group and last message time
-                if (point) {
-                    const { user_group } = await execute('SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id])
-                    if (user_group.some(e => e === 'Experiment_High') || user_group.some(e => e === 'Experiment_Low')) {
-                        updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
-                        await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
-                    }
+                // Only give points if student is in experiment group and last message time
+                let experiment_group = false;
+                const result = await fetchAll(db, 'SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id]);
+                const user_groups = result.map(row => row.user_group);
+                if (user_groups.includes("Experiment_High") || user_groups.includes("Experiment_Low")) {
+                    experiment_group = true;
+                }
+                
+                // Only give points for messages over 50 characters
+                if (message.content.length >= 50 && cooldown_finished && experiment_group) {
+                    point = true;
+                    updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
+                    await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
+
                 }
 
                 // Register message event
