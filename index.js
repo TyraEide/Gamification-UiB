@@ -21,19 +21,23 @@ const client = new Client({
 client.on(Events.MessageCreate, async message => {
 	if(!message?.author.bot) {
         try {
-            const { student, user_id, last_message_time } = await fetchFirst(db, 'SELECT id AS student, user_id, last_message_time FROM gamification_student WHERE student_discord_id = ?', [message.author.id]);
+            const { student, user_id, last_message_time } = await fetchFirst(db, 'SELECT id AS student, user_id, last_message_time FROM gamification_student WHERE student_discord_id = ? AND gave_point = ?', [message.author.id, true]);
             if (student) {
                 const messageTime = moment(message.createdAt.toISOString());
                 let point = false;
+                let cooldown_finished = true;
+
                 if (last_message_time) {
                     const diff = messageTime.diff(last_message_time, 'seconds');
                     // Only give points once every half minute
-                    if(diff > 30) {
-                        // Only give points for messages over 50 characters
-                        if (message.content.length >= 50) {
-                            point = true;
-                        }
+                    if(diff < 30) {
+                        cooldown_finished = false;
                     }
+                }
+
+                // Only give points for messages over 50 characters
+                if (message.content.length >= 50 && cooldown_finished) {
+                    point = true;
                 }
 
                 // Update points if student is in experiment group and last message time
