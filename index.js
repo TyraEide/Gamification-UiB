@@ -3,7 +3,7 @@ const path = require('node:path');
 const { Client, Events, GatewayIntentBits } = require('discord.js');
 const { token } = require('./config.json');
 const db = require('./utils/database');
-const { execute, fetchFirst } = require('./utils/sql');
+const { execute, fetchFirst, fetchAll } = require('./utils/sql');
 const moment = require('moment');
 const { validateSurvey, registerAnswer, goBack, replyToInteraction } = require('./survey');
 
@@ -42,7 +42,7 @@ client.on(Events.MessageCreate, async message => {
 
                 // Update points if student is in experiment group and last message time
                 if (point) {
-                    const { user_group } = await execute('SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id])
+                    const { user_group } = await fetchAll('SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id])
                     if (user_group.some(e => e === 'Experiment_High') || user_group.some(e => e === 'Experiment_Low')) {
                         updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
                         await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);
