@@ -18,13 +18,21 @@
             <img src="{% static qrcode %}" alt="{{ url }}" style="width: 100%; height: auto; max-width: 100%; max-height: 100%;">
         </div>
     {% endif %}
-    {% if form %}
-        <p>Select activation time for the registration qr-code: </p>
+    {% if hidden_form %}
         <form action="{% url 'gamification:generate_qrcode' event_pk %}" method="post">
-        {% csrf_token %}
-        {{ form }}
-        <br>
-        <input type="submit" value="Generate registration qr-code">
+            {% csrf_token %}
+            <input type="submit" value="Generate registration qr-code for right now">
+        </form>
+
+        <p>...or select activation time for the registration qr-code: </p>
+    {% endif %}
+    {% if form %}
+        <form action="{% url 'gamification:generate_qrcode' event_pk %}" method="post">
+            {% csrf_token %}
+            {{ form }}
+            <br>
+            <input type="submit" value="Generate registration qr-code for set time">
+        </form>
     {% endif %}
 </div>
 {% endblock %}

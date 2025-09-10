@@ -303,37 +303,49 @@ def generate_qrcode(request, pk):
     context.update(gamification_site.each_context(request))
     
     if request.method == "GET":
+        hidden_form = QrCodeActivationForm()
         form = QrCodeActivationForm({"activation_date": timezone.now().date(), "activation_time": timezone.localtime(timezone.now()).time()})
 
         context.update({
+            "hidden_form": hidden_form,
             "form": form,
             "event_pk": pk,
         })
 
     elif request.method == "POST":
+        hidden_form = QrCodeActivationForm({"activation_date": timezone.now().date(), "activation_time": timezone.localtime(timezone.now()).time()})
         form = QrCodeActivationForm(request.POST)
+        
+        activation_date = None
+        activation_time = None
+        
         if form.is_valid():
             activation_date = form.cleaned_data["activation_date"]
             activation_time = form.cleaned_data["activation_time"]
 
-            local_tz = timezone.get_current_timezone()
-            activation_datetime = timezone.make_aware(datetime.combine(activation_date, activation_time), local_tz)
-            activation_datetime_display = timezone.localtime(activation_datetime).strftime("%d.%m.%Y, %H:%M")
+        elif hidden_form.is_valid():
+            activation_date = hidden_form.cleaned_data["activation_date"]
+            activation_time = hidden_form.cleaned_data["activation_time"]
 
-            relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_datetime))
-            absolute_url = request.build_absolute_uri(relative_url)
+        local_tz = timezone.get_current_timezone()
+        activation_datetime = timezone.make_aware(datetime.combine(activation_date, activation_time), local_tz)
+        activation_datetime_display = timezone.localtime(activation_datetime).strftime("%d.%m.%Y, %H:%M")
+
+        relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_datetime))
+        absolute_url = request.build_absolute_uri(relative_url)
+        
+        img = qrcode.make(absolute_url, image_factory=SvgPathImage)
+        file_name = f"admin/img/qr-codes/event_{pk}.svg"
+        img.save(f"{settings.BASE_DIR}/static/{file_name}")
+        messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_datetime_display)
             
-            img = qrcode.make(absolute_url, image_factory=SvgPathImage)
-            file_name = f"admin/img/qr-codes/event_{pk}.svg"
-            img.save(f"{settings.BASE_DIR}/static/{file_name}")
-            messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_datetime_display)
-            
-            context.update({
-                "form": form,
-                "event_pk": pk,
-                "qrcode": file_name,
-                "url": absolute_url,
-            })
+        context.update({
+            "hidden_form": hidden_form,
+            "form": form if form.is_valid() else hidden_form,
+            "event_pk": pk,
+            "qrcode": file_name,
+            "url": absolute_url,
+        })
 
     context.update(gamification_site.each_context(request))
     return render(request, "event/qr-code.html", context=context)
