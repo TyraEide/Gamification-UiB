@@ -4,6 +4,7 @@ from monitoring.models import DiscordMessage
 
 @receiver(post_save, sender=DiscordMessage)
 def update_points_on_discord_message(sender: DiscordMessage, instance: DiscordMessage, created):
+    print("Signal!")
     if not created:
         last_value = sender.objects.get(pk=instance.pk)
         # Add or subtract point for message upon changing the gave point status
