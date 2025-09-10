@@ -31,7 +31,7 @@ def event_result_list_tag(cl):
         {
         'text': 'Register attendance',
         'sortable': False,
-        'url_template': '<td><a href="/gamification/event/%s/qr-code/" onclick="setActivationTime(event)" class="button round">Generate qr-code</a></td>'
+        'url_template': '<td><a href="/gamification/event/%s/qr-code/" class="button round">Generate qr-code</a></td>'
         },
     )
     return extended_result_list(cl, additional_links)
