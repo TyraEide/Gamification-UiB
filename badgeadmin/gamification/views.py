@@ -250,7 +250,7 @@ def register_attendance(request, token):
     try:
         data = serializer.loads(token)
         activation_datetime = parse_datetime(data["activation_datetime"])
-        if timezone.now() > activation_datetime + timedelta(minutes=15):
+        if timezone.now() > activation_datetime + timedelta(minutes=25):
             raise SignatureExpired("The registration code has expired.")
         if timezone.now() < activation_datetime:
             raise SignatureNotActivated()
