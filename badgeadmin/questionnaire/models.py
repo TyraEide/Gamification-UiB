@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 class AnswerType(models.Model):
     type_name = models.CharField(max_length=200, unique=True)
     type_alternatives = models.CharField(max_length=100, unique=True)
+    type_description = models.CharField(max_length=200, blank=True)
 
     def __str__(self):
         return self.type_name
