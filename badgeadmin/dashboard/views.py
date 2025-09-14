@@ -16,6 +16,11 @@ from monitoring.models import DiscordMessage, PageAccess
 from .models import Feedback
 
 # Create your views here.
+
+def get_leaderboard():
+    return Student.objects.filter(user__groups__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")
+
+
 @login_required
 def index(request):
     user = request.user
@@ -59,7 +64,7 @@ def index(request):
 
             # HIGH CONTROL EXPERIMENT GROUP
             if (experiment_group.name == "Experiment_High"):
-                leaderboard = Student.objects.order_by("-student_total_points")
+                leaderboard = get_leaderboard()
                 index = list(leaderboard).index(student)
 
                 rank = index + 1
@@ -121,7 +126,7 @@ def leaderboard(request):
     
     teacher = request.user.groups.filter(name="Teacher").exists()
     view_student_permission = request.user.has_perm("gamification.view_student")
-    leaderboard = Student.objects.all().order_by("-student_total_points")
+    leaderboard = get_leaderboard()
 
     context = {
         "title": "Leaderboard",
