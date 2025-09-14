@@ -18,7 +18,7 @@ from .models import Feedback
 # Create your views here.
 
 def get_leaderboard():
-    return Student.objects.filter(user__groups__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")
+    return Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).distinct().order_by("-student_total_points")
 
 
 @login_required
@@ -85,7 +85,7 @@ def index(request):
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        events = HasAttended.objects.filter(timestamp__gte=start_of_week)
+        events = HasAttended.objects.filter(student__user__groups__name__in=["Experiment_High", "Experiment_Low"]).filter(timestamp__gte=start_of_week)
         upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(gave_point=True).filter(timestamp__gte=start_of_week)
 
