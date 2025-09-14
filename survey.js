@@ -224,8 +224,7 @@ async function sendNewQuestion(interaction, surveyNumber) {
 
         await replyToInteraction(
             interaction, 
-            `Question ${currentIndex + 1} of ${totalQuestions}: ${res.description} 
-            ${currentQuestion.question}`,
+            `Question ${currentIndex + 1} of ${totalQuestions}: ${res.description}\n\n${currentQuestion.question}`,
             components
         );
     }
