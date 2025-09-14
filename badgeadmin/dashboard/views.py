@@ -16,6 +16,11 @@ from monitoring.models import DiscordMessage, PageAccess
 from .models import Feedback
 
 # Create your views here.
+
+def get_leaderboard():
+    return Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).distinct().order_by("-student_total_points")
+
+
 @login_required
 def index(request):
     user = request.user
@@ -59,7 +64,7 @@ def index(request):
 
             # HIGH CONTROL EXPERIMENT GROUP
             if (experiment_group.name == "Experiment_High"):
-                leaderboard = Student.objects.order_by("-student_total_points")
+                leaderboard = get_leaderboard()
                 index = list(leaderboard).index(student)
 
                 rank = index + 1
@@ -80,7 +85,7 @@ def index(request):
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        events = HasAttended.objects.filter(timestamp__gte=start_of_week)
+        events = HasAttended.objects.filter(student__user__groups__name__in=["Experiment_High", "Experiment_Low"]).filter(timestamp__gte=start_of_week)
         upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(gave_point=True).filter(timestamp__gte=start_of_week)
 
@@ -121,7 +126,7 @@ def leaderboard(request):
     
     teacher = request.user.groups.filter(name="Teacher").exists()
     view_student_permission = request.user.has_perm("gamification.view_student")
-    leaderboard = Student.objects.all().order_by("-student_total_points")
+    leaderboard = get_leaderboard()
 
     context = {
         "title": "Leaderboard",

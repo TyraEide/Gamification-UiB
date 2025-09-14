@@ -31,7 +31,7 @@ def generate_leaderboard_message(places: int):
     leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
 
     # Get the top 10 students
-    students = Student.objects.order_by("-student_total_points")[:places]
+    students = Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")[:places]
 
     for i in range(len(students)):
         student = students[i]
@@ -86,7 +86,7 @@ def message_user(user_id: str, data: dict):
 def generate_badge_alert_message(student: Student, badge: Badge):
     user = student.user
     if (user.groups.filter(name="Experiment_High").exists):
-        leaderboard = Student.objects.order_by("-student_total_points")
+        leaderboard = Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")
         index = list(leaderboard).index(student)
         rank = index + 1
         points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
