@@ -254,10 +254,7 @@ async function buildReactionRow(reactions, surveyNumber) {
         }
     });
 
-    return {
-        reactionRow: rows,
-        description: res.type_description
-    };
+    return rows;
 }
 
 async function buildNavigationRow(currentIndex, surveyNumber) {
