@@ -218,21 +218,19 @@ async function sendNewQuestion(interaction, surveyNumber) {
     } else {
         const currentQuestion = questionList[currentIndex];
         
-        const res = await buildReactionRowAndDescription(currentQuestion.answerTypeId, surveyNumber);
-        const components = res.reactionRow;
+        const { reactions, description } = await getReactionsAndDescriptionForAnswerType(currentQuestion.answerTypeId, surveyNumber);
+        const components = await buildReactionRow(reactions, surveyNumber);
         components.push(await buildNavigationRow(currentIndex, surveyNumber));
 
         await replyToInteraction(
             interaction, 
-            `Question ${currentIndex + 1} of ${totalQuestions}: \n${res.description}\n\n${currentQuestion.question}`,
+            `Question ${currentIndex + 1} of ${totalQuestions}: \n${description}\n\n${currentQuestion.question}`,
             components
         );
     }
 }
 
-async function buildReactionRowAndDescription(answerTypeId, surveyNumber) {
-    const res = await getReactionsAndDescriptionForAnswerType(answerTypeId);
-    const reactions = res.type_alternatives;
+async function buildReactionRow(reactions, surveyNumber) {
     const rows = [];
     let currentRow = new ActionRowBuilder();
 
@@ -280,8 +278,8 @@ async function buildNavigationRow(currentIndex, surveyNumber) {
 async function getReactionsAndDescriptionForAnswerType(answerTypeId) {
     const { type_alternatives, type_description } = await fetchFirst(db, `SELECT type_alternatives, type_description FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
     return {
-        type_alternatives: type_alternatives.split(" "),
-        type_description: type_description
+        reactions: type_alternatives.split(" "),
+        description: type_description
     }
 }
 
