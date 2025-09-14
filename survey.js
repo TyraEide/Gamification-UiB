@@ -218,19 +218,22 @@ async function sendNewQuestion(interaction, surveyNumber) {
     } else {
         const currentQuestion = questionList[currentIndex];
         
-        const components = await buildReactionRow(currentQuestion.answerTypeId, surveyNumber);
+        const res = await buildReactionRowAndDescription(currentQuestion.answerTypeId, surveyNumber);
+        const components = res.reactionRow;
         components.push(await buildNavigationRow(currentIndex, surveyNumber));
 
         await replyToInteraction(
             interaction, 
-            `Question ${currentIndex + 1} of ${totalQuestions}: ${currentQuestion.question}`,
+            `Question ${currentIndex + 1} of ${totalQuestions}: ${res.description} 
+            ${currentQuestion.question}`,
             components
         );
     }
 }
 
-async function buildReactionRow(answerTypeId, surveyNumber) {
-    const reactions = await getReactionsForAnswerType(answerTypeId);
+async function buildReactionRowAndDescription(answerTypeId, surveyNumber) {
+    const res = await getReactionsAndDescriptionForAnswerType(answerTypeId);
+    const reactions = res.type_description;
     const rows = [];
     let currentRow = new ActionRowBuilder();
 
@@ -254,7 +257,10 @@ async function buildReactionRow(answerTypeId, surveyNumber) {
         }
     });
 
-    return rows;
+    return {
+        reactionRow: rows,
+        description: res.type_description
+    };
 }
 
 async function buildNavigationRow(currentIndex, surveyNumber) {
@@ -272,9 +278,12 @@ async function buildNavigationRow(currentIndex, surveyNumber) {
             );
 }
 
-async function getReactionsForAnswerType(answerTypeId) {
-    const { type_alternatives } = await fetchFirst(db, `SELECT type_alternatives FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
-    return type_alternatives.split(" ")
+async function getReactionsAndDescriptionForAnswerType(answerTypeId) {
+    const { type_alternatives, type_description } = await fetchFirst(db, `SELECT type_alternatives, type_description FROM questionnaire_answertype WHERE id = ?`, [answerTypeId])
+    return {
+        type_alternatives: type_alternatives.split(" "),
+        type_description: type_description
+    }
 }
 
 module.exports = { validateSurvey, registerAnswer, goBack, replyToInteraction }
