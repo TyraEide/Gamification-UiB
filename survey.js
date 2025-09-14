@@ -233,7 +233,7 @@ async function sendNewQuestion(interaction, surveyNumber) {
 
 async function buildReactionRowAndDescription(answerTypeId, surveyNumber) {
     const res = await getReactionsAndDescriptionForAnswerType(answerTypeId);
-    const reactions = res.type_description;
+    const reactions = res.type_alternatives;
     const rows = [];
     let currentRow = new ActionRowBuilder();
 
