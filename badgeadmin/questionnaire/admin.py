@@ -58,7 +58,11 @@ class HasRespondedAdmin(admin.ModelAdmin):
     search_fields = ["student"]
     list_filter = ["survey"]
 
-admin.site.register(AnswerType)
+class AnswerTypeAdmin(admin.ModelAdmin):
+    list_display = ["type_name", "type_description"]
+
+
+admin.site.register(AnswerType, AnswerTypeAdmin)
 admin.site.register(Question, QuestionAdmin)
 admin.site.register(Survey, SurveyAdmin)
 admin.site.register(Answer, AnswerAdmin)
