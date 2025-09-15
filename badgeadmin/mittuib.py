@@ -164,6 +164,7 @@ def register_donetask(students, tasks):
     try:
         published_tasks = filter_published_tasks(tasks)
         response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids[]": students, "assignment_ids[]": published_tasks})
+        print(response)
 
         if response.status_code == 200:
             posts = response.json()
