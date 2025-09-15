@@ -164,7 +164,6 @@ def register_donetask(students, tasks):
     try:
         published_tasks = filter_published_tasks(tasks)
         response = requests.get(url, headers={"Authorization": "Bearer " + authtoken}, params={"student_ids[]": students, "assignment_ids[]": published_tasks})
-        print(response)
 
         if response.status_code == 200:
             posts = response.json()
@@ -190,7 +189,7 @@ def register_donetask(students, tasks):
                             print("Error:", e)
                             continue
                         except Task.DoesNotExist as e:
-                            print("Error:", e)
+                            print(f"Error on task {task_mittuib_id}:", e)
                             continue
         else:
             print("response:", response.status_code, response.reason, "with message", response.content.decode())
