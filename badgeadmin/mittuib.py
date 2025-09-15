@@ -189,7 +189,7 @@ def register_donetask(students, tasks):
                             print("Error:", e)
                             continue
                         except Task.DoesNotExist as e:
-                            print("Error:", e)
+                            print(f"Error on task {task_mittuib_id}:", e)
                             continue
         else:
             print("response:", response.status_code, response.reason, "with message", response.content.decode())
