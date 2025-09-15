@@ -1,9 +1,14 @@
 from django.db import connection
 
 def run_select_students(command, params=None):
-    with connection.cursor() as cursor:
-        cursor.execute(command, params)
-        row = cursor.fetchall()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(command, params)
+            row = cursor.fetchall()
+
+    except Exception as e:
+        print(f"Error in run_select_students for command {command}:", e)
+        raise
 
     return row
 
