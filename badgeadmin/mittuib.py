@@ -136,7 +136,7 @@ def filter_published_tasks(tasks):
 
             for p in posts:
                 if p["published"]:
-                    published_tasks.add(p["id"])
+                    published_tasks.add(str(p["id"]))
         
         else:
             print("response:", response.status_code, response.reason, "with message", response.content.decode())
