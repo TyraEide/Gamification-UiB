@@ -48,7 +48,7 @@ def index(request):
             student = Student.objects.get(user=user)
             has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
             upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-            upcoming_events = Event.objects.filter(event_start__gte=timezone.now()).order_by("event_start")
+            upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
             attended_events = HasAttended.objects.all().filter(student=student)
             messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
