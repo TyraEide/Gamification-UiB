@@ -272,7 +272,7 @@ def register_attendance(request, token):
                     student = student,
                     event = event,
                     defaults={
-                        "timestamp": datetime.now()
+                        "timestamp": timezone.now()
                     }
                 )
 
