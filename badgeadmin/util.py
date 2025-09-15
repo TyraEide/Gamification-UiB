@@ -7,8 +7,8 @@ def run_select_students(command, params=None):
             row = cursor.fetchall()
 
     except Exception as e:
-        print(f"Error in run_select_students for command {command}:", e)
-        raise
+        print(f"Error in parsing the badge requirement code defined as {command}:", e)
+        return []
 
     return row
 

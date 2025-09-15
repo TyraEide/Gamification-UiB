@@ -242,7 +242,7 @@ def validate_discord_username(request, form, discord_username):
                         We could not find your discord user. 
                         Please make sure you wrote the correct name,
                         and make sure that you have joined the discord server.
-                        If Discord is down, you may have to wait for a bit before trying again.
+                        If your username was correct, our Discord access is overloaded. Please retry in two minutes.
                         """)
 
 
