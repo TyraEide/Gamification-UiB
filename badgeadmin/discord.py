@@ -4,6 +4,7 @@ from gamification.models import Student, Badge, HasBadge
 from questionnaire.models import Survey
 from django.db import transaction
 from badgeadmin.settings import DISCORD_TOKEN, DISCORD_GUILD_ID
+import time
 
 def verify_discord_user(username):
     bot_token = DISCORD_TOKEN
@@ -19,7 +20,10 @@ def verify_discord_user(username):
                 if member["user"]["username"] == username:
                     return member["user"]["id"]
             return ""
-        else :
+        elif response.status_code == 429:
+            print("Discord api overloaded.")
+            return ""
+        else:
             print("Error:", response.status_code)
             return ""
         
