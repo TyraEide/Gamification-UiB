@@ -49,6 +49,8 @@ def generate_leaderboard_message(places: int):
 
     return leaderbaord
 
+class CannotSendDiscord(Exception):
+    pass
     
 def message_channel(channel_id: str, data: dict):
     bot_token = DISCORD_TOKEN
@@ -63,7 +65,7 @@ def message_channel(channel_id: str, data: dict):
             json=data)
         
         if response.status_code != 200:
-            print("Error:", response.status_code, " - ", response.content)
+            raise CannotSendDiscord(f"{response.status_code} - {response.content}")
             
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
@@ -83,6 +85,9 @@ def message_user(user_id: str, data: dict):
 
         channel_id = response.json()['id']
         message_channel(channel_id, data)
+
+    except CannotSendDiscord as e:
+        print(f"Error sending DM to {user_id}:", e)
 
     except requests.exceptions.RequestException as e:
         print("Error: ", e)
