@@ -233,7 +233,7 @@ def register_hasbadge(request):
                 continue
             if (not badge.high_control and not experiment_group.name == "Experiment_Low"):
                 continue
-            HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": datetime.now()})
+            HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
 
     return redirect("gamification:changelist", "hasbadge")
 
