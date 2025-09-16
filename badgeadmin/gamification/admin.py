@@ -88,6 +88,7 @@ class GamificationAdmin(admin.ModelAdmin):
 
 class BadgeAdmin(GamificationAdmin):
     search_fields = ["badge_name", "badge_description"]
+    ordering = ["badge_ordering"]
 
     def get_has_badge(self, obj):
         return obj.has_badge
@@ -179,7 +180,7 @@ class BadgeAdmin(GamificationAdmin):
             obj.status = 'processed'
             obj.save()
 
-            self.message_user(request, f"The badge {obj.badge_name} was Successfully added to both groups.")
+            self.message_user(request, f"The badge {obj.badge_name} was successfully added to both groups.")
             return HttpResponseRedirect(reverse('gamification:changelist', kwargs={"model_name": 'badge'}))
         return super().response_change(request, obj)
 

@@ -10,6 +10,7 @@ class Badge(models.Model):
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
     high_control = models.BooleanField()
+    badge_ordering = models.IntegerField(default=0)
 
     def __str__(self):
         return self.badge_name
@@ -39,7 +40,7 @@ class Badge(models.Model):
             ("view_high_control_badge", "Can view badge marked with high control")
         ]
         constraints = [
-            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group')
+            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group'),
         ]
 
     
