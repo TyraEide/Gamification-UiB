@@ -169,7 +169,7 @@ class BadgeAdmin(GamificationAdmin):
     def response_change(self, request, obj):
         if "_save_to_both" in request.POST:
             other_group = not obj.high_control
-            Badge.objects.get_or_create(
+            Badge.objects.update_or_create(
                 badge_name=obj.badge_name, 
                 high_control=other_group, 
                 defaults={
