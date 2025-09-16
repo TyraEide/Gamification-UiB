@@ -136,11 +136,52 @@ class BadgeAdmin(GamificationAdmin):
                 return qs.filter(has_badge=True, high_control=False)
         return qs
     
+    def add_view(self, request, form_url = None, extra_context = None):
+        extra_context = {
+            "save_to_both_groups": True,
+        }
+        return super().add_view(request, form_url, extra_context)
+    
     def change_view(self, request, object_id, form_url=None, extra_context=None):
         extra_context = {
             "save_to_both_groups": True,
         }
         return super().change_view(request, object_id, form_url, extra_context)
+    
+    def response_add(self, request, obj, post_url_continue = None):
+        if "_save_to_both" in request.POST:
+            other_group = not obj.high_control
+            Badge.objects.get_or_create(
+                badge_name=obj.badge_name, 
+                high_control=other_group, 
+                defaults={
+                    "badge_description": obj.badge_description, 
+                    "badge_points": obj.badge_points
+                })
+
+            obj.status = 'processed'
+            obj.save()
+
+            self.message_user(request, f"The badge {obj.badge_name} was Successfully added to both groups.")
+            return HttpResponseRedirect(reverse('gamification:changelist', kwargs={"model_name": 'badge'}))
+        return super().response_add(request, obj, post_url_continue)
+
+    def response_change(self, request, obj):
+        if "_save_to_both" in request.POST:
+            other_group = not obj.high_control
+            Badge.objects.get_or_create(
+                badge_name=obj.badge_name, 
+                high_control=other_group, 
+                defaults={
+                    "badge_description": obj.badge_description, 
+                    "badge_points": obj.badge_points
+                })
+            obj.status = 'processed'
+            obj.save()
+
+            self.message_user(request, f"The badge {obj.badge_name} was Successfully added to both groups.")
+            return HttpResponseRedirect(reverse('gamification:changelist', kwargs={"model_name": 'badge'}))
+        return super().response_change(request, obj)
 
 class TaskAdmin(GamificationAdmin):
     search_fields = ["task_name", "task_deadline"]
