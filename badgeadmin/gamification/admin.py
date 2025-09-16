@@ -135,6 +135,12 @@ class BadgeAdmin(GamificationAdmin):
             if (experiment_group.name == "Experiment_Low"):
                 return qs.filter(has_badge=True, high_control=False)
         return qs
+    
+    def change_view(self, request, object_id, form_url=None, extra_context=None):
+        extra_context = {
+            "save_to_both_groups": True,
+        }
+        return super().change_view(request, object_id, form_url, extra_context)
 
 class TaskAdmin(GamificationAdmin):
     search_fields = ["task_name", "task_deadline"]
