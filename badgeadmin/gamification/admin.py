@@ -179,6 +179,7 @@ class BadgeAdmin(GamificationAdmin):
                 defaults={
                     "badge_description": obj.badge_description, 
                     "badge_points": obj.badge_points,
+                    "badge_req_code": obj.badge_req_code,
                     "badge_ordering": obj.badge_ordering,
                 })
             obj.status = 'processed'
