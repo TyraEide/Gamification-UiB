@@ -32,7 +32,7 @@ class Badge(models.Model):
             raise ValidationError(errors)
     
     def _adjust_ordering_on_add(self):
-        Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).update(badge_ordering=F("badge_ordering" + 1))
+        Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).update(badge_ordering=F("badge_ordering") + 1)
 
     def _adjust_ordering_on_change(self):
         old_ordering = Badge.objects.get(pk=self.pk).badge_ordering
