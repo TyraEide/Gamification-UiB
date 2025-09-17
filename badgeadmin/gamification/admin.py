@@ -96,11 +96,12 @@ class BadgeAdmin(GamificationAdmin):
     get_has_badge.boolean = True
 
     def get_list_display(self, request):
-        list_display = ["badge_ordering", "badge_name", "badge_description", "badge_points"]
+        list_display = ["badge_name", "badge_description", "badge_points"]
         if (Student.objects.filter(user=request.user).exists()):
             list_display.append("get_has_badge")
-        if (request.user.has_perm("view_high_control_badge")):
+        if (request.user.groups.filter(name__in = ["Teacher", "Ta"])):
             list_display.append("high_control")
+            list_display.append("badge_ordering")
         return list_display
     
     def get_list_filter(self, request):
