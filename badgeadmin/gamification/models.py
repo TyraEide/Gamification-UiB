@@ -43,9 +43,9 @@ class Badge(models.Model):
         if not badge_in_place:
             return
         if self.badge_ordering < old_ordering:
-            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, badge_ordering__lt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
         else:
-            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
+            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, badge_ordering__gt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
 
     def save(self, *args, **kwargs):
         try:
