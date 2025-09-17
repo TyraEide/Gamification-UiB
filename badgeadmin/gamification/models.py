@@ -10,36 +10,62 @@ class Badge(models.Model):
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
     high_control = models.BooleanField()
+    badge_ordering = models.IntegerField(default=0)
 
     def __str__(self):
         return self.badge_name
     
     def clean(self, *args, **kwargs):
+        errors = {}
         # Should not be able to change a badge someone has already taken
         if self.pk:
             has_badges = HasBadge.objects.filter(badge=self)
             if has_badges.exists():
                 # Compare old and new badge to check for modification
                 old_badge = has_badges.first().badge
-                errors = {}
+                
                 if (old_badge.badge_points != self.badge_points):
                     errors["badge_points"] = "Cannot modify points of a badge that has already been awarded."
                 if (old_badge.badge_req_code != self.badge_req_code):
                     errors["badge_req_code"] = "Cannot modify requirements of a badge that has already been awarded."
-                if errors:
-                    raise ValidationError(errors)
-                    
+        if errors:
+            raise ValidationError(errors)
+    
+    def _adjust_ordering_on_add(self):
+        Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).update(badge_ordering=F("badge_ordering" + 1))
+
+    def _adjust_ordering_on_change(self):
+        old_ordering = Badge.objects.get(pk=self.pk).badge_ordering
+        if self.badge_ordering == old_ordering:
+            return
+        
+        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering, high_control=self.high_control)
+        if not badge_in_place:
+            return
+        if self.badge_ordering < old_ordering:
+            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+        else:
+            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
 
     def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
+        print("Saving")
+        try:
+            with transaction.atomic():
+                if self.pk:
+                    self._adjust_ordering_on_change()
+                else:
+                    self._adjust_ordering_on_add()
+                super().save(args, kwargs)
+        
+        except Exception as e:
+            raise Exception(f"Could not save object: {e}")
 
     class Meta:
         permissions = [
             ("view_high_control_badge", "Can view badge marked with high control")
         ]
         constraints = [
-            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group')
+            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group'),
         ]
 
     
