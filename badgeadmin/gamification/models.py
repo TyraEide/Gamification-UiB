@@ -48,14 +48,13 @@ class Badge(models.Model):
             Badge.objects.filter(badge_ordering__lte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
 
     def save(self, *args, **kwargs):
-        print("Saving")
         try:
             with transaction.atomic():
                 if self.pk:
                     self._adjust_ordering_on_change()
                 else:
                     self._adjust_ordering_on_add()
-                super().save(args, kwargs)
+                super().save(*args, **kwargs)
         
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
