@@ -11,13 +11,40 @@
                     </div>
                     <div class="clear"></div>
                 </th>
+                <th scope="col" class="sortable column-__str__">
+                    <div class="text">
+                        <p>Badges</p>
+                    </div>
+                    <div class="clear"></div>
+                </th>
+                <th scope="col" class="sortable column-__str__">
+                    <div class="text">
+                        <p>Attended events</p>
+                    </div>
+                    <div class="clear"></div>
+                </th>
+                <th scope="col" class="sortable column-__str__">
+                    <div class="text">
+                        <p>Done tasks</p>
+                    </div>
+                    <div class="clear"></div>
+                </th>
             </tr>
         </thead>
         <tbody>
-            {% for student in students %}
+            {% for item in point_information %}
             <tr>
                 <th class="field-__str__">
-                    {{ student.user }}
+                    {{ item.student.user }}
+                </th>
+                <th class="field-__str__">
+                    {{ item.num_has_badge }}
+                </th>
+                <th class="field-__str__">
+                    {{ item.num_has_attended }}
+                </th>
+                <th class="field-__str__">
+                    {{ item.num_done_task }}
                 </th>
             </tr>
             {% endfor %}

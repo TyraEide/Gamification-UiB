@@ -12,7 +12,7 @@ from gamification.apps import GamificationConfig
 import mittuib
 import discord
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
 import json
 from django.utils.dateparse import parse_datetime
@@ -372,9 +372,17 @@ def alert_students(request):
 
 @staff_member_required
 def summarize_points(request):
+    point_information = [{
+        "student": student,
+        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
+        "num_has_badge": HasBadge.objects.filter(student=student).count(),
+        "num_has_attended": HasAttended.objects.filter(student=student).count(),
+        "num_done_task": DoneTask.objects.filter(student=student).count(),
+        
+    } for student in Student.objects.all()] 
     context = {
         "title": "Summarize points",
-        "students": Student.objects.all(),
+        "point_information": point_information,
     }
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_points.html", context)
