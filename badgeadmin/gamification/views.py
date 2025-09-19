@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
@@ -368,3 +369,7 @@ def share_leaderboard(request):
 def alert_students(request):
     discord.alert_students()
     return redirect("gamification:app_index")
+
+@staff_member_required
+def summarize_points(request):
+    return gamification_site.app_index(request, app_name)
