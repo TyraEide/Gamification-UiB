@@ -31,6 +31,10 @@
                         <div class="text">Students</div>
                         <div class="clear"></div>
                     </th>
+                    <th scope="col" class="column-experiment_group">
+                        <div class="text">Experiment group</div>
+                        <div class="clear"></div>
+                    </th>
                     <th scope="col" class="column-student_total_points">
                         <div class="text">Registered points</div>
                         <div class="clear"></div>
@@ -55,6 +59,9 @@
                     <th class="field-student">
                         <a href="">{{ item.student.user }}</a>
                     </th>
+                    <td class="field-student">
+                        {{ item.experiment_group }}
+                    </td>
                     <td class="field-student_total_points">
                         {{ item.student.student_total_points }}
                     </td>
