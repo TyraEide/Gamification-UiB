@@ -374,6 +374,7 @@ def alert_students(request):
 def summarize_points(request):
     context = {
         "title": "Summarize points",
+        "students": Student.objects.all(),
     }
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_points.html", context)

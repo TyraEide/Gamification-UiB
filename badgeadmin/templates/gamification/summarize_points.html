@@ -1,1 +1,27 @@
 {% extends "gamification/base_site.html" %}
+
+{% block content %}
+<div class="students">
+    <table id="student_list">
+        <thead>
+            <tr>
+                <th scope="col" class="sortable column-__str__">
+                    <div class="text">
+                        <p>Students</p>
+                    </div>
+                    <div class="clear"></div>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <th class="field-__str__">
+                    {{ student.user }}
+                </th>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
