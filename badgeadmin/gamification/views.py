@@ -372,4 +372,8 @@ def alert_students(request):
 
 @staff_member_required
 def summarize_points(request):
-    return gamification_site.app_index(request, app_name)
+    context = {
+        "title": "Summarize points",
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "gamification/summarize_points.html", context)
