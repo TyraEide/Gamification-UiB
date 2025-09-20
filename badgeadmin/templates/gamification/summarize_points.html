@@ -1,5 +1,5 @@
 {% extends "gamification/base_site.html" %}
-{% load static %}
+{% load static i18n gamification_urls %}
 
 {% block extrastyle %}{{ block.super }}
   <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
@@ -29,6 +29,15 @@
         padding: 8px 10px;
     }
 </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <a href="{% url opts|gamification_urlname:'app_index' %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; {% if has_view_permission %}<a href="{% url opts|gamification_urlname:'changelist' model_name=opts.model_name %}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}{{ opts.verbose_name_plural|capfirst }}{% endif %}
+    &rsaquo; Summarize points
+</div>
 {% endblock %}
 
 {% block content %}
@@ -76,7 +85,7 @@
                 {% for item in point_information %}
                 <tr>
                     <th class="field-student">
-                        <a href="">{{ item.student.user }}</a>
+                        <a href="/gamification/student/summarize_points/{{ item.student.pk }}">{{ item.student.user }}</a>
                     </th>
                     <td class="field-student_total_points">
                         {{ item.student.student_total_points }}

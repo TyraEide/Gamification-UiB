@@ -14,7 +14,7 @@ import mittuib
 import discord
 from sites import gamification_site
 from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
-from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
+from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin, StudentAdmin
 from monitoring.models import DiscordMessage
 import json
 from django.utils.dateparse import parse_datetime
@@ -373,6 +373,7 @@ def alert_students(request):
     return redirect("gamification:app_index")
 
 @staff_member_required
+@permission_required("gamification.view_student")
 def summarize_points(request):
     query = request.GET.get("q")
     if not query:
@@ -390,6 +391,19 @@ def summarize_points(request):
         "title": "Summarize points",
         "point_information": point_information,
         "query": query,
+        "has_view_permission": request.user.has_perm("gamification.view_student"),
+        "opts": StudentAdmin(Student, gamification_site).opts
     }
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_points.html", context)
+
+@staff_member_required
+def summarize_student(request, pk):
+    student = Student.objects.get(pk=pk)
+    context = {
+        "title": "Summarize points",
+        "subtitle": student.user.username,
+        "opts": StudentAdmin(Student, gamification_site).opts,
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "gamification/base_site.html", context)
