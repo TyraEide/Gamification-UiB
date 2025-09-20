@@ -16,11 +16,17 @@
     }
     table thead th {
         padding: 0;
-    }
-    table thead th .text {
-        padding: 8px 10px;
         white-space: nowrap;
         vertical-align: middle;
+    }
+    table thead th .text span {
+        display: block;
+        padding: 8px 10px;
+    }
+    table thead th .text a {
+        display: block;
+        cursor: pointer;
+        padding: 8px 10px;
     }
 </style>
 {% endblock %}
@@ -41,27 +47,27 @@
             <thead>
                 <tr>
                     <th scope="col" class="column-student">
-                        <div class="text">Students</div>
+                        <div class="text"><span>Student</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-student_total_points">
-                        <div class="text">Registered points</div>
+                        <div class="text"><span>Registered points</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-badges_points">
-                        <div class="text">Points for badges</div>
+                        <div class="text"><span>Points for badges</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-event_points">
-                        <div class="text">Points for events</div>
+                        <div class="text"><span>Points for events</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-message_points">
-                        <div class="text">Points for messages</div>
+                        <div class="text"><span>Points for messages</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-points_match">
-                        <div class="text">Points match</div>
+                        <div class="text"><span>Points match</span></div>
                         <div class="clear"></div>
                     </th>
                 </tr>

@@ -374,16 +374,16 @@ def alert_students(request):
 
 @staff_member_required
 def summarize_points(request):
-    query = request.GET.get('q')
+    query = request.GET.get("q")
     if not query:
         query = ""
 
     point_information = [{
         "student": student,
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
-        "badges_points": HasBadge.objects.filter(student=student).aggregate(total=Sum('badge__badge_points'))['total'],
-        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum('event__event_type__type_points'))['total'],
-        "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))['total'],
+        "badges_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"],
+        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"],
+        "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"],
     } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
     
     context = {
