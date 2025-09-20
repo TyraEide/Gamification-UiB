@@ -403,7 +403,12 @@ def summarize_student(request, pk):
     context = {
         "title": "Summarize points",
         "subtitle": student.user.username,
+        "has_view_permission": request.user.has_perm("gamification.view_student"),
         "opts": StudentAdmin(Student, gamification_site).opts,
+        "student": student,
+        "badges": HasBadge.objects.filter(student=student),
+        "attended_events": HasAttended.objects.filter(student=student),
+        "discord_messages": DiscordMessage.objects.filter(student=student),
     }
     context.update(gamification_site.each_context(request))
-    return render(request, "gamification/base_site.html", context)
+    return render(request, "gamification/summarize_student.html", context)
