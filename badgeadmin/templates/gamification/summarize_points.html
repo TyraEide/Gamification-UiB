@@ -31,24 +31,24 @@
                         <div class="text">Students</div>
                         <div class="clear"></div>
                     </th>
-                    <th scope="col" class="column-experiment_group">
-                        <div class="text">Experiment group</div>
-                        <div class="clear"></div>
-                    </th>
                     <th scope="col" class="column-student_total_points">
                         <div class="text">Registered points</div>
                         <div class="clear"></div>
                     </th>
-                    <th scope="col" class="column-badges">
-                        <div class="text">Badges</div>
+                    <th scope="col" class="column-badges_points">
+                        <div class="text">Points for badges</div>
                         <div class="clear"></div>
                     </th>
-                    <th scope="col" class="column-attended_events">
-                        <div class="text">Attended events</div>
+                    <th scope="col" class="column-event_points">
+                        <div class="text">Points for events</div>
                         <div class="clear"></div>
                     </th>
-                    <th scope="col" class="column-done_tasks">
-                        <div class="text">Done tasks</div>
+                    <th scope="col" class="column-message_points">
+                        <div class="text">Points for messages</div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-points_match">
+                        <div class="text">Points match</div>
                         <div class="clear"></div>
                     </th>
                 </tr>
@@ -59,20 +59,17 @@
                     <th class="field-student">
                         <a href="">{{ item.student.user }}</a>
                     </th>
-                    <td class="field-student">
-                        {{ item.experiment_group }}
-                    </td>
                     <td class="field-student_total_points">
                         {{ item.student.student_total_points }}
                     </td>
-                    <td class="field-badges">
-                        {{ item.num_has_badge }}
+                    <td class="field-badges_points">
+                        {{ item.badges_points }}
                     </td>
-                    <td class="field-attended_events">
-                        {{ item.num_has_attended }}
+                    <td class="field-event_points">
+                        {{ item.event_points }}
                     </td>
-                    <td class="field-done_tasks">
-                        {{ item.num_done_task }}
+                    <td class="field-message_points">
+                        {{ item.message_points }}
                     </td>
                 </tr>
                 {% endfor %}

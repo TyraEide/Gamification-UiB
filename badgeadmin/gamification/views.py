@@ -6,6 +6,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Sum, Case, When, Value, IntegerField
 from django.core.exceptions import PermissionDenied
 from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
@@ -14,6 +15,7 @@ import discord
 from sites import gamification_site
 from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
+from monitoring.models import DiscordMessage
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
@@ -375,10 +377,9 @@ def summarize_points(request):
     point_information = [{
         "student": student,
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
-        "num_has_badge": HasBadge.objects.filter(student=student).count(),
-        "num_has_attended": HasAttended.objects.filter(student=student).count(),
-        "num_done_task": DoneTask.objects.filter(student=student).count(),
-        
+        "badges_points": HasBadge.objects.filter(student=student).aggregate(total=Sum('badge__badge_points'))['total'],
+        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum('event__event_type__type_points'))['total'],
+        "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))['total'],
     } for student in Student.objects.all()] 
     context = {
         "title": "Summarize points",
