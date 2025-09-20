@@ -139,15 +139,17 @@ class BadgeAdmin(GamificationAdmin):
         return qs
     
     def add_view(self, request, form_url = None, extra_context = None):
-        extra_context = {
-            "save_to_both_groups": True,
-        }
+        if (request.user.has_perm("gamification.badge_change")):
+            extra_context = {
+                "save_to_both_groups": True,
+            }
         return super().add_view(request, form_url, extra_context)
     
     def change_view(self, request, object_id, form_url=None, extra_context=None):
-        extra_context = {
-            "save_to_both_groups": True,
-        }
+        if (request.user.has_perm("gamification.badge_change")):
+            extra_context = {
+                "save_to_both_groups": True,
+            }
         return super().change_view(request, object_id, form_url, extra_context)
     
     def response_add(self, request, obj, post_url_continue = None):
