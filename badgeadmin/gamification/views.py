@@ -6,7 +6,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Sum, Case, When, Value, IntegerField
+from django.db.models import Sum, Case, When, Value, IntegerField, Q
 from django.core.exceptions import PermissionDenied
 from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
@@ -374,16 +374,22 @@ def alert_students(request):
 
 @staff_member_required
 def summarize_points(request):
+    query = request.GET.get('q')
+    if not query:
+        query = ""
+
     point_information = [{
         "student": student,
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
         "badges_points": HasBadge.objects.filter(student=student).aggregate(total=Sum('badge__badge_points'))['total'],
         "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum('event__event_type__type_points'))['total'],
         "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))['total'],
-    } for student in Student.objects.all()] 
+    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
+    
     context = {
         "title": "Summarize points",
         "point_information": point_information,
+        "query": query,
     }
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_points.html", context)

@@ -1,6 +1,10 @@
 {% extends "gamification/base_site.html" %}
 {% load static %}
 
+{% block extrastyle %}{{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% endblock %}
+
 {% block extrahead %}
 <style>
     .results {
@@ -23,6 +27,15 @@
 
 {% block content %}
 <div class="content-main">
+    <div id="toolbar">
+        <form id="changelist-search" method="get" role="search">
+            <div>
+                <label for="searchbar"><img src="/static/admin/img/search.svg" alt="Search"></label>
+                <input type="text" size="40" name="q" value="{%if query %}{{ query }}{% endif %}" id="searchbar">
+                <input type="submit" value="Search">
+            </div>
+        </form>
+    </div>
     <div class="results">
         <table id="result_list">
             <thead>
@@ -70,6 +83,13 @@
                     </td>
                     <td class="field-message_points">
                         {{ item.message_points }}
+                    </td>
+                    <td class="field-points_match">
+                        {% if item.badge_points|add:item.event_points|add:item.message_points == item.student.student_total_points %}
+                            <img src="/static/admin/img/icon-yes.svg" alt="True">
+                        {% else %}
+                            <img src="/static/admin/img/icon-no.svg" alt="False">
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
