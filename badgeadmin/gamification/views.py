@@ -382,10 +382,20 @@ def summarize_points(request):
     point_information = [{
         "student": student,
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
-        "badge_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0,
-        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0,
-        "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"],
-    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
+        "badge_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0
+        ),
+        "event_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0
+
+        ),
+        "message_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"]
+        ),
+    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]    
     
     context = {
         "title": "Summarize points",
@@ -402,7 +412,6 @@ def summarize_student(request, pk):
     student = Student.objects.get(pk=pk)
     context = {
         "title": "Summarize points",
-        "subtitle": student.user.username,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
         "opts": StudentAdmin(Student, gamification_site).opts,
@@ -411,6 +420,34 @@ def summarize_student(request, pk):
         "attended_events": HasAttended.objects.filter(student=student),
         "discord_messages": DiscordMessage.objects.filter(student=student),
     }
-    print(context.get("badges"))
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_student.html", context)
+
+@staff_member_required
+def recalculate_points(request):
+    for student in Student.objects.all():
+        print("Student:", student)
+        student.subtract_points(student.student_total_points)
+        experiment_group = student.user.groups.filter(name__contains="Experiment").first()
+
+        for hasbadge in HasBadge.objects.filter(student=student):
+            student.add_points(hasbadge.badge.badge_points)
+            print(f"Added {hasbadge.badge.badge_points} points for badge {hasbadge.badge}")
+        
+        if not experiment_group.name == "Experiment_Control":
+            for hasattended in HasAttended.objects.filter(student=student):
+                student.add_points(hasattended.event.event_type.type_points)
+                print(f"Added {hasattended.event.event_type.type_points} points for badge {hasattended.event}")
+
+        
+        discord_messages = DiscordMessage.objects.filter(student=student)
+        if experiment_group.name == "Experiment_Control":
+            discord_messages.update(gave_point=False)
+            print("Setting all discord messages to not give point.")
+
+        for message in discord_messages:
+            if message.gave_point:
+                student.add_points(1)
+                print("Adding one point for discord message")
+
+    return redirect("gamification:summarize_points")

@@ -42,6 +42,13 @@
 
 {% block content %}
 <div class="content-main">
+    {% block object-tools %}
+        <ul class="object-tools">
+            <li>
+                <a href="{% url 'gamification:recalculate_points'%}">Recalculate points</a>
+            </li>
+        </ul>
+    {% endblock %}
     <div id="toolbar">
         <form id="changelist-search" method="get" role="search">
             <div>
@@ -64,15 +71,15 @@
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-badge_points">
-                        <div class="text"><span>Points for badges</span></div>
+                        <div class="text"><span>Should have points for badges</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-event_points">
-                        <div class="text"><span>Points for events</span></div>
+                        <div class="text"><span>Should have points for events</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-message_points">
-                        <div class="text"><span>Points for messages</span></div>
+                        <div class="text"><span>Should have points for messages</span></div>
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-points_match">

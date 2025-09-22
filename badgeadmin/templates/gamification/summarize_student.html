@@ -27,6 +27,10 @@
 </div>
 {% endblock %}
 
+{% block content_subtitle %}
+<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered</h2>
+{% endblock %}
+
 {% block content %}
 <p>{{ experiment_group }}</p>
 <div id="content-main">
