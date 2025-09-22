@@ -17,5 +17,12 @@
     </a>
   </li>
   {% endif %}
+  {% if has_summarize_permission %}
+  <li>
+    <a href="{% url 'gamification:summarize_points' %}" class="viewsitelink">
+      {% blocktranslate with cl.opts.verbose_name as name %}Summarize {{ name }} points{% endblocktranslate %}
+    </a>
+  </li>
+  {% endif %}
 
 {% endblock %}
