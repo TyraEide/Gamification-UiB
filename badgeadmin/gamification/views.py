@@ -395,8 +395,17 @@ def summarize_points(request):
             0 if student.user.groups.filter(name__contains="Experiment_Control")
             else DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"]
         ),
-    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]    
-    
+    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
+
+    for item in point_information:
+        expected_points = item.get("badge_points") + item.get("event_points") + item.get("message_points")
+        if expected_points != item.get("student").student_total_points:
+            messages.error(request, "Not all students' points match the expected value. Consider recalculating points.")
+            break
+    else:
+        messages.info(request, "All students' points match the expected values!")
+
+
     context = {
         "title": "Summarize points",
         "point_information": point_information,
@@ -449,5 +458,6 @@ def recalculate_points(request):
             if message.gave_point:
                 student.add_points(1)
                 print("Adding one point for discord message")
+    messages.info(request, "Recalculated points.")
 
     return redirect("gamification:summarize_points")
