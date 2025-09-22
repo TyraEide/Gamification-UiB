@@ -435,29 +435,25 @@ def summarize_student(request, pk):
 @staff_member_required
 def recalculate_points(request):
     for student in Student.objects.all():
-        print("Student:", student)
         student.subtract_points(student.student_total_points)
         experiment_group = student.user.groups.filter(name__contains="Experiment").first()
 
         for hasbadge in HasBadge.objects.filter(student=student):
             student.add_points(hasbadge.badge.badge_points)
-            print(f"Added {hasbadge.badge.badge_points} points for badge {hasbadge.badge}")
         
-        if not experiment_group.name == "Experiment_Control":
+        if experiment_group.name != "Experiment_Control":
             for hasattended in HasAttended.objects.filter(student=student):
                 student.add_points(hasattended.event.event_type.type_points)
                 print(f"Added {hasattended.event.event_type.type_points} points for badge {hasattended.event}")
 
-        
         discord_messages = DiscordMessage.objects.filter(student=student)
         if experiment_group.name == "Experiment_Control":
             discord_messages.update(gave_point=False)
-            print("Setting all discord messages to not give point.")
 
         for message in discord_messages:
             if message.gave_point:
                 student.add_points(1)
-                print("Adding one point for discord message")
+
     messages.info(request, "Recalculated points.")
 
     return redirect("gamification:summarize_points")
