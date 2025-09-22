@@ -60,10 +60,10 @@
                         <div class="clear"></div>
                     </th>
                     <th scope="col" class="column-student_total_points">
-                        <div class="text"><span>Registered points</span></div>
+                        <div class="text"><span><b>Registered points</b></span></div>
                         <div class="clear"></div>
                     </th>
-                    <th scope="col" class="column-badges_points">
+                    <th scope="col" class="column-badge_points">
                         <div class="text"><span>Points for badges</span></div>
                         <div class="clear"></div>
                     </th>
@@ -88,10 +88,10 @@
                         <a href="/gamification/student/summarize_points/{{ item.student.pk }}">{{ item.student.user }}</a>
                     </th>
                     <td class="field-student_total_points">
-                        {{ item.student.student_total_points }}
+                        <b>{{ item.student.student_total_points }}</b>
                     </td>
-                    <td class="field-badges_points">
-                        {{ item.badges_points }}
+                    <td class="field-badge_points">
+                        {{ item.badge_points }}
                     </td>
                     <td class="field-event_points">
                         {{ item.event_points }}

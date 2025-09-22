@@ -382,8 +382,8 @@ def summarize_points(request):
     point_information = [{
         "student": student,
         "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
-        "badges_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"],
-        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"],
+        "badge_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0,
+        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0,
         "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"],
     } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
     
@@ -404,11 +404,13 @@ def summarize_student(request, pk):
         "title": "Summarize points",
         "subtitle": student.user.username,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
+        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
         "opts": StudentAdmin(Student, gamification_site).opts,
         "student": student,
-        "badges": HasBadge.objects.filter(student=student),
+        "has_badges": HasBadge.objects.filter(student=student),
         "attended_events": HasAttended.objects.filter(student=student),
         "discord_messages": DiscordMessage.objects.filter(student=student),
     }
+    print(context.get("badges"))
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_student.html", context)
