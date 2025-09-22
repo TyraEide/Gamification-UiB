@@ -1,0 +1,122 @@
+{% extends "gamification/base_site.html" %}
+{% load static i18n gamification_urls %}
+
+{% block extrastyle %}{{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+<style>
+    .results {
+        overflow-x: auto;
+        width: 100%;
+    }
+    table {
+        width: 100%;
+    }
+    table thead th {
+        padding: 0;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    table thead th .text span {
+        display: block;
+        padding: 8px 10px;
+    }
+    table thead th .text a {
+        display: block;
+        cursor: pointer;
+        padding: 8px 10px;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <a href="{% url opts|gamification_urlname:'app_index' %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; {% if has_view_permission %}<a href="{% url opts|gamification_urlname:'changelist' model_name=opts.model_name %}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}{{ opts.verbose_name_plural|capfirst }}{% endif %}
+    &rsaquo; Summarize points
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-main">
+    {% block object-tools %}
+        <ul class="object-tools">
+            <li>
+                <a href="{% url 'gamification:recalculate_points'%}">Recalculate points</a>
+            </li>
+        </ul>
+    {% endblock %}
+    <div id="toolbar">
+        <form id="changelist-search" method="get" role="search">
+            <div>
+                <label for="searchbar"><img src="/static/admin/img/search.svg" alt="Search"></label>
+                <input type="text" size="40" name="q" value="{%if query %}{{ query }}{% endif %}" id="searchbar">
+                <input type="submit" value="Search">
+            </div>
+        </form>
+    </div>
+    <div class="results">
+        <table id="result_list">
+            <thead>
+                <tr>
+                    <th scope="col" class="column-student">
+                        <div class="text"><span>Student</span></div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-student_total_points">
+                        <div class="text"><span><b>Registered points</b></span></div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-badge_points">
+                        <div class="text"><span>Expected points for badges</span></div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-event_points">
+                        <div class="text"><span>Expected points for events</span></div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-message_points">
+                        <div class="text"><span>Expected points for messages</span></div>
+                        <div class="clear"></div>
+                    </th>
+                    <th scope="col" class="column-points_match">
+                        <div class="text"><span>Points match</span></div>
+                        <div class="clear"></div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in point_information %}
+                <tr>
+                    <th class="field-student">
+                        <a href="/gamification/student/summarize_points/{{ item.student.pk }}">{{ item.student.user }}</a>
+                    </th>
+                    <td class="field-student_total_points">
+                        <b>{{ item.student.student_total_points }}</b>
+                    </td>
+                    <td class="field-badge_points">
+                        {{ item.badge_points }}
+                    </td>
+                    <td class="field-event_points">
+                        {{ item.event_points }}
+                    </td>
+                    <td class="field-message_points">
+                        {{ item.message_points }}
+                    </td>
+                    <td class="field-points_match">
+                        {% if item.badge_points|add:item.event_points|add:item.message_points == item.student.student_total_points %}
+                            <img src="/static/admin/img/icon-yes.svg" alt="True">
+                        {% else %}
+                            <img src="/static/admin/img/icon-no.svg" alt="False">
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "gamification/base_site.html" %}
+{% load static i18n gamification_urls %}
+
+{% block extrastyle %}
+    <link rel="stylesheet" href="{% static 'admin/css/custom_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/responsive.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+<style>
+    table thead tr th {
+        white-space: nowrap;
+    }
+    table {
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <a href="{% url opts|gamification_urlname:'app_index' %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; {% if has_view_permission %}<a href="{% url opts|gamification_urlname:'changelist' model_name=opts.model_name %}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}{{ opts.verbose_name_plural|capfirst }}{% endif %}
+    &rsaquo; <a href="{% url opts|gamification_urlname:'summarize_points' %}">Summarize points</a>
+    &rsaquo; {{ student.user.username }}
+</div>
+{% endblock %}
+
+{% block content_subtitle %}
+<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered</h2>
+{% endblock %}
+
+{% block content %}
+<p>{{ experiment_group }}</p>
+<div id="content-main">
+    <div class="dashboard module">
+        <table>
+            <caption>
+                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges{% if experiment_group.name == "Experiment_Control" %} - should not have any{% endif %}</a>
+            </caption>
+            {% if has_badges %}
+            <thead>
+                <tr>
+                    <th scope="col">Badge name</th>
+                    <th scope="col">Badge points</th>
+                    <th scope="col">High control</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for has_badge in has_badges %}
+                {% with has_badge.badge as badge %}
+                <tr>
+                    <th class="nowrap">
+                        {% with has_badge.pk as pk %}
+                        <a href="{% url 'gamification:change' 'hasbadge' pk %}">{{ badge.badge_name }}</a>
+                        {% endwith %}
+                    </th>
+                    <td>
+                        {{ badge.badge_points }}
+                    </td>
+                    <td>
+                        {% if badge.high_control %}
+                        <img src="/static/admin/img/icon-yes.svg" alt="True">
+                        {% else %}
+                        <img src="/static/admin/img/icon-no.svg" alt="False">
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+            {% else %}
+            <tbody>
+                <tr>
+                    <th scope="col">The student has no badges yet.</th>
+                </tr>
+            </tbody>
+            {% endif %}
+        </table>
+    </div>
+
+    <div class="dashboard module">
+        <table>
+            <caption>
+                <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+            </caption>
+            {% if attended_events %}
+                        <thead>
+                    <tr>
+                        <th scope="col">Event name</th>
+                        <th scope="col">Event type</th>
+                        <th scope="col">Event points</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for has_attended in attended_events %}
+                    {% with has_attended.event as event %}
+                    <tr>
+                        <th class="nowrap">
+                            {% with has_attended.pk as pk %}
+                            <a href="{% url 'gamification:change' 'hasattended' pk %}">{{ event.event_name }}</a>
+                            {% endwith %}
+                        </th>
+                        <td>
+                            {{ event.event_type.type_name }}
+                        </td>
+                        <td>
+                            {{ event.event_type.type_points }}
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+                {% else %}
+                <tbody>
+                    <tr>
+                        <th scope="col">The student has not attended any events yet.</th>
+                    </tr>
+                </tbody>
+                {% endif %}
+        </table>
+    </div>
+
+    <div class="dashboard module">
+        <table>
+            <caption>
+                <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+            </caption>
+            {% if discord_messages %}
+                        <thead>
+                    <tr>
+                        <th scope="col">Message time</th>
+                        <th scope="col">Character count</th>
+                        <th scope="col">Gave point</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for message in discord_messages %}
+                    <tr>
+                        <th class="nowrap">
+                            {% with message.pk as pk %}
+                            <a href="{% url 'admin:monitoring_discordmessage_change' pk %}">{{ message.timestamp|date:"d.m.Y H:i" }}</a>
+                            {% endwith %}
+                        </th>
+                        <td>
+                            {{ message.character_count }}
+                        </td>
+                        <td>
+                        {% if message.gave_point %}
+                            <img src="/static/admin/img/icon-yes.svg" alt="True">
+                        {% else %}
+                            <img src="/static/admin/img/icon-no.svg" alt="False">
+                        {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% else %}
+                <tbody>
+                    <tr>
+                        <th scope="col">The student has not sent any messages yet.</th>
+                    </tr>
+                </tbody>
+                {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}

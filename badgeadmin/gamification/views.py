@@ -2,17 +2,20 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Sum, Case, When, Value, IntegerField, Q
 from django.core.exceptions import PermissionDenied
 from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
 import mittuib
 import discord
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended
-from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
+from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin, StudentAdmin
+from monitoring.models import DiscordMessage
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
@@ -368,3 +371,89 @@ def share_leaderboard(request):
 def alert_students(request):
     discord.alert_students()
     return redirect("gamification:app_index")
+
+@staff_member_required
+@permission_required("gamification.view_student")
+def summarize_points(request):
+    query = request.GET.get("q")
+    if not query:
+        query = ""
+
+    point_information = [{
+        "student": student,
+        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
+        "badge_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0
+        ),
+        "event_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0
+
+        ),
+        "message_points": (
+            0 if student.user.groups.filter(name__contains="Experiment_Control")
+            else DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"]
+        ),
+    } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
+
+    for item in point_information:
+        expected_points = item.get("badge_points") + item.get("event_points") + item.get("message_points")
+        if expected_points != item.get("student").student_total_points:
+            messages.error(request, "Not all students' points match the expected value. Consider recalculating points.")
+            break
+    else:
+        messages.info(request, "All students' points match the expected values!")
+
+
+    context = {
+        "title": "Summarize points",
+        "point_information": point_information,
+        "query": query,
+        "has_view_permission": request.user.has_perm("gamification.view_student"),
+        "opts": StudentAdmin(Student, gamification_site).opts
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "gamification/summarize_points.html", context)
+
+@staff_member_required
+def summarize_student(request, pk):
+    student = Student.objects.get(pk=pk)
+    context = {
+        "title": "Summarize points",
+        "has_view_permission": request.user.has_perm("gamification.view_student"),
+        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
+        "opts": StudentAdmin(Student, gamification_site).opts,
+        "student": student,
+        "has_badges": HasBadge.objects.filter(student=student),
+        "attended_events": HasAttended.objects.filter(student=student),
+        "discord_messages": DiscordMessage.objects.filter(student=student),
+    }
+    context.update(gamification_site.each_context(request))
+    return render(request, "gamification/summarize_student.html", context)
+
+@staff_member_required
+def recalculate_points(request):
+    for student in Student.objects.all():
+        student.subtract_points(student.student_total_points)
+        experiment_group = student.user.groups.filter(name__contains="Experiment").first()
+
+        for hasbadge in HasBadge.objects.filter(student=student):
+            student.add_points(hasbadge.badge.badge_points)
+        
+        if experiment_group.name != "Experiment_Control":
+            for hasattended in HasAttended.objects.filter(student=student):
+                student.add_points(hasattended.event.event_type.type_points)
+                print(f"Added {hasattended.event.event_type.type_points} points for badge {hasattended.event}")
+
+        discord_messages = DiscordMessage.objects.filter(student=student)
+        if experiment_group.name == "Experiment_Control":
+            discord_messages.update(gave_point=False)
+
+        for message in discord_messages:
+            if message.gave_point:
+                student.add_points(1)
+
+    messages.info(request, "Recalculated points.")
+
+    return redirect("gamification:summarize_points")

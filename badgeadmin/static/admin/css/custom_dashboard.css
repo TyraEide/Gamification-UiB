@@ -26,10 +26,11 @@
     display: block;
     margin-right: 30px;
     width: 100%;
+    overflow-x: auto;
 }
 .dashboard.module table {
     width: 100%;
-    table-layout: fixed;
+    table-layout: auto;
 }
 
 .dashboard.module table th {

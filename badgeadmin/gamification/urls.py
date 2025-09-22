@@ -20,4 +20,7 @@ urlpatterns = [
     path("<str:model_name>/<str:pk>/change/", views.change, name="change"),
     path("<str:model_name>/<str:pk>/history/", views.history, name="history"),
     path("<str:model_name>/<str:pk>/delete/", views.delete, name="delete"),
+    path("student/summarize_points/", views.summarize_points, name="summarize_points"),
+    path("student/summarize_points/<str:pk>/", views.summarize_student, name="summarize_student"),
+    path("student/recalculate_points/", views.recalculate_points, name="recalculate_points"),
 ]

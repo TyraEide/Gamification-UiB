@@ -302,6 +302,12 @@ class StudentAdmin(GamificationAdmin):
     list_display = ["student_id", "user", "student_discord_id", "student_total_points", "last_message_time"]
     search_fields = ["student_id__sid", "user__username", "student_discord_id"]
 
+    def changelist_view(self, request, extra_context = None):
+        extra_context = {
+            "has_summarize_permission": request.user.is_staff,
+        }
+        return super().changelist_view(request, extra_context)
+
 class StudentIDAdmin(GamificationAdmin):
     list_display = ["sid", "mittuib_id"]
     search_fields = ["sid"]
