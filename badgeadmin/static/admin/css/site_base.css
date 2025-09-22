@@ -534,6 +534,7 @@ select[multiple] {
 
 .button.round {
     border-radius: 12px;
+    white-space: nowrap;
 }
 
 a.button {
