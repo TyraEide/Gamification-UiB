@@ -21,7 +21,7 @@
                     {% endwith %}
                 </th>
                 <td>
-                    {{ event.event_start }}
+                    {{ event.event_start|date:"d.m.Y H:i" }}
                 </td>
                 {% if has_create_qr_code_for_event_permission %}
                 {% with event.pk as pk %}
