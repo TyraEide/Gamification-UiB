@@ -17,6 +17,7 @@ div.login__container {
 }
 
 div.login__content {
+    box-sizing: border-box;
     max-width: 325px;
     width: 100%;
     margin: 0 auto;
