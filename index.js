@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Events, GatewayIntentBits } = require('discord.js');
+const { Client, Events, GatewayIntentBits, ActionRowBuilder } = require('discord.js');
 const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst, fetchAll } = require('./utils/sql');
@@ -75,11 +75,17 @@ client.on('interactionCreate', async interaction => {
         }
 
     } catch (error) {
+        let surveyNumber;
+        if (interaction.customId.includes("back")) {
+            surveyNumber = interaction.customId.split("_")[1];
+        } else {
+            surveyNumber = interaction.customId.split("_")[2]; 
+        }
         console.log("An error occured:", error)
         restartButton = new ActionRowBuilder()
                     .addComponents(
                         new ButtonBuilder()
-                            .setCustomId(`start_survey${surveyNumber}`)
+                            .setCustomId(`start_survey_${surveyNumber}`)
                             .setLabel('Start survey')
                             .setStyle(ButtonStyle.Primary)
                         );
