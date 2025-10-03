@@ -293,7 +293,7 @@ def register_attendance(request, token):
     return redirect("index")
 
 import qrcode
-from qrcode.image.svg import SvgPathImage
+from qrcode.image.styledpil import StyledPilImage
 from gamification.forms import QrCodeActivationForm
 @login_required
 @permission_required("gamification.create_qr_code_for_event", raise_exception=True)
@@ -338,8 +338,8 @@ def generate_qrcode(request, pk):
         relative_url = generate_timed_relative_url("gamification:register_attendance", pk, str(activation_datetime))
         absolute_url = request.build_absolute_uri(relative_url)
         
-        img = qrcode.make(absolute_url, image_factory=SvgPathImage)
-        file_name = f"admin/img/qr-codes/event_{pk}.svg"
+        img = qrcode.make(absolute_url, image_factory=StyledPilImage)
+        file_name = f"admin/img/qr-codes/event_{pk}.png"
         img.save(f"{settings.BASE_DIR}/static/{file_name}")
         messages.info(request, "Generated timed url: " + absolute_url + ", activating at " + activation_datetime_display)
             
