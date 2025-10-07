@@ -174,10 +174,15 @@ async function getUserSession(userId) {
 }
 
 async function temporarilyStoreAnswers(userSession, answerNumber) {
-    const { questionList, currentIndex, answers } = userSession;
-    const currentQuestionId = questionList[currentIndex]['id'];
+    try {
+        const { questionList, currentIndex, answers } = userSession;
+        const currentQuestionId = questionList[currentIndex]['id'];
 
-    answers.set(currentQuestionId, answerNumber);
+        answers.set(currentQuestionId, answerNumber);
+    } catch (err) {
+        console.log("An error occured when temporarily storing answer: ", err, questionList, currentIndex, answers);
+        throw err;
+    }
 }
 
 async function writeAnswersToDatabase(userId, surveyNumber) {
@@ -198,7 +203,7 @@ async function updateSurveyProgress(delta, userId) {
     const { questionList, currentIndex, session } = await getUserSession(userId);
     const newIndex = currentIndex + delta;
 
-    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
+    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length-1));
 
 }
 
