@@ -107,6 +107,7 @@ class Student(models.Model):
     student_discord_id = models.CharField(max_length=32, unique=True)
     student_total_points = models.IntegerField(default=0)
     last_message_time = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.user.username}"
