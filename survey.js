@@ -203,7 +203,8 @@ async function updateSurveyProgress(delta, userId) {
     const { questionList, currentIndex, session } = await getUserSession(userId);
     const newIndex = currentIndex + delta;
 
-    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length-1));
+    // Allow length as the final index to indicate end of survey.
+    session.currentIndex = Math.max(0, Math.min(newIndex, questionList.length));
 
 }
 
