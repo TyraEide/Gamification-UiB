@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Events, GatewayIntentBits, ActionRowBuilder } = require('discord.js');
+const { Client, Events, GatewayIntentBits, ActionRowBuilder, ButtonBuilder } = require('discord.js');
 const { token } = require('./config.json');
 const db = require('./utils/database');
 const { execute, fetchFirst, fetchAll } = require('./utils/sql');
