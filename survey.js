@@ -180,7 +180,7 @@ async function temporarilyStoreAnswers(userSession, answerNumber) {
 
         answers.set(currentQuestionId, answerNumber);
     } catch (err) {
-        console.log("An error occured when temporarily storing answer: ", err, questionList, currentIndex, answers);
+        console.log("An error occured when temporarily storing answer: ", err, userSession, answerNumber);
         throw err;
     }
 }
