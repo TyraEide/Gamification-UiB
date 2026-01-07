@@ -36,7 +36,7 @@
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges{% endif %}</a>
+                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges</a>
             </caption>
             {% if has_badges %}
             <thead>
@@ -122,6 +122,7 @@
         </table>
     </div>
 
+    {% if discord_on %}
     <div class="dashboard module">
         <table>
             <caption>
@@ -166,5 +167,6 @@
                 {% endif %}
         </table>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

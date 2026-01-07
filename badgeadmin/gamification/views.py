@@ -13,7 +13,7 @@ from gamification.apps import GamificationConfig
 import mittuib
 import discord
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask, Setting
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin, StudentAdmin
 from monitoring.models import DiscordMessage
 import json
@@ -370,6 +370,8 @@ def summarize_points(request):
     if not query:
         query = ""
 
+    discord_on = Setting.objects.get(name="discord").on
+
     point_information = [{
         "student": student,
         "badge_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0,
@@ -389,6 +391,7 @@ def summarize_points(request):
     context = {
         "title": "Summarize points",
         "point_information": point_information,
+        "discord_on": discord_on,
         "query": query,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
         "opts": StudentAdmin(Student, gamification_site).opts
@@ -399,6 +402,7 @@ def summarize_points(request):
 @staff_member_required
 def summarize_student(request, pk):
     student = Student.objects.get(pk=pk)
+    discord_on = Setting.objects.get(name="discord").on
     context = {
         "title": "Summarize points",
         "has_view_permission": request.user.has_perm("gamification.view_student"),
@@ -406,8 +410,15 @@ def summarize_student(request, pk):
         "student": student,
         "has_badges": HasBadge.objects.filter(student=student),
         "attended_events": HasAttended.objects.filter(student=student),
-        "discord_messages": DiscordMessage.objects.filter(student=student),
+        "discord_on": discord_on
     }
+
+    if (discord_on):
+        context.update({
+            "discord_messages": DiscordMessage.objects.filter(student=student)
+        })
+
+
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_student.html", context)
 
