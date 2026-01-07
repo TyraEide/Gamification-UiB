@@ -46,11 +46,7 @@ class GamificationConfig(AppConfig):
     settings = [
         {
             "name": "discord",
-            "description": 
-                """
-                Lets student input their Discord id for Discord integration. 
-                Discord functions require the Discord bot and server environment variables to be set.
-                """,
+            "description": "Lets student input their Discord id for Discord integration. Discord functions require the Discord bot and server environment variables to be set.",
             "on": True
         }
     ]

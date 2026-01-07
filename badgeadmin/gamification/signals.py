@@ -81,7 +81,7 @@ def create_staff_roles(sender, **kwargs):
     """
     staff_roles = kwargs.get("staff_roles")
     for role_name in staff_roles:
-        StaffRole.objects.get_or_create(role=role_name)
+        StaffRole.objects.update_or_create(role=role_name)
 
 def initialize_settings(sender, **kwargs):
     settings = kwargs.get("settings")
@@ -89,4 +89,4 @@ def initialize_settings(sender, **kwargs):
         name = setting.get("name")
         description = setting.get("description")
         on = setting.get("on")
-        Setting.objects.get_or_create(name=name, description=description, on=on)
+        Setting.objects.update_or_create(name=name, defaults={"description": description, "on": on})

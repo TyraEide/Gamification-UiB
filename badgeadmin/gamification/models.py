@@ -267,9 +267,22 @@ class HasAttended(models.Model):
         ]
 
 class Setting(models.Model):
-    name = models.CharField(max_length=100)
+    name = models.CharField(max_length=100, unique=True)
     description = models.CharField(max_length=200)
     on = models.BooleanField(default=True)
+
+    def clean(self, *args, **kwargs):
+        # Cannot change name of setting
+        errors = {}
+        if self.pk:
+            old_setting = Setting.objects.get(pk=self.pk)
+            print(old_setting.name, old_setting.description)
+            if (old_setting.name != self.name):
+                errors["name"] = "Cannot modify name of a setting."
+            if (old_setting.description != self.description):
+                errors["description"] = "Cannot modify description of a setting."
+        
+        raise ValidationError(errors)
 
     def __str__(self):
         return self.name
