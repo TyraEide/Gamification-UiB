@@ -1,12 +1,11 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from gamification.models import StudentID, StaffID, Student
+from gamification.models import StudentID, StaffID, Student, Setting
 from django.urls import reverse
 from django.shortcuts import redirect
 from django.contrib.auth import get_user_model
 from allauth.core.exceptions import ImmediateHttpResponse
 from django.contrib.auth.models import Group
 from django.db import transaction
-from settings.models import Setting
 
 User = get_user_model()
 
