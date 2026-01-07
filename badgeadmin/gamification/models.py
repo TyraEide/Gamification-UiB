@@ -104,7 +104,7 @@ class StudentID(models.Model):
 class Student(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE)
-    student_discord_id = models.CharField(max_length=32, unique=True)
+    student_discord_id = models.CharField(max_length=32, unique=True, null=True, blank=True)
     student_total_points = models.IntegerField(default=0)
     last_message_time = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
