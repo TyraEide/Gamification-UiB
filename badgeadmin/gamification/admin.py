@@ -131,12 +131,7 @@ class BadgeAdmin(GamificationAdmin):
                 default=Value(False),
                 output_field=BooleanField())
             )
-            
-            experiment_group = request.user.groups.filter(name__contains="Experiment").first()
-            if (experiment_group.name == "Experiment_High"):
-                return qs.filter(high_control=True)
-            if (experiment_group.name == "Experiment_Low"):
-                return qs.filter(has_badge=True, high_control=False)
+
         return qs
     
     def add_view(self, request, form_url = None, extra_context = None):

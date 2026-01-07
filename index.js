@@ -34,17 +34,9 @@ client.on(Events.MessageCreate, async message => {
                     cooldown_finished = false;
                 }
             }
-
-            // Only give points if student is in experiment group and last message time
-            let experiment_group = false;
-            const result = await fetchAll(db, 'SELECT ag.name AS user_group FROM auth_user_groups aug JOIN auth_group ag ON aug.group_id = ag.id WHERE aug.user_id = ?;', [user_id]);
-            const user_groups = result.map(row => row.user_group);
-            if (user_groups.includes("Experiment_High") || user_groups.includes("Experiment_Low")) {
-                experiment_group = true;
-            }
             
             // Only give points for messages over 50 characters
-            if (message.content.length >= 50 && cooldown_finished && experiment_group) {
+            if (message.content.length >= 50 && cooldown_finished) {
                 point = true;
                 updatePoints = 'UPDATE gamification_student SET student_total_points = student_total_points + 1, last_message_time = ? WHERE student_discord_id = ?';
                 await execute(db, updatePoints, [messageTime.toISOString(), message.author.id]);

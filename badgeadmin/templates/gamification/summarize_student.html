@@ -32,12 +32,11 @@
 {% endblock %}
 
 {% block content %}
-<p>{{ experiment_group }}</p>
 <div id="content-main">
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges{% if experiment_group.name == "Experiment_Control" %} - should not have any{% endif %}</a>
+                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges{% endif %}</a>
             </caption>
             {% if has_badges %}
             <thead>
@@ -83,7 +82,7 @@
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+                <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events</a>
             </caption>
             {% if attended_events %}
                         <thead>
@@ -126,7 +125,7 @@
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+                <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages</a>
             </caption>
             {% if discord_messages %}
                         <thead>

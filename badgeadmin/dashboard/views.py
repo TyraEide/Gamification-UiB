@@ -18,7 +18,7 @@ from .models import Feedback
 # Create your views here.
 
 def get_leaderboard():
-    return Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).distinct().order_by("-student_total_points")
+    return Student.objects.all().order_by("-student_total_points")
 
 
 @login_required
@@ -41,41 +41,22 @@ def index(request):
             "first_name": user.first_name
         })
 
-        experiment_group = user.groups.filter(name__contains="Experiment").first()
+        student = Student.objects.get(user=user)
+        has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
+        upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
+        upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
+        attended_events = HasAttended.objects.all().filter(student=student)
+        messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
-        if (experiment_group.name != "Experiment_Control"):
-            # BOTH EXPERIMENT GROUPS
-            student = Student.objects.get(user=user)
-            has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
-            upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-            upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
-            attended_events = HasAttended.objects.all().filter(student=student)
-            messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
-
-            context.update({
-                "latest_badges": has_badges[:5],
-                "upcoming_tasks": upcoming_tasks[:5],
-                "upcoming_events": upcoming_events[:5],
-                "total_points": student.student_total_points,
-                "total_badges": has_badges.count(),
-                "total_events": attended_events.count(),
-                "total_messages": messages_sent.count()
-            })
-
-            # HIGH CONTROL EXPERIMENT GROUP
-            if (experiment_group.name == "Experiment_High"):
-                leaderboard = get_leaderboard()
-                index = list(leaderboard).index(student)
-
-                rank = index + 1
-                points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
-
-                context.update({
-                    "rank": rank,
-                    "points_to_next_rank": points_to_next_rank,
-                })
-        else:
-            return render(request, "dashboard/control_dashboard.html", context)
+        context.update({
+            "latest_badges": has_badges[:5],
+            "upcoming_tasks": upcoming_tasks[:5],
+            "upcoming_events": upcoming_events[:5],
+            "total_points": student.student_total_points,
+            "total_badges": has_badges.count(),
+            "total_events": attended_events.count(),
+            "total_messages": messages_sent.count()
+        })
 
         return render(request, "dashboard/student_dashboard.html", context)
     
@@ -85,7 +66,7 @@ def index(request):
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        events = HasAttended.objects.filter(student__user__groups__name__in=["Experiment_High", "Experiment_Low"]).filter(timestamp__gte=start_of_week)
+        events = HasAttended.objects.all().filter(timestamp__gte=start_of_week)
         upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(gave_point=True).filter(timestamp__gte=start_of_week)
 
