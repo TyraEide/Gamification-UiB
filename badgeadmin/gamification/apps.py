@@ -50,9 +50,20 @@ class GamificationConfig(AppConfig):
             "DoneTask": {"view"},
         }
     }
+    settings = [
+        {
+            "name": "discord",
+            "description": 
+                """
+                Lets student input their Discord id for Discord integration. 
+                Discord functions require the Discord bot and server environment variables to be set.
+                """,
+            "on": True
+        }
+    ]
     
     def ready(self):
-        from .signals import initialize_groups, create_staff_roles
+        from .signals import initialize_groups, create_staff_roles, initialize_settings
         def wrap_initialize_groups(sender, **kwargs):
             kwargs.update(groups = self.groups)
             initialize_groups(sender, **kwargs)
@@ -61,5 +72,10 @@ class GamificationConfig(AppConfig):
             kwargs.update(staff_roles = self.staff_roles)
             create_staff_roles(sender, **kwargs)
 
+        def wrap_initialize_settings(sender, **kwargs):
+            kwargs.update(settings=self.settings)
+            initialize_settings(sender, **kwargs)
+
         post_migrate.connect(wrap_initialize_groups, sender=self)
         post_migrate.connect(wrap_create_staff_roles, sender=self)
+        post_migrate.connect(wrap_initialize_settings, sender=self)

@@ -21,7 +21,8 @@ from .models import (
     HasAttended, 
     Event, 
     StaffID, 
-    StaffRole
+    StaffRole,
+    Setting
     )
 
 from urllib.parse import quote as urlquote
@@ -340,6 +341,10 @@ class HasAttendedAdmin(GamificationAdmin):
     list_display = ["student", "event", "timestamp"]
     search_fields = ["student__user__username", "event__event_name"]
 
+class SettingAdmin(GamificationAdmin):
+    search_fields = ["name", "description"]
+    list_display = ["name", "description", "on"]
+
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
@@ -351,6 +356,7 @@ gamification_site.register(StaffID, StaffIDAdmin)
 gamification_site.register(DoneTask, DoneTaskAdmin)
 gamification_site.register(HasAttended, HasAttendedAdmin)
 gamification_site.register(HasBadge, HasBadgeAdmin)
+gamification_site.register(Setting, SettingAdmin)
 
 #---------------------ADMIN SITE ADMINS-----------------------------
 
@@ -399,6 +405,11 @@ class HasAttendedAdmin(admin.ModelAdmin):
     list_display = ["student", "event", "timestamp"]
     search_fields = ["student__user__username", "event__event_name"]
 
+
+class SettingAdmin(admin.ModelAdmin):
+    search_fields = ["name", "description"]
+    list_display = ["name", "description", "on"]
+
 admin.site.register(Badge, BadgeAdmin)
 admin.site.register(Task, TaskAdmin)
 admin.site.register(StudentID, StudentIDAdmin)
@@ -410,3 +421,4 @@ admin.site.register(HasAttended, HasAttendedAdmin)
 admin.site.register(Event, EventAdmin)
 admin.site.register(StaffRole)
 admin.site.register(StaffID, StaffIDAdmin)
+admin.site.register(Setting, SettingAdmin)
