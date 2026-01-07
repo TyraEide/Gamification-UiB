@@ -1,11 +1,12 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from gamification.models import StudentID, StaffID
+from gamification.models import StudentID, StaffID, Student
 from django.urls import reverse
 from django.shortcuts import redirect
 from django.contrib.auth import get_user_model
 from allauth.core.exceptions import ImmediateHttpResponse
 from django.contrib.auth.models import Group
 from django.db import transaction
+from settings.models import Setting
 
 User = get_user_model()
 
@@ -25,10 +26,18 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                     user.first_name = name[0].capitalize()
                     user.last_name = name[-1].capitalize()
                     user.save()
-                    group = Group.objects.get(name="NoDiscord")
+
+                    # If discord integration is active, set temporary flag for student to supply their username
+                    if (Setting.objects.filter(name="discord").first().on):
+                        group = Group.objects.get(name="NoDiscord")
+                        user.groups.add(group)
+                    
+                    group = Group.objects.get(name="Student")
                     user.groups.add(group)
+                    student_id = StudentID.objects.get(sid=userid_feide)
+                    Student.objects.get_or_create(user=user, student_id=student_id)
                     return user
-            
+        
             elif StaffID.objects.filter(sid=userid_feide).exists():
                 with transaction.atomic():
                     staff = StaffID.objects.get(sid=userid_feide)
