@@ -20,6 +20,7 @@ class GamificationConfig(AppConfig):
             "Event": {"ALL"},
             "EventType": {"ALL"},
             "Task": {"ALL"},
+            "Setting": {"view", "change"},
             "Student": {"ALL"},
             "StudentID": {"ALL"},
             "StaffRole": {"view"},
