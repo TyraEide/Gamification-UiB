@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'gamification.apps.GamificationConfig',
     'questionnaire.apps.QuestionnaireConfig',
     'monitoring.apps.MonitoringConfig',
+    'settings.apps.SettingsConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
