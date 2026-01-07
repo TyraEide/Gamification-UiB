@@ -26,11 +26,6 @@ class GamificationSocialAccountAdapter(DefaultSocialAccountAdapter):
                     user.first_name = name[0].capitalize()
                     user.last_name = name[-1].capitalize()
                     user.save()
-
-                    # If discord integration is active, set temporary flag for student to supply their username
-                    if (Setting.objects.filter(name="discord").first().on):
-                        group = Group.objects.get(name="NoDiscord")
-                        user.groups.add(group)
                     
                     group = Group.objects.get(name="Student")
                     user.groups.add(group)
