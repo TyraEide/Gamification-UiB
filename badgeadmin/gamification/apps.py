@@ -10,16 +10,8 @@ class GamificationConfig(AppConfig):
         "Ta",
     }
     groups = {
-        "NoDiscord": {},
-        "Student": {},
-        "Experiment_Control" : {},
-        "Experiment_Low": {
+        "Student": {
             "Badge": {"view"},
-            "Event": {"view"},
-            "Task": {"view"},
-        },
-        "Experiment_High": {
-            "Badge": {"view", "view_high_control"},
             "Event": {"view"},
             "Task": {"view"},
         },

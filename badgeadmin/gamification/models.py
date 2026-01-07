@@ -111,25 +111,6 @@ class Student(models.Model):
 
     def __str__(self):
         return f"{self.user.username}"
-    
-    def save(self, *args, **kwargs):
-        try:
-            with transaction.atomic():
-                if(not self.pk):
-                    no_discord_group = Group.objects.get(name="NoDiscord")
-                    student_group = Group.objects.get(name="Student")
-                    experiment_groups = Group.objects.filter(name__contains="Experiment")
-                    
-                    self.user.groups.remove(no_discord_group)
-                    self.user.groups.add(student_group)
-                    
-                    import random
-                    random_group = random.choice(experiment_groups)
-                    self.user.groups.add(random_group)
-                super(Student, self).save(*args, **kwargs)
-
-        except Exception as e:
-            raise Exception(f"Could not save object: {e}")
         
     def add_points(self, points):
         self.student_total_points += points
