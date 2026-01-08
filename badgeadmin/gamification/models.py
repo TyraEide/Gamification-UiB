@@ -272,7 +272,7 @@ class Setting(models.Model):
     on = models.BooleanField(default=True)
 
     def clean(self, *args, **kwargs):
-        # Cannot change name of setting
+        # Extra security layer to ensure that a user cannot change name or description of setting
         errors = {}
         if self.pk:
             old_setting = Setting.objects.get(pk=self.pk)

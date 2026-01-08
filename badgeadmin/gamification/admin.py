@@ -340,6 +340,7 @@ class SettingAdmin(GamificationAdmin):
     search_fields = ["name", "description"]
     list_display = ["name", "description", "on"]
     list_filter = ["on"]
+    readonly_fields = ["name", "description"]
 
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
@@ -406,6 +407,7 @@ class SettingAdmin(admin.ModelAdmin):
     search_fields = ["name", "description"]
     list_display = ["name", "description", "on"]
     list_filter = ["on"]
+    readonly_fields = ["name", "description"]
 
 admin.site.register(Badge, BadgeAdmin)
 admin.site.register(Task, TaskAdmin)
