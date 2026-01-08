@@ -22,7 +22,8 @@ from .models import (
     Event, 
     StaffID, 
     StaffRole,
-    Setting
+    Setting,
+    SettingPermission
     )
 
 from urllib.parse import quote as urlquote
@@ -420,4 +421,5 @@ admin.site.register(HasAttended, HasAttendedAdmin)
 admin.site.register(Event, EventAdmin)
 admin.site.register(StaffRole)
 admin.site.register(StaffID, StaffIDAdmin)
-admin.site.register(Setting, SettingAdmin)
+admin.site.register(Setting, SettingAdmin) # TODO: Make protected settings page later to disallow admin from adding and deleting settings on the page?
+admin.site.register(SettingPermission) # TODO: Remove later

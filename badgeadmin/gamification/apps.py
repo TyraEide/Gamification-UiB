@@ -59,7 +59,7 @@ class GamificationConfig(AppConfig):
         {
             "name": "events",
             "description": "Lets students register attendance for events and see what events they have attended. Teachers can create and import tasks from the Mitt UiB course calendar. This requires the Mitt UiB environment variables to be set.",
-        }
+        },
     ]
     
     def ready(self):

@@ -1,6 +1,6 @@
 from django.db import models, transaction
 from django.db.models import UniqueConstraint, F
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ValidationError
 
 # Create your models here.
@@ -286,3 +286,10 @@ class Setting(models.Model):
 
     def __str__(self):
         return self.name
+    
+class SettingPermission(models.Model):
+    setting = models.ForeignKey(Setting, on_delete=models.CASCADE)
+    permission = models.OneToOneField(Permission, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.setting}_toggles_{self.permission}"
