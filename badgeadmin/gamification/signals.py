@@ -88,5 +88,4 @@ def initialize_settings(sender, **kwargs):
     for setting in settings:
         name = setting.get("name")
         description = setting.get("description")
-        on = setting.get("on")
-        Setting.objects.update_or_create(name=name, defaults={"description": description, "on": on})
+        Setting.objects.update_or_create(name=name, defaults={"description": description})

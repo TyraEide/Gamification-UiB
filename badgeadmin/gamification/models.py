@@ -268,7 +268,7 @@ class HasAttended(models.Model):
 
 class Setting(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    description = models.CharField(max_length=200)
+    description = models.CharField(max_length=500)
     on = models.BooleanField(default=True)
 
     def clean(self, *args, **kwargs):
