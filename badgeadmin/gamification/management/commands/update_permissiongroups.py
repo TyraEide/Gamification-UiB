@@ -76,21 +76,21 @@ class Command(BaseCommand):
                         self.stdout.write(f"    No permissions to add for {group_name}")
                     for perm in perms:
                         if perm == "ALL":
-                            self.stdout.write(f"    Adding all permissions for {model_name.lower()} to {group_name}... ", ending="")
+                            self.stdout.write(f"    Adding all permissions for {model_name} to {group_name}... ", ending="")
                             self.stdout.flush()
                             try:
                                 group_perms = Permission.objects.filter(content_type=content_type)
                                 self.stdout.write(self.style.SUCCESS("OK"))
                             except Exception as e:
-                                raise CommandError(f"Could not add all permissions for model {model_name.lower()} to group {group_name} with the following error: {e}")
+                                raise CommandError(f"Could not add all permissions for model {model_name} to group {group_name} with the following error: {e}")
 
                         else:
-                            self.stdout.write(f"    Adding permission {perm}_{model_name.lower()} to {group_name}... ", ending="")
+                            self.stdout.write(f"    Adding permission {perm}_{model_name} to {group_name}... ", ending="")
                             self.stdout.flush()
                             try:
-                                group_perms = Permission.objects.filter(content_type=content_type, codename=f"{perm}_{model_name.lower()}")
+                                group_perms = Permission.objects.filter(content_type=content_type, codename=f"{perm}_{model_name}")
                                 self.stdout.write(self.style.SUCCESS("OK"))
                             except Exception as e:
-                                raise CommandError(f"Could not add permission {perm}_{model_name.lower()} for model {model_name.lower()} to group {group_name} with the following error: {e}")
+                                raise CommandError(f"Could not add permission {perm}_{model_name} for model {model_name} to group {group_name} with the following error: {e}")
 
                         group.permissions.add(*group_perms)
