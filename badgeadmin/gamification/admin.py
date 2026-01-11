@@ -28,6 +28,8 @@ from .models import (
 
 from urllib.parse import quote as urlquote
 from django.utils.translation import gettext as _
+from django.contrib.admin.options import IS_POPUP_VAR
+import json
 
 #------------------- GAMIFICATION SITE ADMINS ------------------------
 class GamificationAdmin(admin.ModelAdmin):
@@ -87,6 +89,31 @@ class GamificationAdmin(admin.ModelAdmin):
         else:
             post_url = reverse("index", current_app=self.admin_site.name)
         return HttpResponseRedirect(post_url)
+    
+    def response_delete(self, request, obj_display, obj_id):
+        self.message_user(
+            request,
+            _("The %(name)s “%(obj)s” was deleted successfully.")
+            % {
+                "name": self.opts.verbose_name,
+                "obj": obj_display,
+            },
+            messages.SUCCESS,
+        )
+
+        if self.has_change_permission(request, None):
+            post_url = reverse(
+                "%s:changelist" % self.opts.app_label,
+                kwargs={"model_name": self.opts.model_name},
+                current_app=self.admin_site.name,
+            )
+            preserved_filters = self.get_preserved_filters(request)
+            post_url = add_preserved_filters(
+                {"preserved_filters": preserved_filters, "opts": self.opts}, post_url
+            )
+        else:
+            post_url = reverse("index", current_app=self.admin_site.name)
+        return HttpResponseRedirect(post_url)
 
 class BadgeAdmin(GamificationAdmin):
     search_fields = ["badge_name", "badge_description"]
@@ -102,7 +129,6 @@ class BadgeAdmin(GamificationAdmin):
         if (Student.objects.filter(user=request.user).exists()):
             list_display.append("get_has_badge")
         if (request.user.groups.filter(name__in = ["Teacher", "Ta"])):
-            list_display.append("high_control")
             list_display.append("badge_ordering")
         return list_display
     
@@ -110,14 +136,11 @@ class BadgeAdmin(GamificationAdmin):
         list_filter = []
         if (Student.objects.filter(user=request.user).exists()):
             list_filter.append(HasBadgeFilter)
-        else:
-            list_filter.append("high_control")
         return list_filter
     
     def get_fields(self, request, obj = ...):
         fields = super().get_fields(request, obj)
         if (request.user.groups.filter(name="Student").exists()):
-            fields.remove("high_control")
             fields.remove("badge_req_code")
         return fields
 
@@ -134,59 +157,6 @@ class BadgeAdmin(GamificationAdmin):
             )
 
         return qs
-    
-    def add_view(self, request, form_url = None, extra_context = None):
-        if (request.user.has_perm("gamification.change_badge")):
-            extra_context = {
-                "save_to_both_groups": True,
-            }
-        return super().add_view(request, form_url, extra_context)
-    
-    def change_view(self, request, object_id, form_url=None, extra_context=None):
-        if (request.user.has_perm("gamification.change_badge")):
-            extra_context = {
-                "save_to_both_groups": True,
-            }
-        return super().change_view(request, object_id, form_url, extra_context)
-    
-    def response_add(self, request, obj, post_url_continue = None):
-        if "_save_to_both" in request.POST:
-            other_group = not obj.high_control
-            Badge.objects.get_or_create(
-                badge_name=obj.badge_name, 
-                high_control=other_group, 
-                defaults={
-                    "badge_description": obj.badge_description, 
-                    "badge_points": obj.badge_points,
-                    "badge_req_code": obj.badge_req_code,
-                    "badge_ordering": obj.badge_ordering,
-                })
-
-            obj.status = 'processed'
-            obj.save()
-
-            self.message_user(request, f"The badge {obj.badge_name} was Successfully added to both groups.")
-            return HttpResponseRedirect(reverse('gamification:changelist', kwargs={"model_name": 'badge'}))
-        return super().response_add(request, obj, post_url_continue)
-
-    def response_change(self, request, obj):
-        if "_save_to_both" in request.POST:
-            other_group = not obj.high_control
-            Badge.objects.update_or_create(
-                badge_name=obj.badge_name, 
-                high_control=other_group, 
-                defaults={
-                    "badge_description": obj.badge_description, 
-                    "badge_points": obj.badge_points,
-                    "badge_req_code": obj.badge_req_code,
-                    "badge_ordering": obj.badge_ordering,
-                })
-            obj.status = 'processed'
-            obj.save()
-
-            self.message_user(request, f"The badge {obj.badge_name} was successfully added to both groups.")
-            return HttpResponseRedirect(reverse('gamification:changelist', kwargs={"model_name": 'badge'}))
-        return super().response_change(request, obj)
 
 class TaskAdmin(GamificationAdmin):
     search_fields = ["task_name", "task_deadline"]
