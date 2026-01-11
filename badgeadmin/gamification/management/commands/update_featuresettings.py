@@ -30,30 +30,30 @@ class Command(BaseCommand):
         if not deleted_settings and not updated_settings and not created_settings:
             self.stdout.write("    No settings to operate on.")
 
-        # Delete settings that are outdated
-        for setting in deleted_settings:
-            self.stdout.write(f"    Deleting setting {setting}... ", ending="")
-            self.stdout.flush()
-            try:
-                Setting.objects.filter(name=setting).delete()
-            except Exception as e:
-                raise CommandError(f"Could not delete the setting {setting} with the error", e)
-            self.stdout.write(self.style.SUCCESS("OK"))
-            
-        # Create or update settings that are new or changed
-        for setting in FEATURE_SETTINGS:
-            setting_name = setting.get("name")
-            setting_description = setting.get("description")
-            toggles_models = setting.get("toggles_models")
-            create = setting_name in created_settings
+        with transaction.atomic():
+            # Delete settings that are outdated
+            for setting in deleted_settings:
+                self.stdout.write(f"    Deleting setting {setting}... ", ending="")
+                self.stdout.flush()
+                try:
+                    Setting.objects.filter(name=setting).delete()
+                except Exception as e:
+                    raise CommandError(f"Could not delete the setting {setting} with the error", e)
+                self.stdout.write(self.style.SUCCESS("OK"))
+                
+            # Create or update settings that are new or changed
+            for setting in FEATURE_SETTINGS:
+                setting_name = setting.get("name")
+                setting_description = setting.get("description")
+                toggles_models = setting.get("toggles_models")
+                create = setting_name in created_settings
 
-            if create:
-                self.stdout.write(f"    Creating setting {setting_name}... ", ending="")
-            else:
-                self.stdout.write(f"    Updating setting {setting_name}... ", ending="")
-            self.stdout.flush()
+                if create:
+                    self.stdout.write(f"    Creating setting {setting_name}... ", ending="")
+                else:
+                    self.stdout.write(f"    Updating setting {setting_name}... ", ending="")
+                self.stdout.flush()
 
-            with transaction.atomic():
                 try:
                     result, _ = Setting.objects.update_or_create(name=setting_name, defaults={"description": setting_description})
                     self.stdout.write(self.style.SUCCESS("OK"))
@@ -64,7 +64,15 @@ class Command(BaseCommand):
                         raise CommandError(f"Could not update the setting {setting_name} with the following error: {e}")
                     
                 old_content_types = {s.content_type for s in SettingPermission.objects.filter(setting=result)}
-                current_content_types = {ContentType.objects.get_for_model(apps.get_model(GamificationConfig.name, model_name)) for model_name in toggles_models}
+                
+                current_content_types = set()
+                try:
+                    for model_name in toggles_models:
+                        m = apps.get_model(GamificationConfig.name, model_name)
+                        ct = ContentType.objects.get_for_model(m)
+                        current_content_types.add(ct)
+                except LookupError:
+                    raise CommandError(f"The app {GamificationConfig.name} does not have a {model_name}")
                 
                 delete_setting_permissions = old_content_types.difference(current_content_types)
                 create_setting_permissions = current_content_types.difference(old_content_types)
@@ -88,13 +96,3 @@ class Command(BaseCommand):
                             self.stdout.write(self.style.SUCCESS("OK"))
                         except:
                             raise CommandError(f"Could not create the setting permission for model {content_type.model} and setting {setting_name} with the error", e)
-
-
-
-
-                
-                                
-                
-
-
-
