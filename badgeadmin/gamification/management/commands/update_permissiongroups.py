@@ -36,9 +36,10 @@ class Command(BaseCommand):
             self.stdout.flush()
             try:
                 Group.objects.filter(name=group).delete()
+                self.stdout.write(self.style.SUCCESS("OK"))
             except Exception as e:
-                raise CommandError(f"\nCould not delete the groups {group} with the error", e)
-            self.stdout.write(self.style.SUCCESS("OK"))
+                raise CommandError(f"Could not delete the groups {group} with the error", e)
+            
 
         # Create or update groups that are new or changed
         for group_name, info in GROUP_DEFAULT_PERMISSIONS.items():
@@ -56,9 +57,9 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.SUCCESS("OK"))
                 except Exception as e:
                     if create:
-                        raise CommandError(f"\nCould not create the setting {group_name} with the following error: {e}")
+                        raise CommandError(f"Could not create the setting {group_name} with the following error: {e}")
                     else:
-                        raise CommandError(f"\nCould not update the setting {group_name} with the following error: {e}")
+                        raise CommandError(f"Could not update the setting {group_name} with the following error: {e}")
 
                 self.stdout.write(f"    Clearing all old permissions for {group_name}... ", ending="")
                 self.stdout.flush()
@@ -66,7 +67,7 @@ class Command(BaseCommand):
                     group.permissions.clear()
                     self.stdout.write(self.style.SUCCESS("OK"))
                 except Exception as e:
-                    raise CommandError(f"\nCould not clear the permissions for group {group_name} with the following error: {e}")
+                    raise CommandError(f"Could not clear the permissions for group {group_name} with the following error: {e}")
 
                 for model_name, perms in info.items():
                     model = apps.get_model(GamificationConfig.name, model_name)
@@ -81,7 +82,7 @@ class Command(BaseCommand):
                                 group_perms = Permission.objects.filter(content_type=content_type)
                                 self.stdout.write(self.style.SUCCESS("OK"))
                             except Exception as e:
-                                raise CommandError(f"\nCould not add all permissions for model {model_name.lower()} to group {group_name} with the following error: {e}")
+                                raise CommandError(f"Could not add all permissions for model {model_name.lower()} to group {group_name} with the following error: {e}")
 
                         else:
                             self.stdout.write(f"    Adding permission {perm}_{model_name.lower()} to {group_name}... ", ending="")
@@ -90,6 +91,6 @@ class Command(BaseCommand):
                                 group_perms = Permission.objects.filter(content_type=content_type, codename=f"{perm}_{model_name.lower()}")
                                 self.stdout.write(self.style.SUCCESS("OK"))
                             except Exception as e:
-                                raise CommandError(f"\nCould not add permission {perm}_{model_name.lower()} for model {model_name.lower()} to group {group_name} with the following error: {e}")
+                                raise CommandError(f"Could not add permission {perm}_{model_name.lower()} for model {model_name.lower()} to group {group_name} with the following error: {e}")
 
                         group.permissions.add(*group_perms)

@@ -29,7 +29,7 @@ class Command(BaseCommand):
             try:
                 StaffRole.objects.filter(name=role).delete()
             except Exception as e:
-                raise CommandError(f"\nCould not delete the staff role {role} with the error", e)
+                raise CommandError(f"Could not delete the staff role {role} with the error", e)
             self.stdout.write(self.style.SUCCESS("OK"))
         
         # Create new staff roles
@@ -37,11 +37,11 @@ class Command(BaseCommand):
             create = role_name in created_roles
 
             try:
-                _, create = StaffRole.objects.get_or_create(role=role_name)
+                StaffRole.objects.get_or_create(role=role_name)
                 if create:
                     self.stdout.write(self.style.SUCCESS("OK"))
             except Exception as e:
                 if create:
-                    raise CommandError(f"\nCould not create the staff role {role_name} with the following error: {e}")                
+                    raise CommandError(f"Could not create the staff role {role_name} with the following error: {e}")                
 
 

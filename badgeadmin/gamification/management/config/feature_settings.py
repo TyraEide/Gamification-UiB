@@ -1,4 +1,4 @@
-FEATURE_SETTINGS = {
+FEATURE_SETTINGS = [
     {
         "name": "discord",
         "description": "Alerts students of receiving badges via Discord. This requires the Discord bot and server environment variables to be set.",
@@ -19,4 +19,4 @@ FEATURE_SETTINGS = {
         "description": "Lets students register attendance for events and see what events they have attended. Teachers can create and import tasks from the Mitt UiB course calendar. This requires the Mitt UiB environment variables to be set.",
         "toggles_models": {"Event", "EventType", "HasAttended"}
     },
-}
+]
