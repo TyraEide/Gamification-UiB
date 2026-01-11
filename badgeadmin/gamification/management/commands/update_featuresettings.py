@@ -67,10 +67,11 @@ class Command(BaseCommand):
                 current_content_types = {ContentType.objects.get_for_model(apps.get_model(GamificationConfig.name, model_name)) for model_name in toggles_models}
                 
                 delete_setting_permissions = old_content_types.difference(current_content_types)
+                create_setting_permissions = current_content_types.difference(old_content_types)
                 
                 # Delete SettingPermission objects that are outdated
                 for content_type in delete_setting_permissions:
-                    self.stdout.write(f"    Deleting setting permission for model {content_type.model} and setting {setting_name}... ", ending="")
+                    self.stdout.write(f"    Setting {setting_name} no longer toggles model {content_type.model}... ", ending="")
                     try:
                         SettingPermission.objects.filter(setting=result, content_type=content_type).delete()
                         self.stdout.write(self.style.SUCCESS("OK"))
@@ -80,12 +81,13 @@ class Command(BaseCommand):
 
                 # Create SettingPermission objects for each permission and group
                 for content_type in current_content_types:
-                    self.stdout.write(f"    Creating setting permission for model {content_type.model} and setting {setting_name}... ", ending="")
-                    try:
-                        SettingPermission.objects.get_or_create(setting=result, content_type=content_type)
-                        self.stdout.write(self.style.SUCCESS("OK"))
-                    except:
-                        raise CommandError(f"Could not create the setting permission for model {content_type.model} and setting {setting_name} with the error", e)
+                    if content_type in create_setting_permissions:
+                        self.stdout.write(f"    Setting {setting_name} toggles the model {content_type.model}... ", ending="")
+                        try:
+                            SettingPermission.objects.get_or_create(setting=result, content_type=content_type)
+                            self.stdout.write(self.style.SUCCESS("OK"))
+                        except:
+                            raise CommandError(f"Could not create the setting permission for model {content_type.model} and setting {setting_name} with the error", e)
 
 
 
