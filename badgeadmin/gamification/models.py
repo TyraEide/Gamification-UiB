@@ -7,11 +7,10 @@ from django.contrib.contenttypes.models import ContentType
 
 # Create your models here.
 class Badge(models.Model):
-    badge_name = models.CharField(max_length=200)
+    badge_name = models.CharField(max_length=200, unique=True)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
-    high_control = models.BooleanField()
     badge_ordering = models.IntegerField(default=0)
 
     def __str__(self):
@@ -34,23 +33,23 @@ class Badge(models.Model):
             raise ValidationError(errors)
     
     def _adjust_ordering_on_add(self):
-        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering, high_control=self.high_control)
+        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering)
         if not badge_in_place:
             return
-        Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+        Badge.objects.filter(badge_ordering__gte=self.badge_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
 
     def _adjust_ordering_on_change(self):
         old_ordering = Badge.objects.get(pk=self.pk).badge_ordering
         if self.badge_ordering == old_ordering:
             return
         
-        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering, high_control=self.high_control)
+        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering)
         if not badge_in_place:
             return
         if self.badge_ordering < old_ordering:
-            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, badge_ordering__lt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, badge_ordering__lt=old_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
         else:
-            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, badge_ordering__gt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
+            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, badge_ordering__gt=old_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
 
     def save(self, *args, **kwargs):
         try:
@@ -63,14 +62,6 @@ class Badge(models.Model):
         
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
-
-    class Meta:
-        permissions = [
-            ("view_high_control_badge", "Can view badge marked with high control")
-        ]
-        constraints = [
-            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group'),
-        ]
 
     
 class StaffRole(models.Model):
