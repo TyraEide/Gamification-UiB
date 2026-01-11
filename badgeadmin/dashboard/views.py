@@ -12,7 +12,7 @@ from sites import gamification_site
 from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
 from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended
-from monitoring.models import DiscordMessage, PageAccess
+from monitoring.models import DiscordMessage
 from .models import Feedback
 
 # Create your views here.
@@ -99,12 +99,6 @@ def index(request):
 
 @permission_required('gamification.view_badge', raise_exception=True)
 def leaderboard(request):
-    # Register page access
-    user = request.user
-    student = Student.objects.filter(user=user)
-    if (student.exists()):
-        PageAccess.objects.create(student=student.first(), page="Leaderboard", timestamp=timezone.now())
-    
     teacher = request.user.groups.filter(name="Teacher").exists()
     view_student_permission = request.user.has_perm("gamification.view_student")
     leaderboard = get_leaderboard()

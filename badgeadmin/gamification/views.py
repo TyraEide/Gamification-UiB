@@ -20,7 +20,6 @@ import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature, BadData
-from monitoring.models import PageAccess
 from django.utils import timezone
 
 
@@ -35,14 +34,6 @@ def app_index(request):
 def changelist(request, model_name: str):
     model = apps.get_model(app_name, model_name)
     admin_class = gamification_site._registry.get(model)
-
-    # Register page access
-    if (model_name == "badge"):
-        user = request.user
-        student = Student.objects.filter(user=user)
-        if (student.exists()):
-            PageAccess.objects.create(student=student.first(), page="Badges", timestamp=timezone.now())
-
     return admin_class.changelist_view(request)
     
 @login_required
