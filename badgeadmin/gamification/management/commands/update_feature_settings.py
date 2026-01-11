@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.contenttypes.models import ContentType
-from gamification.models import Setting
+from gamification.models import Setting, SettingPermission
 from gamification.apps import GamificationConfig
 from django.db import transaction
 from django.apps import apps
@@ -44,9 +44,8 @@ class Command(BaseCommand):
         for setting in FEATURE_SETTINGS:
             name = setting.get("name")
             description = setting.get("description")
+            toggles_models = setting.get("toggles_models")
             create = name in created_settings
-
-            # toggles_models = setting.get("toggles_models")
 
             if create:
                 self.stdout.write(f"    Creating setting {name}... ", ending="")
@@ -57,17 +56,15 @@ class Command(BaseCommand):
 
             try:
                 with transaction.atomic():
-                    Setting.objects.update_or_create(name=name, defaults={"description": description})
+                    setting = Setting.objects.update_or_create(name=name, defaults={"description": description})
 
-                    # all_groups = Group.objects.all()
+                    # Create SettingPermission objects for each permission and group
+                    for model_name in toggles_models:
+                        model = apps.get_model(GamificationConfig.name, model_name)
+                        content_type = ContentType.objects.get_for_model(model)
+                        SettingPermission.objects.get_or_create(setting=setting, content_type=content_type)
 
-                    # for model_name in toggles_models:
-                    #     model = apps.get_model(GamificationConfig.name, model_name)
-                    #     content_type = ContentType.objects.get_for_model(model)
-                    #     permissions = Permission.objects.filter(content_type=content_type)
-
-                    #     for group in all_groups:
-                    #         group.permissions.add(*permissions)
+                    
                     self.stdout.write(self.style.SUCCESS("OK"))
 
             except Exception as e:

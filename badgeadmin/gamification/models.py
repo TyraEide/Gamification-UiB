@@ -1,7 +1,9 @@
 from django.db import models, transaction
 from django.db.models import UniqueConstraint, F
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.contrib.contenttypes.models import ContentType
+
 
 # Create your models here.
 class Badge(models.Model):
@@ -289,7 +291,7 @@ class Setting(models.Model):
     
 class SettingPermission(models.Model):
     setting = models.ForeignKey(Setting, on_delete=models.CASCADE)
-    permission = models.OneToOneField(Permission, on_delete=models.CASCADE)
+    content_type = models.OneToOneField(ContentType, on_delete=models.CASCADE)
 
     def __str__(self):
-        return f"{self.setting}_toggles_{self.permission}"
+        return f"{self.setting}_toggles_{self.content_type}"
