@@ -266,7 +266,7 @@ def register_attendance(request, token):
                 )
 
                 if created:
-                    messages.success(request, f"Successfully registered attendance for {event}.{f" You gained {event.event_type.type_points} points!" if Setting.objects.get(name="points").on else ""}")
+                    messages.success(request, f"Successfully registered attendance for {event}.{f' You gained {event.event_type.type_points} points!' if Setting.objects.get(name='points').on else ''}")
  
                 else:
                     messages.warning(request, f"You have already registered attendance for {event}.")
