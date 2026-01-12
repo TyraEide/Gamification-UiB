@@ -7,7 +7,9 @@
         <thead>
             <tr>
                 <th scope="col">Badge name</th>
+                {% if show_points %}
                 <th scope="col" class="sd-badge_points">Badge points</th>
+                {% endif %}
             </tr>
         </thead>
         {% for badge in latest_badges %}
@@ -17,9 +19,11 @@
                     <a href="{% url 'gamification:change' 'badge' pk %}" title="{{ badge.badge.badge_description }}">{{ badge.badge.badge_name }}</a>
                     {% endwith %}
                 </th>
+                {% if show_points %}
                 <td>
                     {{ badge.badge.badge_points }}
                 </td>
+                {% endif %}
             </tr>
         {% endfor %}
         {% else %}
