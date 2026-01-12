@@ -282,7 +282,7 @@ class StudentAdmin(GamificationAdmin):
 
     def changelist_view(self, request, extra_context = None):
         extra_context = {
-            "has_summarize_permission": request.user.is_staff,
+            "has_summarize_permission": request.user.groups.filter(name="Teacher").exists() or request.user.is_staff,
         }
         return super().changelist_view(request, extra_context)
 
