@@ -362,6 +362,10 @@ def summarize_points(request):
         query = ""
 
     discord_on = Setting.objects.get(name="discord").on
+    badges_on = Setting.objects.get(name="badges").on
+    tasks_on = Setting.objects.get(name="tasks").on
+    events_on = Setting.objects.get(name="events").on
+    points_on = Setting.objects.get(name="points").on
 
     point_information = [{
         "student": student,
@@ -380,9 +384,13 @@ def summarize_points(request):
 
 
     context = {
-        "title": "Summarize points",
+        "title": "Summarize student activity",
         "point_information": point_information,
         "discord_on": discord_on,
+        "badges_on": badges_on,
+        "tasks_on": tasks_on,
+        "events_on": events_on,
+        "points_on": points_on,
         "query": query,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
         "opts": StudentAdmin(Student, gamification_site).opts
@@ -394,14 +402,23 @@ def summarize_points(request):
 def summarize_student(request, pk):
     student = Student.objects.get(pk=pk)
     discord_on = Setting.objects.get(name="discord").on
+    badges_on = Setting.objects.get(name="badges").on
+    tasks_on = Setting.objects.get(name="tasks").on
+    events_on = Setting.objects.get(name="events").on
+    points_on = Setting.objects.get(name="points").on
+
     context = {
-        "title": "Summarize points",
+        "title": "Summarize activity",
         "has_view_permission": request.user.has_perm("gamification.view_student"),
         "opts": StudentAdmin(Student, gamification_site).opts,
         "student": student,
         "has_badges": HasBadge.objects.filter(student=student),
         "attended_events": HasAttended.objects.filter(student=student),
-        "discord_on": discord_on
+        "discord_on": discord_on,
+        "badges_on": badges_on,
+        "tasks_on": tasks_on,
+        "events_on": events_on,
+        "points_on": points_on,
     }
 
     if (discord_on):

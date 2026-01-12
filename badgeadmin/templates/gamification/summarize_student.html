@@ -36,7 +36,11 @@
     <div class="dashboard module">
         <table>
             <caption>
+                {% if badge_on %}
                 <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges</a>
+                {% else %}
+                <a class="section">Badges - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if has_badges %}
             <thead>
@@ -82,7 +86,11 @@
     <div class="dashboard module">
         <table>
             <caption>
+                {% if events_on %}
                 <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events</a>
+                {% else %}
+                <a class="section">Events - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if attended_events %}
                         <thead>
@@ -122,11 +130,14 @@
         </table>
     </div>
 
-    {% if discord_on %}
     <div class="dashboard module">
         <table>
             <caption>
+                {% if discord_on %}
                 <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages</a>
+                {% else %}
+                <a class="section">Discord messages - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if discord_messages %}
                         <thead>
@@ -167,6 +178,5 @@
                 {% endif %}
         </table>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

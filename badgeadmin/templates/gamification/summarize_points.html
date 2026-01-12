@@ -78,12 +78,10 @@
                         <div class="text"><span>Expected points for events</span></div>
                         <div class="clear"></div>
                     </th>
-                    {% if discord_on %}
                     <th scope="col" class="column-message_points">
                         <div class="text"><span>Expected points for messages</span></div>
                         <div class="clear"></div>
                     </th>
-                    {% endif %}
                     <th scope="col" class="column-points_match">
                         <div class="text"><span>Points match</span></div>
                         <div class="clear"></div>
@@ -105,11 +103,9 @@
                     <td class="field-event_points">
                         {{ item.event_points }}
                     </td>
-                    {% if discord_on %}
                     <td class="field-message_points">
                         {{ item.message_points }}
                     </td>
-                    {% endif %}
                     <td class="field-points_match">
                         {% if item.badge_points|add:item.event_points|add:item.message_points == item.student.student_total_points %}
                             <img src="/static/admin/img/icon-yes.svg" alt="True">
