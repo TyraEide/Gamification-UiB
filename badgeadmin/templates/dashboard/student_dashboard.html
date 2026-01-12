@@ -12,10 +12,10 @@ You have
     attended {{ total_events }} {% if total_events == 1 %}event{% else %}events{% endif %}{% if total_messages %} and{% elif not show_points %}!{% else %},{% endif %}
 {% endif %}
 {% if total_messages %}
-    sent {{ total_messages }} {% if total_messages == 1 %}message{% else %}messages{% endif %} on Discord{% if not show_points %}{% else %},!{% endif %}
+    sent {{ total_messages }} {% if total_messages == 1 %}message{% else %}messages{% endif %} on Discord{% if not show_points %}!{% else %},{% endif %}
 {% endif %}
 {% if show_points %}
-    earning you {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} this week!
+    earning you {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} so far!
 {% endif %}
 {% endif %}
 </h2>
