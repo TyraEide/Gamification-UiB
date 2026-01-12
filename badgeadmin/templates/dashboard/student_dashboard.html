@@ -2,7 +2,8 @@
 {% load i18n static %}
 
 {% block content %}
-<h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}! 
+<h2>Welcome back{% if first_name %}, {{ first_name }}{% endif %}!
+{% if show_points %}
 You have earned {{ total_points }} {% if total_points == 1%}point{% else %}points{% endif %} so far{% if total_badges or total_events or total_messages %} from{% else %}.{% endif %}
 
 {% if total_badges %}
@@ -13,6 +14,7 @@ You have earned {{ total_points }} {% if total_points == 1%}point{% else %}point
 {% endif %}
 {% if total_messages %}
     sending {{ total_messages }} {% if total_messages == 1 %}message{% else %}messages{% endif %} on Discord!
+{% endif %}
 {% endif %}
 </h2>
     

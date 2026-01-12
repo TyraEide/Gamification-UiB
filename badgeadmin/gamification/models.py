@@ -284,7 +284,8 @@ class Setting(models.Model):
     def __str__(self):
         return self.name
     
-    def save(self):
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
         toggled_models = {sp.content_type for sp in SettingPermission.objects.filter(setting=self)}
 
         # Set permissions to default when turning on
@@ -293,7 +294,6 @@ class Setting(models.Model):
                 for group in Group.objects.all():
                     try:
                         default_permissions = GROUP_DEFAULT_PERMISSIONS[group.name]
-                        print(default_permissions)
                         for toggled_model in toggled_models:
                             try:
                                 perms = default_permissions[toggled_model.model]
@@ -309,7 +309,7 @@ class Setting(models.Model):
                     except:
                         raise Exception("There exists a group that does not have a specified default in the schema. Remove this group or add it to the schema to turn on this setting.")
                     
-                return super().save()
+                return
         # Remove all permissions related to setting when turning off
         else:
             with transaction.atomic():
@@ -317,7 +317,7 @@ class Setting(models.Model):
                     for toggled_model in toggled_models:
                         perms_to_remove = Permission.objects.filter(content_type=toggled_model)
                         group.permissions.remove(*perms_to_remove)
-                return super().save()
+                return
 
     
 class SettingPermission(models.Model):

@@ -30,6 +30,7 @@ def index(request):
         "show_badges": Setting.objects.get(name="badges").on,
         "show_events": Setting.objects.get(name="events").on,
         "show_tasks": Setting.objects.get(name="tasks").on,
+        "show_points": Setting.objects.get(name="points").on,
     }
     
     #---------- STUDENT DASHBOARD ---------------

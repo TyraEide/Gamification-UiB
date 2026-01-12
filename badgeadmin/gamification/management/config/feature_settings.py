@@ -19,4 +19,9 @@ FEATURE_SETTINGS = [
         "description": "Lets students register attendance for events and see what events they have attended. Teachers can create and import tasks from the Mitt UiB course calendar. This requires the Mitt UiB environment variables to be set.",
         "toggles_models": {"Event", "EventType", "HasAttended"}
     },
+    {
+        "name": "points",
+        "description": "Lets students see how many points they have earned. Turning this off does not skip point calculation in the app, it just hides the information from the student's dashboard.",
+        "toggles_models": {}
+    }
 ]
