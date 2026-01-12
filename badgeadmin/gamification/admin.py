@@ -125,10 +125,14 @@ class BadgeAdmin(GamificationAdmin):
     get_has_badge.boolean = True
 
     def get_list_display(self, request):
-        list_display = ["badge_name", "badge_description", "badge_points"]
+        list_display = ["badge_name", "badge_description"]
         if (Student.objects.filter(user=request.user).exists()):
+            if Setting.objects.get(name="points").on:
+                list_display.append("badge_points")
             list_display.append("get_has_badge")
+            
         if (request.user.groups.filter(name__in = ["Teacher", "Ta"])):
+            list_display.append("badge_points")
             list_display.append("badge_ordering")
         return list_display
     
@@ -219,9 +223,13 @@ class EventAdmin(GamificationAdmin):
     get_is_upcoming.admin_order_field = "is_upcoming"
 
     def get_list_display(self, request):
-        list_display = ["event_name", "event_type", "get_event_points", "event_start", "event_end"]
+        list_display = ["event_name", "event_type", "event_start", "event_end"]
         if (Student.objects.filter(user=request.user).exists()):
+            if Setting.objects.get(name="points").on:
+                list_display.append("get_event_points")
             list_display.append("get_has_attended")
+        if (request.user.groups.filter(name__in = ["Teacher", "Ta"])):
+            list_display.append("get_event_points")
         return list_display
     
     def get_list_filter(self, request):
