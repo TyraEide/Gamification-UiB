@@ -11,7 +11,7 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended
+from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended, Setting
 from monitoring.models import DiscordMessage
 from .models import Feedback
 
@@ -24,19 +24,21 @@ def get_leaderboard():
 @login_required
 def index(request):
     user = request.user
-
-    #---------- NON-REGISTERED STUDENT ---------------
-    if (user.groups.filter(name="NoDiscord").exists()):
-        return redirect("verification")
-    
     context = {
         "app_list": gamification_site.get_app_list(request),
         "title": "Home",
+        "show_badges": Setting.objects.get(name="badges").on,
+        "show_events": Setting.objects.get(name="events").on,
+        "show_tasks": Setting.objects.get(name="tasks").on,
     }
-    context.update(gamification_site.each_context(request))
     
     #---------- STUDENT DASHBOARD ---------------
-    if (user.groups.filter(name="Student").exists()):
+    student = Student.objects.filter(user=user).first()
+    if (student):
+        #---------- NON-REGISTERED STUDENT ---------------
+        if (Setting.objects.get(name="discord").on and not student.student_discord_id):
+            return redirect("verification")
+
         context.update({
             "first_name": user.first_name
         })
@@ -58,6 +60,7 @@ def index(request):
             "total_messages": messages_sent.count()
         })
 
+        context.update(gamification_site.each_context(request))
         return render(request, "dashboard/student_dashboard.html", context)
     
     #---------- TEACHER DASHBOARD ---------------
@@ -93,8 +96,10 @@ def index(request):
              "view_student_permission": view_student_permission,
 
         })
+        context.update(gamification_site.each_context(request))
         return render(request, "dashboard/teacher_dashboard.html", context)
 
+    context.update(gamification_site.each_context(request))
     return render(request, "gamification/index.html", context)
 
 @permission_required('gamification.view_badge', raise_exception=True)
@@ -224,7 +229,7 @@ def validate_discord_username(request, form, discord_username):
 @login_required
 def verify_user(request):
     user = request.user
-    if not user.groups.filter(name="NoDiscord").exists():
+    if not Setting.objects.get(name="discord").on:
         return redirect("index")
     if request.method == "GET":
             # Ask for feide is in form if not provided through social login

@@ -17,17 +17,17 @@ You have earned {{ total_points }} {% if total_points == 1%}point{% else %}point
 </h2>
     
 <div id="content-main">
-    {% include "dashboard/modules/latest_badges.html" %}
-    {% include "dashboard/modules/upcoming_tasks.html" %}
-    {% include "dashboard/modules/upcoming_events.html" %}
+    {% if show_badges %}
+        {% include "dashboard/modules/latest_badges.html" %}
+    {% endif %}
+    {% if show_tasks %}
+        {% include "dashboard/modules/upcoming_tasks.html" %}
+    {% endif %}
+    {% if show_events %}
+        {% include "dashboard/modules/upcoming_events.html" %}
+    {% endif %}
 </div>
 <div id="content-related" style="width: 100%; clear: both; margin: 0; background: var(--body-bg)">
-    {% if rank %}
-        <h2>You are number {{ rank }} on the leaderboard!
-            {% if points_to_next_rank %}You need {{ points_to_next_rank }} {% if points_to_next_rank == 1%}point{% else %}points{% endif %} to rank up!
-            {% elif not rank == 1 %}You have the same amount of points as the person ranking above you!
-            {% endif %}</h2>
-    {% endif %}
     <a href="{% url 'leaderboard' %}" class="button" style="padding: 8px;">Go to leaderboard</a>
     
 </div>
