@@ -273,7 +273,6 @@ class Setting(models.Model):
         errors = {}
         if self.pk:
             old_setting = Setting.objects.get(pk=self.pk)
-            print(old_setting.name, old_setting.description)
             if (old_setting.name != self.name):
                 errors["name"] = "Cannot modify name of a setting."
             if (old_setting.description != self.description):

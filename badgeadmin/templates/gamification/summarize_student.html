@@ -28,7 +28,7 @@
 {% endblock %}
 
 {% block content_subtitle %}
-<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered</h2>
+<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered{% if not points_on %} (points are turned off, should be 0){% endif %}</h2>
 {% endblock %}
 
 {% block content %}
@@ -36,7 +36,7 @@
     <div class="dashboard module">
         <table>
             <caption>
-                {% if badge_on %}
+                {% if badges_on %}
                 <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges</a>
                 {% else %}
                 <a class="section">Badges - turned off, should be none</a>
