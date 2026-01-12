@@ -318,12 +318,6 @@ class HasAttendedAdmin(GamificationAdmin):
     list_display = ["student", "event", "timestamp"]
     search_fields = ["student__user__username", "event__event_name"]
 
-class SettingAdmin(GamificationAdmin):
-    search_fields = ["name", "description"]
-    list_display = ["name", "description", "on"]
-    list_filter = ["on"]
-    readonly_fields = ["name", "description"]
-
 gamification_site.register(Badge, BadgeAdmin)
 gamification_site.register(Task, TaskAdmin)
 gamification_site.register(Event, EventAdmin)
@@ -335,7 +329,6 @@ gamification_site.register(StaffID, StaffIDAdmin)
 gamification_site.register(DoneTask, DoneTaskAdmin)
 gamification_site.register(HasAttended, HasAttendedAdmin)
 gamification_site.register(HasBadge, HasBadgeAdmin)
-gamification_site.register(Setting, SettingAdmin)
 
 #---------------------ADMIN SITE ADMINS-----------------------------
 

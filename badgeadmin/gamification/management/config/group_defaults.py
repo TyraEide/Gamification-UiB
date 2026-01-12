@@ -9,7 +9,6 @@ GROUP_DEFAULT_PERMISSIONS = {
         "event": {"ALL"},
         "eventtype": {"ALL"},
         "task": {"ALL"},
-        "setting": {"view", "change"},
         "student": {"ALL"},
         "studentid": {"ALL"},
         "staffrole": {"view"},
