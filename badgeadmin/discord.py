@@ -35,7 +35,7 @@ def generate_leaderboard_message(places: int):
     leaderbaord = f"**:trophy: Top {places} Leaderboard :trophy: **\n"
 
     # Get the top 10 students
-    students = Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")[:places]
+    students = Student.objects.all().order_by("-student_total_points")[:places]
 
     for i in range(len(students)):
         student = students[i]
@@ -94,25 +94,20 @@ def message_user(user_id: str, data: dict):
 
 def generate_badge_alert_message(student: Student, badge: Badge):
     user = student.user
-    if (user.groups.filter(name="Experiment_High").exists):
-        leaderboard = Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).order_by("-student_total_points")
-        index = list(leaderboard).index(student)
-        rank = index + 1
-        points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
+    leaderboard = Student.objects.all().order_by("-student_total_points")
+    index = list(leaderboard).index(student)
+    rank = index + 1
+    points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
 
-        message = f"Congratulations, {user.first_name}, you just received the badge {badge.badge_name}."
-                
-        if (rank == 1): 
-            message += f"You are currently number {rank} on the leaderboard, amazing work! :partying_face:"
+    message = f"Congratulations, {user.first_name}, you just received the badge {badge.badge_name}."
+            
+    if (rank == 1): 
+        message += f"You are currently number {rank} on the leaderboard, amazing work! :partying_face:"
 
-        else:
-            message += f"You are currently number {rank} on the leaderboard, and you only need {points_to_next_rank if points_to_next_rank != 0 else 1} more points to rank up! :partying_face:"
-
-        return message
-                
-        
     else:
-        return f"Congratulations, {user.first_name}, you just received the badge {badge.badge_name}. Keep up the good work! :partying_face:"
+        message += f"You are currently number {rank} on the leaderboard, and you only need {points_to_next_rank if points_to_next_rank != 0 else 1} more points to rank up! :partying_face:"
+
+    return message
 
 
 

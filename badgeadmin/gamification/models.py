@@ -1,15 +1,20 @@
 from django.db import models, transaction
 from django.db.models import UniqueConstraint, F
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import User, Group, Permission
 from django.core.exceptions import ValidationError
+from django.contrib.contenttypes.models import ContentType
+from gamification.management.config.group_defaults import GROUP_DEFAULT_PERMISSIONS
+from django.apps import apps
+from gamification.apps import GamificationConfig
+
+
 
 # Create your models here.
 class Badge(models.Model):
-    badge_name = models.CharField(max_length=200)
+    badge_name = models.CharField(max_length=200, unique=True)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
-    high_control = models.BooleanField()
     badge_ordering = models.IntegerField(default=0)
 
     def __str__(self):
@@ -32,23 +37,23 @@ class Badge(models.Model):
             raise ValidationError(errors)
     
     def _adjust_ordering_on_add(self):
-        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering, high_control=self.high_control)
+        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering)
         if not badge_in_place:
             return
-        Badge.objects.filter(badge_ordering__gte=self.badge_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+        Badge.objects.filter(badge_ordering__gte=self.badge_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
 
     def _adjust_ordering_on_change(self):
         old_ordering = Badge.objects.get(pk=self.pk).badge_ordering
         if self.badge_ordering == old_ordering:
             return
         
-        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering, high_control=self.high_control)
+        badge_in_place = Badge.objects.filter(badge_ordering=self.badge_ordering)
         if not badge_in_place:
             return
         if self.badge_ordering < old_ordering:
-            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, badge_ordering__lt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
+            Badge.objects.filter(badge_ordering__gte=self.badge_ordering, badge_ordering__lt=old_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") + 1)
         else:
-            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, badge_ordering__gt=old_ordering, high_control=self.high_control).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
+            Badge.objects.filter(badge_ordering__lte=self.badge_ordering, badge_ordering__gt=old_ordering).exclude(pk=self.pk).update(badge_ordering=F("badge_ordering") - 1)
 
     def save(self, *args, **kwargs):
         try:
@@ -61,14 +66,6 @@ class Badge(models.Model):
         
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
-
-    class Meta:
-        permissions = [
-            ("view_high_control_badge", "Can view badge marked with high control")
-        ]
-        constraints = [
-            UniqueConstraint(fields=['badge_name', 'high_control'], name='unique_badge_per_group'),
-        ]
 
     
 class StaffRole(models.Model):
@@ -104,32 +101,13 @@ class StudentID(models.Model):
 class Student(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     student_id = models.OneToOneField(StudentID, on_delete=models.CASCADE)
-    student_discord_id = models.CharField(max_length=32, unique=True)
+    student_discord_id = models.CharField(max_length=32, unique=True, null=True, blank=True)
     student_total_points = models.IntegerField(default=0)
     last_message_time = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.user.username}"
-    
-    def save(self, *args, **kwargs):
-        try:
-            with transaction.atomic():
-                if(not self.pk):
-                    no_discord_group = Group.objects.get(name="NoDiscord")
-                    student_group = Group.objects.get(name="Student")
-                    experiment_groups = Group.objects.filter(name__contains="Experiment")
-                    
-                    self.user.groups.remove(no_discord_group)
-                    self.user.groups.add(student_group)
-                    
-                    import random
-                    random_group = random.choice(experiment_groups)
-                    self.user.groups.add(random_group)
-                super(Student, self).save(*args, **kwargs)
-
-        except Exception as e:
-            raise Exception(f"Could not save object: {e}")
         
     def add_points(self, points):
         self.student_total_points += points
@@ -275,8 +253,7 @@ class HasAttended(models.Model):
         try:
             with transaction.atomic():
                 if (not self.pk):
-                    if (self.student.user.groups.filter(name__in=["Experiment_High", "Experiment_Low"])):
-                        self.student.add_points(self.event.event_type.type_points)
+                    self.student.add_points(self.event.event_type.type_points)
                 super(HasAttended, self).save(*args, **kwargs)
         except Exception as e:
             raise Exception(f"Could not save object: {e}")
@@ -285,3 +262,66 @@ class HasAttended(models.Model):
         constraints = [
             UniqueConstraint(fields=["student", "event"], name="Attend_event_once")
         ]
+
+class Setting(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.CharField(max_length=500)
+    on = models.BooleanField(default=True)
+
+    def clean(self, *args, **kwargs):
+        # Extra security layer to ensure that a user cannot change name or description of setting
+        errors = {}
+        if self.pk:
+            old_setting = Setting.objects.get(pk=self.pk)
+            if (old_setting.name != self.name):
+                errors["name"] = "Cannot modify name of a setting."
+            if (old_setting.description != self.description):
+                errors["description"] = "Cannot modify description of a setting."
+        
+        raise ValidationError(errors)
+
+    def __str__(self):
+        return self.name
+    
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        toggled_models = {sp.content_type for sp in SettingPermission.objects.filter(setting=self)}
+
+        # Set permissions to default when turning on
+        if self.on:
+            with transaction.atomic():
+                for group in Group.objects.all():
+                    try:
+                        default_permissions = GROUP_DEFAULT_PERMISSIONS[group.name]
+                        for toggled_model in toggled_models:
+                            try:
+                                perms = default_permissions[toggled_model.model]
+                            except:
+                                continue
+
+                            for perm in perms:
+                                if perm == "ALL":
+                                    group_perms = Permission.objects.filter(content_type=toggled_model)
+                                else:
+                                    group_perms = Permission.objects.filter(content_type=toggled_model, codename=f"{perm}_{toggled_model.model}")
+                            group.permissions.add(*group_perms)
+                    except:
+                        raise Exception("There exists a group that does not have a specified default in the schema. Remove this group or add it to the schema to turn on this setting.")
+                    
+                return
+        # Remove all permissions related to setting when turning off
+        else:
+            with transaction.atomic():
+                for group in Group.objects.all():
+                    for toggled_model in toggled_models:
+                        perms_to_remove = Permission.objects.filter(content_type=toggled_model)
+                        group.permissions.remove(*perms_to_remove)
+                return
+
+    
+class SettingPermission(models.Model):
+    setting = models.ForeignKey(Setting, on_delete=models.CASCADE)
+    content_type = models.OneToOneField(ContentType, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.setting}_toggles_{self.content_type}"

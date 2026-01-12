@@ -13,14 +13,13 @@ from gamification.apps import GamificationConfig
 import mittuib
 import discord
 from sites import gamification_site
-from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask
+from .models import Event, EventType, StudentID, Task, Badge, Student, HasBadge, StaffRole, StaffID, HasAttended, DoneTask, Setting
 from .admin import EventAdmin, TaskAdmin, StudentIDAdmin, StaffIDAdmin, StudentAdmin
 from monitoring.models import DiscordMessage
 import json
 from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature, BadData
-from monitoring.models import PageAccess
 from django.utils import timezone
 
 
@@ -35,14 +34,6 @@ def app_index(request):
 def changelist(request, model_name: str):
     model = apps.get_model(app_name, model_name)
     admin_class = gamification_site._registry.get(model)
-
-    # Register page access
-    if (model_name == "badge"):
-        user = request.user
-        student = Student.objects.filter(user=user)
-        if (student.exists()):
-            PageAccess.objects.create(student=student.first(), page="Badges", timestamp=timezone.now())
-
     return admin_class.changelist_view(request)
     
 @login_required
@@ -231,11 +222,6 @@ def register_hasbadge(request):
 
         for student in students:
             student = Student.objects.get(id=student[0])
-            experiment_group = student.user.groups.filter(name__contains="Experiment").first()
-            if (badge.high_control and not experiment_group.name == "Experiment_High"):
-                continue
-            if (not badge.high_control and not experiment_group.name == "Experiment_Low"):
-                continue
             HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
 
     return redirect("gamification:changelist", "hasbadge")
@@ -280,11 +266,7 @@ def register_attendance(request, token):
                 )
 
                 if created:
-                    experiment_group = user.groups.filter(name__contains="Experiment").first()
-                    if (experiment_group.name == "Experiment_Control"):
-                        messages.success(request, f"Successfully registered attendance for {event}!")
-                    else:
-                        messages.success(request, f"Successfully registered attendance for {event}. You gained {event.event_type.type_points} points!")
+                    messages.success(request, f"Successfully registered attendance for {event}.{f" You gained {event.event_type.type_points} points!" if Setting.objects.get(name="points").on else ""}")
  
                 else:
                     messages.warning(request, f"You have already registered attendance for {event}.")
@@ -379,22 +361,17 @@ def summarize_points(request):
     if not query:
         query = ""
 
+    discord_on = Setting.objects.get(name="discord").on
+    badges_on = Setting.objects.get(name="badges").on
+    tasks_on = Setting.objects.get(name="tasks").on
+    events_on = Setting.objects.get(name="events").on
+    points_on = Setting.objects.get(name="points").on
+
     point_information = [{
         "student": student,
-        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
-        "badge_points": (
-            0 if student.user.groups.filter(name__contains="Experiment_Control")
-            else HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0
-        ),
-        "event_points": (
-            0 if student.user.groups.filter(name__contains="Experiment_Control")
-            else HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0
-
-        ),
-        "message_points": (
-            0 if student.user.groups.filter(name__contains="Experiment_Control")
-            else DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"]
-        ),
+        "badge_points": HasBadge.objects.filter(student=student).aggregate(total=Sum("badge__badge_points"))["total"] or 0,
+        "event_points": HasAttended.objects.filter(student=student).aggregate(total=Sum("event__event_type__type_points"))["total"] or 0,
+        "message_points": DiscordMessage.objects.filter(student=student).aggregate(total=Sum(Case(When(gave_point=True, then=Value(1))), default=Value(0), output_field=IntegerField()))["total"],
     } for student in Student.objects.all().filter(Q(user__username__icontains=query))]
 
     for item in point_information:
@@ -407,8 +384,13 @@ def summarize_points(request):
 
 
     context = {
-        "title": "Summarize points",
+        "title": "Summarize student activity",
         "point_information": point_information,
+        "discord_on": discord_on,
+        "badges_on": badges_on,
+        "tasks_on": tasks_on,
+        "events_on": events_on,
+        "points_on": points_on,
         "query": query,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
         "opts": StudentAdmin(Student, gamification_site).opts
@@ -419,16 +401,32 @@ def summarize_points(request):
 @staff_member_required
 def summarize_student(request, pk):
     student = Student.objects.get(pk=pk)
+    discord_on = Setting.objects.get(name="discord").on
+    badges_on = Setting.objects.get(name="badges").on
+    tasks_on = Setting.objects.get(name="tasks").on
+    events_on = Setting.objects.get(name="events").on
+    points_on = Setting.objects.get(name="points").on
+
     context = {
-        "title": "Summarize points",
+        "title": "Summarize activity",
         "has_view_permission": request.user.has_perm("gamification.view_student"),
-        "experiment_group": student.user.groups.filter(name__contains="Experiment").first(),
         "opts": StudentAdmin(Student, gamification_site).opts,
         "student": student,
         "has_badges": HasBadge.objects.filter(student=student),
         "attended_events": HasAttended.objects.filter(student=student),
-        "discord_messages": DiscordMessage.objects.filter(student=student),
+        "discord_on": discord_on,
+        "badges_on": badges_on,
+        "tasks_on": tasks_on,
+        "events_on": events_on,
+        "points_on": points_on,
     }
+
+    if (discord_on):
+        context.update({
+            "discord_messages": DiscordMessage.objects.filter(student=student)
+        })
+
+
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_student.html", context)
 
@@ -436,20 +434,16 @@ def summarize_student(request, pk):
 def recalculate_points(request):
     for student in Student.objects.all():
         student.subtract_points(student.student_total_points)
-        experiment_group = student.user.groups.filter(name__contains="Experiment").first()
 
         for hasbadge in HasBadge.objects.filter(student=student):
             student.add_points(hasbadge.badge.badge_points)
         
-        if experiment_group.name != "Experiment_Control":
-            for hasattended in HasAttended.objects.filter(student=student):
-                student.add_points(hasattended.event.event_type.type_points)
-                print(f"Added {hasattended.event.event_type.type_points} points for badge {hasattended.event}")
+        for hasattended in HasAttended.objects.filter(student=student):
+            student.add_points(hasattended.event.event_type.type_points)
+            print(f"Added {hasattended.event.event_type.type_points} points for badge {hasattended.event}")
 
         discord_messages = DiscordMessage.objects.filter(student=student)
-        if experiment_group.name == "Experiment_Control":
-            discord_messages.update(gave_point=False)
-
+        
         for message in discord_messages:
             if message.gave_point:
                 student.add_points(1)

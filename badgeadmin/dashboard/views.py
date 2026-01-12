@@ -11,72 +11,57 @@ from allauth.socialaccount.models import SocialAccount
 from sites import gamification_site
 from account.forms import DiscordUsernameForm, DiscordAndFeideUsernameForm
 from discord import verify_discord_user
-from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended
-from monitoring.models import DiscordMessage, PageAccess
+from gamification.models import StudentID, Student, HasBadge, Task, Event, HasAttended, Setting
+from monitoring.models import DiscordMessage
 from .models import Feedback
 
 # Create your views here.
 
 def get_leaderboard():
-    return Student.objects.filter(user__groups__name__in=["Experiment_High", "Experiment_Low"]).distinct().order_by("-student_total_points")
+    return Student.objects.all().order_by("-student_total_points")
 
 
 @login_required
 def index(request):
     user = request.user
-
-    #---------- NON-REGISTERED STUDENT ---------------
-    if (user.groups.filter(name="NoDiscord").exists()):
-        return redirect("verification")
-    
     context = {
         "app_list": gamification_site.get_app_list(request),
         "title": "Home",
+        "show_badges": Setting.objects.get(name="badges").on,
+        "show_events": Setting.objects.get(name="events").on,
+        "show_tasks": Setting.objects.get(name="tasks").on,
+        "show_points": Setting.objects.get(name="points").on,
     }
-    context.update(gamification_site.each_context(request))
     
     #---------- STUDENT DASHBOARD ---------------
-    if (user.groups.filter(name="Student").exists()):
+    student = Student.objects.filter(user=user).first()
+    if (student):
+        #---------- NON-REGISTERED STUDENT ---------------
+        if (Setting.objects.get(name="discord").on and not student.student_discord_id):
+            return redirect("verification")
+
         context.update({
             "first_name": user.first_name
         })
 
-        experiment_group = user.groups.filter(name__contains="Experiment").first()
+        student = Student.objects.get(user=user)
+        has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
+        upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
+        upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
+        attended_events = HasAttended.objects.all().filter(student=student)
+        messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
 
-        if (experiment_group.name != "Experiment_Control"):
-            # BOTH EXPERIMENT GROUPS
-            student = Student.objects.get(user=user)
-            has_badges = HasBadge.objects.filter(student=student).order_by("-timestamp")
-            upcoming_tasks = Task.objects.filter(task_deadline__gte=timezone.now()).order_by(F("task_deadline").asc(nulls_last=True))
-            upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
-            attended_events = HasAttended.objects.all().filter(student=student)
-            messages_sent = DiscordMessage.objects.filter(student=student, gave_point=True)
+        context.update({
+            "latest_badges": has_badges[:5],
+            "upcoming_tasks": upcoming_tasks[:5],
+            "upcoming_events": upcoming_events[:5],
+            "total_points": student.student_total_points,
+            "total_badges": has_badges.count(),
+            "total_events": attended_events.count(),
+            "total_messages": messages_sent.count()
+        })
 
-            context.update({
-                "latest_badges": has_badges[:5],
-                "upcoming_tasks": upcoming_tasks[:5],
-                "upcoming_events": upcoming_events[:5],
-                "total_points": student.student_total_points,
-                "total_badges": has_badges.count(),
-                "total_events": attended_events.count(),
-                "total_messages": messages_sent.count()
-            })
-
-            # HIGH CONTROL EXPERIMENT GROUP
-            if (experiment_group.name == "Experiment_High"):
-                leaderboard = get_leaderboard()
-                index = list(leaderboard).index(student)
-
-                rank = index + 1
-                points_to_next_rank = leaderboard[index - 1].student_total_points - student.student_total_points if rank != 1 else 0
-
-                context.update({
-                    "rank": rank,
-                    "points_to_next_rank": points_to_next_rank,
-                })
-        else:
-            return render(request, "dashboard/control_dashboard.html", context)
-
+        context.update(gamification_site.each_context(request))
         return render(request, "dashboard/student_dashboard.html", context)
     
     #---------- TEACHER DASHBOARD ---------------
@@ -85,7 +70,7 @@ def index(request):
         start_of_week = today - timedelta(days=today.weekday())
         start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
         badges = HasBadge.objects.filter(timestamp__gte=start_of_week)
-        events = HasAttended.objects.filter(student__user__groups__name__in=["Experiment_High", "Experiment_Low"]).filter(timestamp__gte=start_of_week)
+        events = HasAttended.objects.all().filter(timestamp__gte=start_of_week)
         upcoming_events = Event.objects.filter(event_end__gte=timezone.now()).order_by("event_start")
         messages = DiscordMessage.objects.filter(gave_point=True).filter(timestamp__gte=start_of_week)
 
@@ -112,31 +97,29 @@ def index(request):
              "view_student_permission": view_student_permission,
 
         })
+        context.update(gamification_site.each_context(request))
         return render(request, "dashboard/teacher_dashboard.html", context)
 
+    context.update(gamification_site.each_context(request))
     return render(request, "gamification/index.html", context)
 
 @permission_required('gamification.view_badge', raise_exception=True)
 def leaderboard(request):
-    # Register page access
-    user = request.user
-    student = Student.objects.filter(user=user)
-    if (student.exists()):
-        PageAccess.objects.create(student=student.first(), page="Leaderboard", timestamp=timezone.now())
-    
-    teacher = request.user.groups.filter(name="Teacher").exists()
-    view_student_permission = request.user.has_perm("gamification.view_student")
-    leaderboard = get_leaderboard()
+    if Setting.objects.get(name="points").on:
+        teacher = request.user.groups.filter(name="Teacher").exists()
+        view_student_permission = request.user.has_perm("gamification.view_student")
+        leaderboard = get_leaderboard()
 
-    context = {
-        "title": "Leaderboard",
-        "app_list": gamification_site.get_app_list(request),
-        "leaderboard": leaderboard[:5],
-        "teacher": teacher,
-        "view_student_permission": view_student_permission,
-    }
-    context.update(gamification_site.each_context(request))
-    return render(request, "dashboard/leaderboard_view.html", context)
+        context = {
+            "title": "Leaderboard",
+            "app_list": gamification_site.get_app_list(request),
+            "leaderboard": leaderboard[:5],
+            "teacher": teacher,
+            "view_student_permission": view_student_permission,
+        }
+        context.update(gamification_site.each_context(request))
+        return render(request, "dashboard/leaderboard_view.html", context)
+    else: return redirect("index")
 
 def validate_feide_access(request, feide_id):
     """
@@ -249,7 +232,7 @@ def validate_discord_username(request, form, discord_username):
 @login_required
 def verify_user(request):
     user = request.user
-    if not user.groups.filter(name="NoDiscord").exists():
+    if not Setting.objects.get(name="discord").on:
         return redirect("index")
     if request.method == "GET":
             # Ask for feide is in form if not provided through social login

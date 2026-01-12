@@ -28,23 +28,25 @@
 {% endblock %}
 
 {% block content_subtitle %}
-<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered</h2>
+<h2>{{ student.user.username }} - {{ student.student_total_points }} points registered{% if not points_on %} (points are turned off, should be 0){% endif %}</h2>
 {% endblock %}
 
 {% block content %}
-<p>{{ experiment_group }}</p>
 <div id="content-main">
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges{% if experiment_group.name == "Experiment_Control" %} - should not have any{% endif %}</a>
+                {% if badges_on %}
+                <a href="{% url 'gamification:changelist' 'badge' %}" class="section" title="See all badges">Badges</a>
+                {% else %}
+                <a class="section">Badges - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if has_badges %}
             <thead>
                 <tr>
                     <th scope="col">Badge name</th>
                     <th scope="col">Badge points</th>
-                    <th scope="col">High control</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,13 +60,6 @@
                     </th>
                     <td>
                         {{ badge.badge_points }}
-                    </td>
-                    <td>
-                        {% if badge.high_control %}
-                        <img src="/static/admin/img/icon-yes.svg" alt="True">
-                        {% else %}
-                        <img src="/static/admin/img/icon-no.svg" alt="False">
-                        {% endif %}
                     </td>
                 </tr>
                 {% endwith %}
@@ -83,7 +78,11 @@
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+                {% if events_on %}
+                <a href="{% url 'gamification:changelist' 'event' %}" class="section" title="See all events">Events</a>
+                {% else %}
+                <a class="section">Events - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if attended_events %}
                         <thead>
@@ -126,7 +125,11 @@
     <div class="dashboard module">
         <table>
             <caption>
-                <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages{% if experiment_group.name == "Experiment_Control" %} - should not give points{% endif %}</a>
+                {% if discord_on %}
+                <a href="{% url 'admin:monitoring_discordmessage_changelist' %}" class="section" title="See all message events">Discord messages</a>
+                {% else %}
+                <a class="section">Discord messages - turned off, should be none</a>
+                {% endif %}
             </caption>
             {% if discord_messages %}
                         <thead>
