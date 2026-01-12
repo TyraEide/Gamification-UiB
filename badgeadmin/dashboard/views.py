@@ -105,19 +105,21 @@ def index(request):
 
 @permission_required('gamification.view_badge', raise_exception=True)
 def leaderboard(request):
-    teacher = request.user.groups.filter(name="Teacher").exists()
-    view_student_permission = request.user.has_perm("gamification.view_student")
-    leaderboard = get_leaderboard()
+    if Setting.objects.get(name="points").on:
+        teacher = request.user.groups.filter(name="Teacher").exists()
+        view_student_permission = request.user.has_perm("gamification.view_student")
+        leaderboard = get_leaderboard()
 
-    context = {
-        "title": "Leaderboard",
-        "app_list": gamification_site.get_app_list(request),
-        "leaderboard": leaderboard[:5],
-        "teacher": teacher,
-        "view_student_permission": view_student_permission,
-    }
-    context.update(gamification_site.each_context(request))
-    return render(request, "dashboard/leaderboard_view.html", context)
+        context = {
+            "title": "Leaderboard",
+            "app_list": gamification_site.get_app_list(request),
+            "leaderboard": leaderboard[:5],
+            "teacher": teacher,
+            "view_student_permission": view_student_permission,
+        }
+        context.update(gamification_site.each_context(request))
+        return render(request, "dashboard/leaderboard_view.html", context)
+    else: return redirect("index")
 
 def validate_feide_access(request, feide_id):
     """
