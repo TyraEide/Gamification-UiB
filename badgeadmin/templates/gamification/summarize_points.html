@@ -42,6 +42,7 @@
 
 {% block content %}
 <div class="content-main">
+    {% if has_change_permission %}
     {% block object-tools %}
         <ul class="object-tools">
             <li>
@@ -49,6 +50,7 @@
             </li>
         </ul>
     {% endblock %}
+    {% endif %}
     <div id="toolbar">
         <form id="changelist-search" method="get" role="search">
             <div>

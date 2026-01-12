@@ -354,8 +354,7 @@ def alert_students(request):
     discord.alert_students()
     return redirect("gamification:app_index")
 
-@staff_member_required
-@permission_required("gamification.view_student")
+@permission_required("gamification.view_student", raise_exception=True)
 def summarize_points(request):
     query = request.GET.get("q")
     if not query:
@@ -393,12 +392,13 @@ def summarize_points(request):
         "points_on": points_on,
         "query": query,
         "has_view_permission": request.user.has_perm("gamification.view_student"),
+        "has_change_permission": request.user.has_perm("gamification.change_student"),
         "opts": StudentAdmin(Student, gamification_site).opts
     }
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_points.html", context)
 
-@staff_member_required
+@permission_required("gamification.view_student", raise_exception=True)
 def summarize_student(request, pk):
     student = Student.objects.get(pk=pk)
     discord_on = Setting.objects.get(name="discord").on
@@ -430,7 +430,7 @@ def summarize_student(request, pk):
     context.update(gamification_site.each_context(request))
     return render(request, "gamification/summarize_student.html", context)
 
-@staff_member_required
+@permission_required("gamification.change_student", raise_exception=True)
 def recalculate_points(request):
     for student in Student.objects.all():
         student.subtract_points(student.student_total_points)
