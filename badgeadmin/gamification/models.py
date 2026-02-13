@@ -14,8 +14,10 @@ class Badge(models.Model):
     badge_name = models.CharField(max_length=200, unique=True)
     badge_points = models.IntegerField()
     badge_description = models.CharField(max_length=200)
+    # To be removed once definition is implemented
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
     badge_ordering = models.IntegerField(default=0)
+    badge_requirement = models.JSONField(default=dict)
 
     def __str__(self):
         return self.badge_name
