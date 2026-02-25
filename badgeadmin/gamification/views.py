@@ -6,7 +6,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Sum, Case, When, Value, IntegerField, Q
+from django.db.models import Sum, Case, When, Value, IntegerField, Q, Count
 from django.core.exceptions import PermissionDenied
 from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
@@ -21,6 +21,7 @@ from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature, BadData
 from django.utils import timezone
+import json
 
 
 app_name = GamificationConfig.name
@@ -214,11 +215,56 @@ def register_donetask(request):
     mittuib.register_donetask(students, tasks)
     return redirect("gamification:changelist", "donetask")
 
+
+def get_students_who_meet_badge_requirement(json_string):
+    """
+    Takes the json requirement field from a badge as argument and returns all students who meet the badge's requirement.
+    """
+
+    objs = apps.get_model(json_string["model"]).objects
+    objs_students = objs.values(json_string["student_field"])
+
+    objs_treated = objs_students
+    for s in json_string["sum"]:
+        objs_treated = objs_treated.annotate(**{s["name"]: Sum(s["field"])})
+    
+    for c in json_string["count"]:
+        objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
+
+    for o in json_string["order_by"]:
+        objs_treated.order_by(f"{"-" if o["reversed"] else ""}{o["field"]}")
+
+    for f in json_string["filter"]:
+        variable = f["field"]
+        condition = f["condition"]
+        value = f["value"]
+
+        if condition == "object":
+            # Hent modellen definert i value, finn objektet som skal sammenlignes med ved identifier og content, og sammenlign med variable
+            model = apps.get_model(value["app"], value["model"])
+            
+            obj = model.objects.filter(**{value["identifier"]: value["content"]}).first()
+            objs_treated = objs_treated.filter(**{variable: obj})
+        else:
+            objs_treated = objs_treated.filter(**{f"{variable}__{condition}": value["content"]})
+
+    if json_string["limit"]:
+        objs_treated = objs_treated[:json_string["limit"]]
+
+    return objs_treated
+
+
 def register_hasbadge(request):
     badges = Badge.objects.all()
 
     for badge in badges:
-        students = run_select_students(command=badge.badge_req_code)
+        try:
+            students = get_students_who_meet_badge_requirement(badge.badge_requirement)
+        except KeyError as e:
+            print(f"[KeyError] The badge {badge.badge_name} (pk={badge.pk}) is missing a field in the requirement code: {e}")
+            continue
+        except Exception as e:
+            print(f"The badge {badge.badge_name} (pk={badge.pk}) produced the following error: {e}")
 
         for student in students:
             student = Student.objects.get(id=student[0])
