@@ -241,7 +241,7 @@ def get_students_who_meet_badge_requirement(json_string):
 
         if condition == "object":
             # Hent modellen definert i value, finn objektet som skal sammenlignes med ved identifier og content, og sammenlign med variable
-            model = apps.get_model(value["app"], value["model"])
+            model = apps.get_model(value["model"])
             
             obj = model.objects.filter(**{value["identifier"]: value["content"]}).first()
             objs_treated = objs_treated.filter(**{variable: obj})
