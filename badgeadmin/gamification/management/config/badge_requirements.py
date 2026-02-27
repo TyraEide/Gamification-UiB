@@ -1,61 +1,112 @@
-BADGE_REQUIREMENT_FORM_FIELDS = {
-    "task": {
-        "table": "gamification_donetask",
-        "alias": "dt",
-        "select_field": "dt.student_id",
-        "conditions": {
-            "points": {
-                "label": "Points",
-                "field": "dt.score",
-                "subconditions": {
-                    "min": {
-                        "label": "Minimum",
-                        "fields": [{"name": "x", "type": "number"}],
-                        "output": {
-                            "type": "filter",
-                            "op": ">=",
-                            "value_field": "x",
-                        }
-                    },
-                    "between": {
-                        "label": "Between",
-                        "fields": [
-                            {"name": "x", "type": "number"},
-                            {"name": "y", "type": "number"},
-                        ],
-                        "output": {
-                            "type": "filter",
-                            "op": "BETWEEN",
-                            "value_fields": ["x", "y"],
-                        }
-                    },
-                    "equals": {
-                        "label": "Equals",
-                        "fields": [{"name": "x", "type": "number"}],
-                        "output": {
-                            "type": "filter",
-                            "op": "=",
-                            "value_field": "x"
-                        }
-                    }
-                }
+# Developed partly using Microsoft CoPilot
+NUMBER_COMPARATOR_FILTERS = [
+    {
+        "display_name": "equals",
+        "values": [
+            {
+                "type": "number",
+                "condition": "exact",
             },
-            # "task_id": {
-            #     "label": "Do specific task",
-            #     "subconditions": {
-            #         "equals_id": {
-            #             "fields": [{"name": "id", "type": "number"}],
-            #             "sql": lambda f: f"task_id = {f['id']}"
-            #         }
-            #     }
-            # },
-            # "amount": {
-            #     "label": "Do a certain amount of tasks",
-            #     "subconditions": {
-            #         "fields": [{"name": "x", "type": "number"}],
-            #         "sql": lambda f: f"GROUP BY dt.student_id HVAING COUNT(task_id) = {f['x']}"
-            #     }
-            # }
-        }
-    }
+        ],
+    },
+    {
+        "display_name": "greater than or equals",
+        "values": [
+            {
+                "type": "number",
+                "condition": "gte",
+            },
+        ],
+    },
+    {
+        "display_name": "less than or equals",
+        "values": [
+            {
+                "type": "number",
+                "condition": "lte",
+            },
+        ],
+    },
+    {
+        "display_name": "between",
+        "values": [
+            {
+                "type": "number",
+                "condition": "range",
+            },
+        ],
+    },
+]
+
+BADGE_REQUIREMENT_FORM_FIELDS = {
+    "categories": [
+        {
+            "display_name": "Task",
+            "model": "gamification.donetask",
+            "filters": [
+                {
+                    "display_name": "Score",
+                    "field": "score",
+                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "sum": [],
+                    "count": [],
+                    "order_by": [],
+                },
+                {
+                    "display_name": "Amount",
+                    "field": "num_tasks",
+                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "sum": [],
+                    "count": [
+                        {
+                            "name": "num_tasks",
+                            "field": "id"
+                        }
+                    ],
+                    "order_by": [
+                        "student",
+                    ],
+                }
+            ]
+        },
+        {
+            "display_name": "Event",
+            "model": "gamification.hasattended",
+            "filters": [
+                {
+                    "display_name": "Event type",
+                    "field": "event__event_type",
+                    "conditions": [
+                        {
+                            "display_name": "is",
+                            "values": [
+                                {
+                                    "type": "option",
+                                    "model": "gamification.eventtype",
+                                },
+                            ],
+                        },
+                    ],
+                    "sum": [],
+                    "count": [],
+                    "order_by": [],
+                },
+                {
+                    "display_name": "Amount",
+                    "field": "num_events",
+                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "sum": [],
+                    "count": [
+                        {
+                            "name": "num_events",
+                            "field": "id",
+                        }
+                    ],
+                    "order_by": [
+                        "student",
+                    ],
+                },
+            ],
+        },
+    ],
 }
