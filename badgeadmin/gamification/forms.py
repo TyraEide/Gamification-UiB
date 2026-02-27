@@ -1,4 +1,6 @@
 from django import forms
+from gamification.widgets import RequirementWidget
+from gamification.models import Badge
 
 class QrCodeActivationForm(forms.Form):
     activation_date = forms.DateField(
@@ -18,3 +20,12 @@ class QrCodeActivationForm(forms.Form):
             'class': 'form-control'
         })
     )
+
+
+class BadgeForm(forms.ModelForm):
+    class Meta:
+        model = Badge
+        fields = ["badge_name", "badge_points", "badge_description", "badge_ordering", "badge_requirement"]
+        widgets = {
+            "badge_requirement": RequirementWidget(),  # attach your dynamic UI
+        }
