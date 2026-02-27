@@ -81,7 +81,7 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
                             "display_name": "is",
                             "values": [
                                 {
-                                    "type": "option",
+                                    "type": "select",
                                     "model": "gamification.eventtype",
                                 },
                             ],
