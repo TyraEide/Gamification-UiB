@@ -11,6 +11,10 @@ window.RequirementEditor = {
         let numRequirements = 0;
 
         function changeFilter(event) {
+            const filter = event.target;
+            const filterConatiner = filter.parentNode;
+            let condition = filterConatiner.parentNode.querySelector("#condition")
+
             event.target.insertAdjacentHTML("afterend",
                 ``
             );
