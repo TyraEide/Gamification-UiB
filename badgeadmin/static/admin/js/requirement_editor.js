@@ -12,6 +12,45 @@ window.RequirementEditor = {
         let numCategories = 0;
         let numFilters = 0;
         let numConditions = 0;
+        let numValueContainers = 0;
+        let numValues = 0;
+
+        function changeCondition(event) {
+            const condition = event.target;
+            const conditionContainer = condition.parentNode;
+            let category = conditionContainer.parentNode.querySelector(".category");
+            let filter = conditionContainer.parentNode.querySelector(".filter");
+            let values = conditionContainer.parentNode.querySelector(".values");
+
+            if(condition.value) {
+                if(!values) {
+                    numValueContainers++;
+                    conditionContainer.insertAdjacentHTML("afterend",
+                        `
+                        <div class="requirement-row">
+                        <span class="values-label">Select values:</span>
+                        <div id="values_${numValueContainers}" class="values"></div>
+                        </div>
+                        `
+                    )
+                    values = conditionContainer.parentNode.querySelector(".values");
+                }
+                // For hver verdi i values til condition
+                // Ønsker jeg å lage et felt (enten input eller select) for verdien
+                values.innerHTML = "";
+                for (const [key, value] of Object.entries(config.categories[category.value].filters[filter.value].conditions[condition.value].values)) {
+                    numValues++
+                    if (value.type == "select") {
+                        // Lag select felt med value.model som alternativer
+                    }
+                    else {
+                        // Lag inputfelt med value.type som type
+                        values.innerHTML += `<input type="${value.type}" id="value_${numValues}" class="value"></input>`
+                    }
+
+                }
+            }
+        }
 
         function changeFilter(event) {
             const filter = event.target;
@@ -23,12 +62,12 @@ window.RequirementEditor = {
                 if (!condition) {
                     numConditions++;
                     filterContainer.insertAdjacentHTML("afterend",
-                    `
-                    <div class="requirement-row">
-                    <label for="condition_${numConditions}">Select condition:</label>
-                    <select id="condition_${numConditions}" class="condition"></select>
-                    </div>
-                    `
+                        `
+                        <div class="requirement-row">
+                        <label for="condition_${numConditions}">Select condition:</label>
+                        <select id="condition_${numConditions}" class="condition"></select>
+                        </div>
+                        `
                     );
                     condition = filterContainer.parentNode.querySelector(".condition");
                 }
@@ -36,7 +75,7 @@ window.RequirementEditor = {
                 for (const [key, value] of Object.entries(config.categories[category.value].filters[filter.value].conditions)) {
                     condition.innerHTML += `<option value=${key}>${value.display_name}</option>`
                 }
-                // condition.addEventListener("change", changeFilter);
+                condition.addEventListener("change", changeCondition);
             } else {
                 if (condition) {
                     condition.parentNode.remove();

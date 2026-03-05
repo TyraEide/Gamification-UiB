@@ -2,38 +2,38 @@
 NUMBER_COMPARATOR_FILTERS = {
     "exact": {
         "display_name": "equals",
-        "values": [
-            {
+        "values": {
+            "x": {
                 "type": "number",
             },
-        ],
+        },
     },
     "gte": {
         "display_name": "greater than or equals",
-        "values": [
-            {
+        "values": {
+            "x": {
                 "type": "number",
             },
-        ],
+        },
     },
     "lte": {
         "display_name": "less than or equals",
-        "values": [
-            {
+        "values": {
+            "x": {
                 "type": "number",
             },
-        ],
+        },
     },
     "between": {
         "display_name": "between",
-        "values": [
-            {
+        "values": {
+            "x": {
                 "type": "number",
             },
-            {
+            "y": {
                 "type": "number",
             }
-        ],
+        },
     },
 }
 
@@ -75,12 +75,12 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
                     "conditions": [
                         {
                             "display_name": "is",
-                            "values": [
-                                {
+                            "values": {
+                                "x": {
                                     "type": "select",
                                     "model": "gamification.eventtype",
                                 },
-                            ],
+                            },
                         },
                     ],
                     "sum": [],

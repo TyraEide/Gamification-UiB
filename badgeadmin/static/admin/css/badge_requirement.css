@@ -13,4 +13,39 @@
     font-size: 16px;
 }
 
+span {
+    font-weight: normal;
+    color: var(--body-quiet-color);
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 1024px) {
+    span {
+        font-size: 1rem;
+    }
+}
+
+.values-label {
+    display: block;
+    padding: 4px 10px 0 0;
+    min-width: 160px;
+    width: 160px;
+    word-wrap: break-word;
+}
+
+@media (max-width: 1024px) {
+    .values-label {
+        padding-top: 6px;
+    }
+}
+
+@media (max-width: 767px) {
+    .values-label {
+        width: 100%;
+        min-width: auto;
+        padding: 0 0 10px;
+    }
+}
+
+
 /* TODO: Make the button vertically align with the label above 767px media width. */
