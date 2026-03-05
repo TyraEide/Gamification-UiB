@@ -1,7 +1,16 @@
-div.requirement {
+.requirement {
     padding: 30px 0px;
 }
 
-div.requirement_body {
+.requirement-row {
     padding: 0 10px;
 }
+
+.requirement-label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+/* TODO: Make the button vertically align with the label above 767px media width. */
