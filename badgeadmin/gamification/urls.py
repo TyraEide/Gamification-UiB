@@ -14,6 +14,7 @@ urlpatterns = [
     path("register_donetask/", views.register_donetask, name="register_donetask"),
     path("register_hasbadge/", views.register_hasbadge, name="register_hasbadge"),
     path("share_leaderboard/", views.share_leaderboard, name="share_leaderboard"),
+    path("get_model_objects/<str:model_name>", views.get_model_objects, name="get_model_objects"),
     path("alert_students/", views.alert_students, name="alert_students"),
     path("<str:model_name>/", views.changelist, name="changelist"),
     path("<str:model_name>/add/", views.add, name="add"),

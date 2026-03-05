@@ -15,7 +15,7 @@ window.RequirementEditor = {
         let numValueContainers = 0;
         let numValues = 0;
 
-        function changeCondition(event) {
+        async function changeCondition(event) {
             const condition = event.target;
             const conditionContainer = condition.parentNode;
             let category = conditionContainer.parentNode.querySelector(".category");
@@ -41,7 +41,16 @@ window.RequirementEditor = {
                 for (const [key, value] of Object.entries(config.categories[category.value].filters[filter.value].conditions[condition.value].values)) {
                     numValues++
                     if (value.type == "select") {
+                        values.innerHTML += `<select id="value_${numValues}" class="value"><option value select>---</option></select>`
                         // Lag select felt med value.model som alternativer
+                        const res = await fetch(`/gamification/get_model_objects/${value.model}`);
+                        const data = await res.json();
+
+                        value_select = values.querySelector(".value");
+                        data.results.forEach(obj => {
+                            value_select.innerHTML += `<option value=${obj.id}>${obj.display_name}</option>`;
+                        });
+                        
                     }
                     else {
                         // Lag inputfelt med value.type som type
@@ -151,4 +160,6 @@ window.RequirementEditor = {
 
         addRequirement.addEventListener("click", addNewRequirement);
     }
+
+    
 };

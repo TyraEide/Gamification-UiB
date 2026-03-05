@@ -22,6 +22,7 @@ from util import run_select_students, generate_timed_relative_url
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature, BadData
 from django.utils import timezone
 import json
+from django.http import JsonResponse
 
 
 app_name = GamificationConfig.name
@@ -50,6 +51,20 @@ def change(request, model_name, pk):
     admin_class = gamification_site._registry.get(model)
 
     return admin_class.change_view(request, pk)
+
+@login_required
+def get_model_objects(request, model_name):
+    try: 
+        model = apps.get_model(model_name)
+    except LookupError:
+        return JsonResponse({"error": f"Model {model_name} not found."}, status=404)
+    
+    if not request.user.has_perm(f"{model._meta.app_label}.view_{model._meta.model_name}"):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
+    objects = model.objects.all()
+    results = [{"id": obj.pk, "display_name": str(obj)} for obj in objects]
+    return JsonResponse({"results": results})
 
 @login_required
 def history(request, model_name, pk):
