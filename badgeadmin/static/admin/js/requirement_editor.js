@@ -1,12 +1,18 @@
 window.RequirementEditor = {
-    init(container, config, initialValue, inputName) {
-        initialValue = JSON.parse(initialValue);
+    init(container, config, inputName) {
         container.innerHTML = `
             <div>
                 <button id="id_badge_requirement" type="button">Add requirement</button>
             </div>
             <input type="hidden" name="${inputName}" id="id_requirement_json">
         `;
+
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            const initial = container.parentNode.querySelector("#initial-id_badge_requirement");
+            initialJson = JSON.parse(initial.value);
+            populateRequirement(initialJson);
+        });
 
         const addRequirement = container.querySelector("#id_badge_requirement");
         const input = container.querySelector("#id_requirement_json");
@@ -132,7 +138,6 @@ window.RequirementEditor = {
 
                 values.innerHTML = "";
                 const conditionInfo = config.categories[category.value].filters[filter.value].conditions[condition.value];
-                console.log(condition.value);
                 const fields = conditionInfo.fields
                 const type = conditionInfo.type
                 for (let i = 0; i < fields; i++) {
@@ -155,6 +160,7 @@ window.RequirementEditor = {
                     }
                 }
             }
+            condition.dispatchEvent(new Event("condition-ready"));
         }
 
         function renumberRequirements() {
@@ -171,6 +177,31 @@ window.RequirementEditor = {
                 if (value.trim() !== '') return false;
             }
             return true;
+        }
+
+        async function populateRequirement(initialValue) {
+            for (const requirement of initialValue) {
+                addNewRequirement();
+                const requirementContainer = container.querySelector(`#requirement_${numRequirements}`);
+
+                const category = requirementContainer.querySelector(".category");
+                category.value = requirement.category;
+                category.dispatchEvent(new Event("change"));
+
+                const filter = requirementContainer.querySelector(".filter");
+                filter.value = requirement.filter.field;
+                filter.dispatchEvent(new Event("change"));
+
+                const condition = requirementContainer.querySelector(".condition");
+                condition.value = requirement.filter.conditions.keyword;
+                condition.addEventListener("condition-ready", () => {
+                    const values = requirementContainer.querySelectorAll(".value");
+                    values.forEach((field, index) => {
+                    field.value = requirement.filter.conditions.value[index];
+                    });
+                });
+                condition.dispatchEvent(new Event("change"));
+            }
         }
 
         function buildAndAttachRequirementsJSON(event) {
@@ -203,6 +234,7 @@ window.RequirementEditor = {
 
                 ast.push(
                     {
+                        "category": category,
                         "model": categoryModel,
                         "student_field": studentField,
                         "sum": sum,

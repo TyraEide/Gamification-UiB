@@ -3,13 +3,11 @@
 
 <script>
     const config = JSON.parse('{{ config_json|escapejs }}');
-    const initialValue = JSON.parse('{{ value_json|escapejs }}');
 
     // Initialize the editor
     window.RequirementEditor.init(
         document.getElementById("badge-requirement-editor"),
         config,
-        initialValue,
         "{{ widget.name }}"
     );
 </script>

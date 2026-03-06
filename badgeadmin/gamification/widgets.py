@@ -9,10 +9,7 @@ class RequirementWidget(forms.Widget):
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
-    
         context["config_json"] = json.dumps(BADGE_REQUIREMENT_FORM_FIELDS)
-        context["value_json"] = json.dumps(value or {})
-
         return context
     
     class Media:
