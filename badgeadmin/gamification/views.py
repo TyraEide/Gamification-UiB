@@ -235,7 +235,7 @@ def get_students_who_meet_badge_requirement(json_string):
     """
     Takes the json requirement field from a badge as argument and returns all students who meet the badge's requirement.
     """
-
+    # TODO: iterate through json_string in case there are more than one requirement
     objs = apps.get_model(json_string["model"]).objects
     objs_students = objs.values(json_string["student_field"])
 
@@ -248,7 +248,7 @@ def get_students_who_meet_badge_requirement(json_string):
 
     for o in json_string["order_by"]:
         objs_treated.order_by(f"{"-" if o["reversed"] else ""}{o["field"]}")
-
+    # TODO: Bring back iteration through filters. Implement a button to add more filters under the same category in the creation widget.
     f = json_string["filter"]
     variable = f["field"]
     condition = f["condition"]
