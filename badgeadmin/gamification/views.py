@@ -249,19 +249,16 @@ def get_students_who_meet_badge_requirement(json_string):
     for o in json_string["order_by"]:
         objs_treated.order_by(f"{"-" if o["reversed"] else ""}{o["field"]}")
 
-    for f in json_string["filter"]:
-        variable = f["field"]
-        condition = f["condition"]
-        value = f["value"]
+    f = json_string["filter"]
+    variable = f["field"]
+    condition = f["condition"]
 
-        if condition == "object":
-            # Hent modellen definert i value, finn objektet som skal sammenlignes med ved identifier og content, og sammenlign med variable
-            model = apps.get_model(value["model"])
-            
-            obj = model.objects.filter(pk=value["content"]).first()
-            objs_treated = objs_treated.filter(**{variable: obj})
-        else:
-            objs_treated = objs_treated.filter(**{f"{variable}__{condition}": value["content"]})
+    if condition["type"] == "object":
+        model = apps.get_model(condition["keyword"])        
+        obj = model.objects.filter(pk=condition["value"]).first()
+        objs_treated = objs_treated.filter(**{variable: obj})
+    else:
+        objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": condition["value"]})
 
     if json_string["limit"]:
         objs_treated = objs_treated[:json_string["limit"]]

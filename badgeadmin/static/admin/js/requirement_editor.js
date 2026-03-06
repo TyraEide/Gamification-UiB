@@ -5,9 +5,11 @@ window.RequirementEditor = {
             <div>
                 <button id="id_badge_requirement" type="button">Add requirement</button>
             </div>
+            <input type="hidden" name="${inputName}" id="id_requirement_json">
         `;
 
         const addRequirement = container.querySelector("#id_badge_requirement");
+        const input = container.querySelector("#id_requirement_json");
         let numRequirements = 0;
         let numCategories = 0;
         let numFilters = 0;
@@ -35,15 +37,18 @@ window.RequirementEditor = {
                     )
                     values = conditionContainer.parentNode.querySelector(".values");
                 }
-                // For hver verdi i values til condition
-                // Ønsker jeg å lage et felt (enten input eller select) for verdien
+
                 values.innerHTML = "";
-                for (const [key, value] of Object.entries(config.categories[category.value].filters[filter.value].conditions[condition.value].values)) {
+                const conditionInfo = config.categories[category.value].filters[filter.value].conditions[condition.value];
+                console.log(condition.value);
+                const fields = conditionInfo.fields
+                const type = conditionInfo.type
+                for (let i = 0; i < fields; i++) {
                     numValues++
-                    if (value.type == "select") {
+                    if (type == "object") {
                         values.innerHTML += `<select id="value_${numValues}" class="value"><option value select>---</option></select>`
                         // Lag select felt med value.model som alternativer
-                        const res = await fetch(`/gamification/get_model_objects/${value.model}`);
+                        const res = await fetch(`/gamification/get_model_objects/${condition.value}`);
                         const data = await res.json();
 
                         value_select = values.querySelector(".value");
@@ -54,9 +59,8 @@ window.RequirementEditor = {
                     }
                     else {
                         // Lag inputfelt med value.type som type
-                        values.innerHTML += `<input type="${value.type}" id="value_${numValues}" class="value"></input>`
+                        values.innerHTML += `<input type="${type}" id="value_${numValues}" class="value"></input>`
                     }
-
                 }
             }
         }
@@ -158,8 +162,69 @@ window.RequirementEditor = {
             renumberRequirements();
         };
 
+        function noValuesEmpty(valuesArray) {
+            for (const value of valuesArray) {
+                if (value.trim() !== '') return false;
+            }
+            return true;
+        }
+
+        function buildAndAttachRequirementsJSON(event) {
+            const requirements = container.querySelectorAll(".requirement");
+            const ast = [];
+
+            requirements.forEach(req => {
+                const category = req.querySelector(".category")?.value;
+                const filter   = req.querySelector(".filter")?.value;
+                const condition = req.querySelector(".condition")?.value;
+                const valueList = req.querySelectorAll(".value");
+                const values = [...valueList].map(node => node.value);
+
+                if (!category || !filter || !condition || noValuesEmpty(values)) {
+                    return; // skip
+                }
+
+                const categoryInfo = config.categories[category];
+                const categoryModel = categoryInfo.model;
+                const studentField = categoryInfo.student_field;
+
+                
+                const filterInfo = categoryInfo.filters[filter];
+                const sum = [...filterInfo.sum];
+                const count = [...filterInfo.count];
+                const orderBy = [...filterInfo.order_by];
+
+                const conditionInfo = filterInfo.conditions[condition];
+                const conditionType = conditionInfo.type;
+
+                ast.push(
+                    {
+                        "model": categoryModel,
+                        "student_field": studentField,
+                        "sum": sum,
+                        "count": count,
+                        "order_by": orderBy,
+                        "filter": {
+                            "field": filter,
+                            "conditions": {
+                                "type": conditionType,
+                                "keyword": condition,
+                                "value": values,
+                            }
+                        }
+                    }
+                );
+                
+            });
+
+            input.value = JSON.stringify(ast);
+        }
+
+
+        const form = container.closest("form");
+        form.addEventListener("submit", buildAndAttachRequirementsJSON);
         addRequirement.addEventListener("click", addNewRequirement);
     }
 
-    
+
 };

@@ -2,38 +2,23 @@
 NUMBER_COMPARATOR_FILTERS = {
     "exact": {
         "display_name": "equals",
-        "values": {
-            "x": {
-                "type": "number",
-            },
-        },
+        "type": "number",
+        "fields": 1,
     },
     "gte": {
         "display_name": "greater than or equals",
-        "values": {
-            "x": {
-                "type": "number",
-            },
-        },
+        "type": "number",
+        "fields": 1,
     },
     "lte": {
         "display_name": "less than or equals",
-        "values": {
-            "x": {
-                "type": "number",
-            },
-        },
+        "type": "number",
+        "fields": 1,
     },
-    "between": {
+    "range": {
         "display_name": "between",
-        "values": {
-            "x": {
-                "type": "number",
-            },
-            "y": {
-                "type": "number",
-            }
-        },
+        "type": "number",
+        "fields": 2,
     },
 }
 
@@ -42,6 +27,7 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
         "task": {
             "display_name": "Task",
             "model": "gamification.donetask",
+            "student_field": "student",
             "filters": {
                 "score": {
                     "display_name": "Score",
@@ -69,20 +55,17 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
         "event": {
             "display_name": "Event",
             "model": "gamification.hasattended",
+            "student_field": "student",
             "filters": {
                 "event__event_type": {
                     "display_name": "Event type",
-                    "conditions": [
-                        {
+                    "conditions": {
+                        "gamification.eventtype": {
                             "display_name": "is",
-                            "values": {
-                                "x": {
-                                    "type": "select",
-                                    "model": "gamification.eventtype",
-                                },
-                            },
+                            "type": "object",
+                            "fields": 1,
                         },
-                    ],
+                    },
                     "sum": [],
                     "count": [],
                     "order_by": [],
