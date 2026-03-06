@@ -17,7 +17,7 @@ class Badge(models.Model):
     # To be removed once definition is implemented
     badge_req_code = models.CharField(max_length=1000, blank=True, null=False)
     badge_ordering = models.IntegerField(default=0)
-    badge_requirement = models.JSONField(default=dict, blank=True, null=True)
+    badge_requirement = models.JSONField(default=list, blank=True, null=True)
 
     def __str__(self):
         return self.badge_name
