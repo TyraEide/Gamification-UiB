@@ -10,6 +10,10 @@ window.RequirementEditor = {
 
         const addRequirement = container.querySelector("#id_badge_requirement");
         const input = container.querySelector("#id_requirement_json");
+        const form = container.closest("form");
+        form.addEventListener("submit", buildAndAttachRequirementsJSON);
+        addRequirement.addEventListener("click", addNewRequirement);
+        
         let numRequirements = 0;
         let numCategories = 0;
         let numFilters = 0;
@@ -219,11 +223,6 @@ window.RequirementEditor = {
 
             input.value = JSON.stringify(ast);
         }
-
-
-        const form = container.closest("form");
-        form.addEventListener("submit", buildAndAttachRequirementsJSON);
-        addRequirement.addEventListener("click", addNewRequirement);
     }
 
 

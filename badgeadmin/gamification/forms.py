@@ -27,5 +27,5 @@ class BadgeForm(forms.ModelForm):
         model = Badge
         fields = ["badge_name", "badge_points", "badge_description", "badge_ordering", "badge_requirement"]
         widgets = {
-            "badge_requirement": RequirementWidget(),  # attach your dynamic UI
+            "badge_requirement": RequirementWidget(),
         }

@@ -15,6 +15,5 @@ class RequirementWidget(forms.Widget):
 
         return context
     
-    
     class Media:
         js = ("admin/js/requirement_editor.js",)
