@@ -193,11 +193,11 @@ window.RequirementEditor = {
                 filter.dispatchEvent(new Event("change"));
 
                 const condition = requirementContainer.querySelector(".condition");
-                condition.value = requirement.filter.conditions.keyword;
+                condition.value = requirement.filter.condition.keyword;
                 condition.addEventListener("condition-ready", () => {
                     const values = requirementContainer.querySelectorAll(".value");
                     values.forEach((field, index) => {
-                    field.value = requirement.filter.conditions.value[index];
+                    field.value = requirement.filter.condition.values[index];
                     });
                 });
                 condition.dispatchEvent(new Event("change"));
@@ -242,10 +242,10 @@ window.RequirementEditor = {
                         "order_by": orderBy,
                         "filter": {
                             "field": filter,
-                            "conditions": {
+                            "condition": {
                                 "type": conditionType,
                                 "keyword": condition,
-                                "value": values,
+                                "values": values,
                             }
                         }
                     }

@@ -231,39 +231,60 @@ def register_donetask(request):
     return redirect("gamification:changelist", "donetask")
 
 
-def get_students_who_meet_badge_requirement(json_string):
+def get_students_who_meet_badge_requirement(requirements):
     """
     Takes the json requirement field from a badge as argument and returns all students who meet the badge's requirement.
     """
+    result = []
     # TODO: iterate through json_string in case there are more than one requirement
-    objs = apps.get_model(json_string["model"]).objects
-    objs_students = objs.values(json_string["student_field"])
+    for requirement in requirements:
+        print("Getting model")
+        objs = apps.get_model(requirement["model"]).objects
+        objs_students = objs.values(requirement["student_field"])
 
-    objs_treated = objs_students
-    for s in json_string["sum"]:
-        objs_treated = objs_treated.annotate(**{s["name"]: Sum(s["field"])})
-    
-    for c in json_string["count"]:
-        objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
+        objs_treated = objs_students
+        print("Summing")
+        for s in requirement["sum"]:
+            objs_treated = objs_treated.annotate(**{s["name"]: Sum(s["field"])})
+        
+        print("counting")
+        for c in requirement["count"]:
+            objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
 
-    for o in json_string["order_by"]:
-        objs_treated.order_by(f"{"-" if o["reversed"] else ""}{o["field"]}")
-    # TODO: Bring back iteration through filters. Implement a button to add more filters under the same category in the creation widget.
-    f = json_string["filter"]
-    variable = f["field"]
-    condition = f["condition"]
+        print("ordering")
+        for o in requirement["order_by"]:
+            objs_treated.order_by(f"{o}")
+        # TODO: Bring back iteration through filters. Implement a button to add more filters under the same category in the creation widget.
+        print("filtering")
+        f = requirement["filter"]
+        variable = f["field"]
+        condition = f["condition"]
+        values = condition["values"]
+        
+        if condition["type"] == "object":
+            model = apps.get_model(condition["keyword"])
 
-    if condition["type"] == "object":
-        model = apps.get_model(condition["keyword"])        
-        obj = model.objects.filter(pk=condition["value"]).first()
-        objs_treated = objs_treated.filter(**{variable: obj})
-    else:
-        objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": condition["value"]})
+            id = int(values[0])
+            obj = model.objects.filter(pk=id).first()
+            objs_treated = objs_treated.filter(**{variable: obj})
+        else:
+            if condition["type"] == "number":
+                for index in range(len(values)):
+                    values[index] = (int(values[index]))
+            if len(values) < 2:
+                values = values[0]
+            else:
+                values = tuple(condition["values"])
+            
 
-    if json_string["limit"]:
-        objs_treated = objs_treated[:json_string["limit"]]
+            objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
 
-    return objs_treated
+        #  TODO: Implement a limitation field in the badge requirement editor
+        # if requirement["limit"]:
+        #     objs_treated = objs_treated[:requirement["limit"]]
+        result.extend(objs_treated.values_list("student_id"))
+
+    return result
 
 
 def register_hasbadge(request):
@@ -272,15 +293,16 @@ def register_hasbadge(request):
     for badge in badges:
         try:
             students = get_students_who_meet_badge_requirement(badge.badge_requirement)
+            for student in students:
+                student = Student.objects.get(id=student[0])
+                HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
         except KeyError as e:
             print(f"[KeyError] The badge {badge.badge_name} (pk={badge.pk}) is missing a field in the requirement code: {e}")
             continue
         except Exception as e:
             print(f"The badge {badge.badge_name} (pk={badge.pk}) produced the following error: {e}")
 
-        for student in students:
-            student = Student.objects.get(id=student[0])
-            HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
+        
 
     return redirect("gamification:changelist", "hasbadge")
 
