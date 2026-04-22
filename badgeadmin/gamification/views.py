@@ -236,26 +236,23 @@ def get_students_who_meet_badge_requirement(requirements):
     Takes the json requirement field from a badge as argument and returns all students who meet the badge's requirement.
     """
     result = []
-    # TODO: iterate through json_string in case there are more than one requirement
-    for requirement in requirements:
-        print("Getting model")
+    for i, requirement in enumerate(requirements):
         objs = apps.get_model(requirement["model"]).objects
         objs_students = objs.values(requirement["student_field"])
 
         objs_treated = objs_students
-        print("Summing")
+
         for s in requirement["sum"]:
             objs_treated = objs_treated.annotate(**{s["name"]: Sum(s["field"])})
         
-        print("counting")
         for c in requirement["count"]:
             objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
 
-        print("ordering")
+
         for o in requirement["order_by"]:
             objs_treated.order_by(f"{o}")
+        
         # TODO: Bring back iteration through filters. Implement a button to add more filters under the same category in the creation widget.
-        print("filtering")
         f = requirement["filter"]
         variable = f["field"]
         condition = f["condition"]
@@ -276,13 +273,16 @@ def get_students_who_meet_badge_requirement(requirements):
             else:
                 values = tuple(condition["values"])
             
-
             objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
 
         #  TODO: Implement a limitation field in the badge requirement editor
         # if requirement["limit"]:
         #     objs_treated = objs_treated[:requirement["limit"]]
-        result.extend(objs_treated.values_list("student_id"))
+        temp_res = objs_treated.values_list("student_id")
+        if i == 0:
+            result = temp_res
+        else:
+            result = list(set(result).intersection(set(temp_res)))
 
     return result
 
