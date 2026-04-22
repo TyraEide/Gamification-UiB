@@ -33,7 +33,9 @@ window.RequirementEditor = {
             addRequirement.insertAdjacentHTML("beforebegin", 
                 `
                 <div id=requirement_${numRequirements} class="requirement">
-                    <span class="requirement-label"></span>
+                    <div class="requirement-header">
+                        <span class="requirement-label"></span>
+                    </div>
                     <div class="requirement-row">
                         <label for="category_${numCategories}">Select category:</label>
                         <select id="category_${numCategories}" class="category">
@@ -56,6 +58,7 @@ window.RequirementEditor = {
         function categoryChanged(event) {
             const category = event.target;
             const categoryContainer = category.parentNode
+            const requirementLabel = categoryContainer.parentNode.querySelector(".requirement-label")
             let filter = categoryContainer.parentNode.querySelector(".filter");
             
             if (category.value) {
@@ -70,6 +73,10 @@ window.RequirementEditor = {
                         `
                     );
                     filter = categoryContainer.parentNode.querySelector(".filter");
+                    
+                    requirementLabel.parentNode.insertAdjacentHTML("beforeend",
+                        `<button id="add_filter_${numRequirements}" type="button">Add filter</button>`
+                    )
                 }
                 filter.innerHTML = "<option value selected>---</option>";
                 for (const [key, value] of Object.entries(config.categories[category.value].filters)) {
