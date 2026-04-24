@@ -4,7 +4,7 @@
 
 .requirement-header {
     display: flex;
-    gap: 10px;
+    gap: 2px;
     align-items: center;
     margin-bottom: 10px;
 }
@@ -34,12 +34,10 @@
     overflow-x: auto;
 }
 
-.filter-row {
+.filter-label-container  {
     display: flex;
     flex-direction: row;
-    gap: 10px;
-    align-items: flex-start;
-    max-width: max-content;
+    align-items: flex-end;
 }
 
 .addbutton {
@@ -53,10 +51,35 @@
     background-repeat: no-repeat;
     background-position: right 7px center;
     padding-right: 26px;
+    cursor: pointer;
+}
+
+
+.deletebutton {
+    background: none;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 15px 6px 0px;
+    white-space: nowrap;
+    background-image: url(../img/icon-deletelink.svg);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+    .deletebutton {
+        padding: 8px 17px 8px 0;
+    }
 }
 
 .add-filter {
-    margin: 22px 0 0 0;
+    margin-top: 22px;
+}
+
+.delete-filter {
+    margin-bottom: 2px;
 }
 
 @media (max-width: 1024px) {
@@ -66,8 +89,20 @@
 }
 
 @media (max-width: 767px) {
+    .filter-label-container {
+        align-items: flex-start;
+    }
+
     .add-filter {
         margin: 32px 0 0 0;
+    }
+
+    .delete-filter {
+        margin: 4px 0 0 0;
+    }
+
+    span {
+        font-size: 1rem;
     }
 }
 
@@ -77,11 +112,6 @@ span {
     font-size: 0.8125rem;
 }
 
-@media (max-width: 1024px) {
-    span {
-        font-size: 1rem;
-    }
-}
 
 .values-label {
     display: block;

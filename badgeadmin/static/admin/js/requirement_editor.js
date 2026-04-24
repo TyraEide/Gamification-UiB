@@ -35,6 +35,7 @@ window.RequirementEditor = {
                 <div id=requirement_${numRequirements} class="requirement">
                     <div class="requirement-header">
                         <span class="requirement-label"></span>
+                        <button type="button" class="deletebutton" title="Delete requirement"></button>
                     </div>
                     <div class="requirement-row">
                         <label for="category_${numCategories}"><b>Select category:</b></label>
@@ -50,7 +51,6 @@ window.RequirementEditor = {
             for (const [key, value] of Object.entries(config.categories)) {
                 category.innerHTML += `<option value=${key}>${value.display_name}</option>`;
             }
-
             category.addEventListener("change", categoryChanged);
             renumberRequirements();
         };
@@ -69,7 +69,10 @@ window.RequirementEditor = {
                             <div class="filter-scroller">
                                 <div id="filter_${numFilters}"  class="filter-content">
                                     <div class="requirement-row">
-                                        <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
+                                        <div class="filter-label-container">
+                                            <button type="button" class="deletebutton delete-filter" title="Delete filter"></button>    
+                                            <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
+                                        </div>
                                         <select id="filter_label_${numFilters}" class="filter_label"></select>
                                     </div>
                                 </div>
