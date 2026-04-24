@@ -1,10 +1,9 @@
 window.RequirementEditor = {
     init(container, config, inputName) {
         container.innerHTML = `
-            <div>
-                <button id="id_badge_requirement" type="button" class="addbutton">Add requirement</button>
-                <button id="print_ast" type="button">Print ast</button>
-            </div>
+            <div id="id_badge_requirement">
+                <button type="button" class="addbutton">Add requirement</button>
+            </div id="id_badge_requirement">
             <input type="hidden" name="${inputName}" id="id_requirement_json">
         `;
 
@@ -60,7 +59,6 @@ window.RequirementEditor = {
             const category = event.target;
             const categoryContainer = category.parentNode;
             let filterContainer = categoryContainer.parentNode.querySelector(".filter-container");
-
             
             if (category.value) {
                 if (!filterContainer) {
@@ -96,8 +94,7 @@ window.RequirementEditor = {
                 });
 
             } else {
-                categoryContainer.parentNode.remove();
-                renumberRequirements();
+                filterContainer.remove();
             }
         };
 
@@ -132,9 +129,8 @@ window.RequirementEditor = {
             const filterLabel = event.target;
             const filterContent = filterLabel.parentNode.parentNode;
             const category = filterContent.parentNode.parentNode.parentNode.querySelector(".category");
+            
             let condition = filterContent.querySelector(".condition");
-
-
             if(filterLabel.value) {
                 if (!condition) {
                     numConditions++;
@@ -154,6 +150,8 @@ window.RequirementEditor = {
                 }
                 condition.addEventListener("change", conditionChanged);
             } else {
+                const value = filterContent.querySelector(".values");
+                value.parentNode.remove();
                 condition.parentNode.remove();
             }
         }
@@ -186,7 +184,7 @@ window.RequirementEditor = {
                 for (let i = 0; i < fields; i++) {
                     numValues++
                     if (type == "object") {
-                        values.innerHTML += `<select id="value_${numValues}" class="value"><option value select>---</option></select>`
+                        values.innerHTML += `<select id="value_${numValues}" class="value"><option value selected>---</option></select>`
                         const res = await fetch(`/gamification/get_model_objects/${condition.value}`);
                         const data = await res.json();
 
@@ -200,6 +198,8 @@ window.RequirementEditor = {
                         values.innerHTML += `<input type="${type}" id="value_${numValues}" class="value"></input>`
                     }
                 }
+            } else {
+                values.parentNode.remove();
             }
             condition.dispatchEvent(new Event("condition-ready"));
         }
@@ -249,7 +249,7 @@ window.RequirementEditor = {
                         values.forEach((field, index) => {
                         field.value = filter.condition.values[index];
                         });
-                    });
+                    }, {once: true});
                     condition.dispatchEvent(new Event("change"));
                 });
             }
@@ -305,7 +305,6 @@ window.RequirementEditor = {
                         }
                     )
 
-                    // Don't add if there is nothing in the lists
                     if (sum.length != 0) {
                         allSums.push(...sum);
                     }
