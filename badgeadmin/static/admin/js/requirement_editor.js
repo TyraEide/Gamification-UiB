@@ -18,9 +18,7 @@ window.RequirementEditor = {
         const addRequirement = container.querySelector("#id_badge_requirement");
         const input = container.querySelector("#id_requirement_json");
         const form = container.closest("form");
-        const printast = container.querySelector("#print_ast");
-        printast.addEventListener("click", buildAndAttachRequirementsJSON);
-        // form.addEventListener("submit", buildAndAttachRequirementsJSON);
+        form.addEventListener("submit", buildAndAttachRequirementsJSON);
         addRequirement.addEventListener("click", addNewRequirement);
         
         let numRequirements = 0;
@@ -231,19 +229,29 @@ window.RequirementEditor = {
                 category.value = requirement.category;
                 category.dispatchEvent(new Event("change"));
 
-                const filter = requirementContainer.querySelector(".filter");
-                filter.value = requirement.filter.field;
-                filter.dispatchEvent(new Event("change"));
+                const filters = requirement.filters
+                filters.forEach((filter, index) => {
+                    if (index > 0) {
+                        addFilterButton = requirementContainer.querySelector(".add-filter");
+                        addFilterButton.dispatchEvent(new Event("click"));
+                    }
 
-                const condition = requirementContainer.querySelector(".condition");
-                condition.value = requirement.filter.condition.keyword;
-                condition.addEventListener("condition-ready", () => {
-                    const values = requirementContainer.querySelectorAll(".value");
-                    values.forEach((field, index) => {
-                    field.value = requirement.filter.condition.values[index];
+                    const filterLabel = requirementContainer.querySelector(`#filter_label_${numFilters}`);
+                    filterLabel.value = filter.field;
+                    filterLabel.dispatchEvent(new Event("change"));
+                    const filterContent = filterLabel.parentNode.parentNode;
+                
+                    const condition = filterContent.querySelector(".condition");
+                    condition.value = filter.condition.keyword;
+                    
+                    condition.addEventListener("condition-ready", () => {
+                        const values = filterContent.querySelectorAll(".value");
+                        values.forEach((field, index) => {
+                        field.value = filter.condition.values[index];
+                        });
                     });
+                    condition.dispatchEvent(new Event("change"));
                 });
-                condition.dispatchEvent(new Event("change"));
             }
         }
 
@@ -330,7 +338,6 @@ window.RequirementEditor = {
             });
 
             input.value = JSON.stringify(ast);
-            console.log(ast);
         }
     }
 
