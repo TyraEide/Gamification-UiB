@@ -69,7 +69,7 @@ window.RequirementEditor = {
                             <div class="filter-scroller">
                                 <div id="filter_${numFilters}"  class="filter-content">
                                     <div class="requirement-row">
-                                        <label for="filter_label_${numFilters}">Select filter:</label>
+                                        <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
                                         <select id="filter_label_${numFilters}" class="filter_label"></select>
                                     </div>
                                 </div>
@@ -109,7 +109,7 @@ window.RequirementEditor = {
                 `
                 <div id="filter_${numFilters}" class="filter-content">
                     <div class="requirement-row">
-                    <label for="filter_label_${numFilters}">Select filter:</label>
+                    <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
                     <select id="filter_label_${numFilters}" class="filter_label"></select>
                     </div>
                 </div>
@@ -137,7 +137,7 @@ window.RequirementEditor = {
                     filterContent.insertAdjacentHTML("beforeend",
                         `
                         <div class="requirement-row">
-                        <label for="condition_${numConditions}">Select condition:</label>
+                        <label for="condition_${numConditions}"><b>Select condition:</b></label>
                         <select id="condition_${numConditions}" class="condition"></select>
                         </div>
                         `
@@ -169,7 +169,7 @@ window.RequirementEditor = {
                     filterContainer.insertAdjacentHTML("beforeend",
                         `
                         <div class="requirement-row">
-                        <span class="values-label">Select values:</span>
+                        <span class="values-label"><b>Select values:</b></span>
                         <div id="values_${numValueContainers}" class="values"></div>
                         </div>
                         `
