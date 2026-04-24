@@ -2,7 +2,8 @@ window.RequirementEditor = {
     init(container, config, inputName) {
         container.innerHTML = `
             <div>
-                <button id="id_badge_requirement" type="button">Add requirement</button>
+                <button id="id_badge_requirement" type="button" class="addbutton">Add requirement</button>
+                <button id="print_ast" type="button">Print ast</button>
             </div>
             <input type="hidden" name="${inputName}" id="id_requirement_json">
         `;
@@ -17,7 +18,9 @@ window.RequirementEditor = {
         const addRequirement = container.querySelector("#id_badge_requirement");
         const input = container.querySelector("#id_requirement_json");
         const form = container.closest("form");
-        form.addEventListener("submit", buildAndAttachRequirementsJSON);
+        const printast = container.querySelector("#print_ast");
+        printast.addEventListener("click", buildAndAttachRequirementsJSON);
+        // form.addEventListener("submit", buildAndAttachRequirementsJSON);
         addRequirement.addEventListener("click", addNewRequirement);
         
         let numRequirements = 0;
@@ -37,7 +40,7 @@ window.RequirementEditor = {
                         <span class="requirement-label"></span>
                     </div>
                     <div class="requirement-row">
-                        <label for="category_${numCategories}">Select category:</label>
+                        <label for="category_${numCategories}"><b>Select category:</b></label>
                         <select id="category_${numCategories}" class="category">
                             <option value selected>---</option>
                         </select>
@@ -57,50 +60,87 @@ window.RequirementEditor = {
 
         function categoryChanged(event) {
             const category = event.target;
-            const categoryContainer = category.parentNode
-            const requirementLabel = categoryContainer.parentNode.querySelector(".requirement-label")
-            let filter = categoryContainer.parentNode.querySelector(".filter");
+            const categoryContainer = category.parentNode;
+            let filterContainer = categoryContainer.parentNode.querySelector(".filter-container");
+
             
             if (category.value) {
-                if (!filter) {
+                if (!filterContainer) {
                     numFilters++;
                     categoryContainer.insertAdjacentHTML("afterend", 
                         `
-                        <div class="requirement-row">
-                        <label for="filter_${numFilters}">Select filter:</label>
-                        <select id="filter_${numFilters}" class="filter"></select>
+                        <div class="filter-container">
+                            <div class="filter-scroller">
+                                <div id="filter_${numFilters}"  class="filter-content">
+                                    <div class="requirement-row">
+                                        <label for="filter_label_${numFilters}">Select filter:</label>
+                                        <select id="filter_label_${numFilters}" class="filter_label"></select>
+                                    </div>
+                                </div>
+                                <button class="add-filter addbutton" type="button">Add filter</button>
+                            </div>
                         </div>
                         `
                     );
-                    filter = categoryContainer.parentNode.querySelector(".filter");
-                    
-                    requirementLabel.parentNode.insertAdjacentHTML("beforeend",
-                        `<button id="add_filter_${numRequirements}" type="button">Add filter</button>`
-                    )
+                    filterContainer = categoryContainer.parentNode.querySelector(".filter-container");
+
+                    addFilterButton = filterContainer.querySelector(".add-filter");
+                    addFilterButton.addEventListener("click", addAnotherFilter);
                 }
-                filter.innerHTML = "<option value selected>---</option>";
-                for (const [key, value] of Object.entries(config.categories[category.value].filters)) {
-                    filter.innerHTML += `<option value=${key}>${value.display_name}</option>`;
-                }
-                filter.addEventListener("change", filterChanged);
+                
+                const filterLabels = filterContainer.querySelectorAll(".filter_label");
+                filterLabels.forEach(filterLabel => {
+                    filterLabel.innerHTML = "<option value selected>---</option>";
+                    for (const [key, value] of Object.entries(config.categories[category.value].filters)) {
+                       filterLabel.innerHTML += `<option value=${key}>${value.display_name}</option>`;
+                    }
+                    filterLabel.addEventListener("change", filterChanged);
+                });
+
             } else {
-                if (filter) {
-                    categoryContainer.parentNode.remove();
-                    renumberRequirements();
-                }
+                categoryContainer.parentNode.remove();
+                renumberRequirements();
             }
         };
 
-        function filterChanged(event) {
-            const filter = event.target;
-            const filterContainer = filter.parentNode;
-            let category = filterContainer.parentNode.querySelector(".category");
-            let condition = filterContainer.parentNode.querySelector(".condition")
+        function addAnotherFilter(event) {
+            const requirement = event.target.parentNode.parentNode.parentNode;
+            const category = requirement.querySelector(".category");
+            const filterContainer = requirement.querySelector(".filter-container");
+            const addFilterButton = filterContainer.querySelector(".add-filter");
 
-            if(filter.value) {
+            numFilters++;
+            addFilterButton.insertAdjacentHTML("beforebegin", 
+                `
+                <div id="filter_${numFilters}" class="filter-content">
+                    <div class="requirement-row">
+                    <label for="filter_label_${numFilters}">Select filter:</label>
+                    <select id="filter_label_${numFilters}" class="filter_label"></select>
+                    </div>
+                </div>
+                `
+            );
+            
+            const filter = filterContainer.querySelector(`#filter_${numFilters}`);
+            const filterLabel = filter.querySelector(".filter_label");
+            filterLabel.innerHTML = "<option value selected>---</option>";
+            for (const [key, value] of Object.entries(config.categories[category.value].filters)) {
+                filterLabel.innerHTML += `<option value=${key}>${value.display_name}</option>`;
+            }
+            filterLabel.addEventListener("change", filterChanged);
+        };
+
+        function filterChanged(event) {
+            const filterLabel = event.target;
+            const filterContent = filterLabel.parentNode.parentNode;
+            const category = filterContent.parentNode.parentNode.parentNode.querySelector(".category");
+            let condition = filterContent.querySelector(".condition");
+
+
+            if(filterLabel.value) {
                 if (!condition) {
                     numConditions++;
-                    filterContainer.insertAdjacentHTML("afterend",
+                    filterContent.insertAdjacentHTML("beforeend",
                         `
                         <div class="requirement-row">
                         <label for="condition_${numConditions}">Select condition:</label>
@@ -108,31 +148,29 @@ window.RequirementEditor = {
                         </div>
                         `
                     );
-                    condition = filterContainer.parentNode.querySelector(".condition");
+                    condition = filterContent.querySelector(".condition");
                 }
                 condition.innerHTML = "<option value selected>---</option>";
-                for (const [key, value] of Object.entries(config.categories[category.value].filters[filter.value].conditions)) {
+                for (const [key, value] of Object.entries(config.categories[category.value].filters[filterLabel.value].conditions)) {
                     condition.innerHTML += `<option value=${key}>${value.display_name}</option>`
                 }
                 condition.addEventListener("change", conditionChanged);
             } else {
-                if (condition) {
-                    condition.parentNode.remove();
-                }
+                condition.parentNode.remove();
             }
         }
 
         async function conditionChanged(event) {
             const condition = event.target;
-            const conditionContainer = condition.parentNode;
-            let category = conditionContainer.parentNode.querySelector(".category");
-            let filter = conditionContainer.parentNode.querySelector(".filter");
-            let values = conditionContainer.parentNode.querySelector(".values");
+            const filterContainer = condition.parentNode.parentNode;
+            const category = filterContainer.parentNode.parentNode.parentNode.querySelector(".category");
+            const filterLabel = filterContainer.querySelector(".filter_label");
+            let values = filterContainer.querySelector(".values");
 
             if(condition.value) {
                 if(!values) {
                     numValueContainers++;
-                    conditionContainer.insertAdjacentHTML("afterend",
+                    filterContainer.insertAdjacentHTML("beforeend",
                         `
                         <div class="requirement-row">
                         <span class="values-label">Select values:</span>
@@ -140,18 +178,17 @@ window.RequirementEditor = {
                         </div>
                         `
                     )
-                    values = conditionContainer.parentNode.querySelector(".values");
+                    values = filterContainer.querySelector(".values");
                 }
 
                 values.innerHTML = "";
-                const conditionInfo = config.categories[category.value].filters[filter.value].conditions[condition.value];
+                const conditionInfo = config.categories[category.value].filters[filterLabel.value].conditions[condition.value];
                 const fields = conditionInfo.fields
                 const type = conditionInfo.type
                 for (let i = 0; i < fields; i++) {
                     numValues++
                     if (type == "object") {
                         values.innerHTML += `<select id="value_${numValues}" class="value"><option value select>---</option></select>`
-                        // Lag select felt med value.model som alternativer
                         const res = await fetch(`/gamification/get_model_objects/${condition.value}`);
                         const data = await res.json();
 
@@ -162,7 +199,6 @@ window.RequirementEditor = {
                         
                     }
                     else {
-                        // Lag inputfelt med value.type som type
                         values.innerHTML += `<input type="${type}" id="value_${numValues}" class="value"></input>`
                     }
                 }
@@ -181,7 +217,7 @@ window.RequirementEditor = {
 
         function noValuesEmpty(valuesArray) {
             for (const value of valuesArray) {
-                if (value.trim() !== '') return false;
+                if (value.trim() == '') return false;
             }
             return true;
         }
@@ -217,37 +253,41 @@ window.RequirementEditor = {
 
             requirements.forEach(req => {
                 const category = req.querySelector(".category")?.value;
-                const filter   = req.querySelector(".filter")?.value;
-                const condition = req.querySelector(".condition")?.value;
-                const valueList = req.querySelectorAll(".value");
-                const values = [...valueList].map(node => node.value);
-
-                if (!category || !filter || !condition || noValuesEmpty(values)) {
-                    return; // skip
+                if (!category) {
+                    return;
                 }
 
                 const categoryInfo = config.categories[category];
                 const categoryModel = categoryInfo.model;
                 const studentField = categoryInfo.student_field;
-
                 
-                const filterInfo = categoryInfo.filters[filter];
-                const sum = [...filterInfo.sum];
-                const count = [...filterInfo.count];
-                const orderBy = [...filterInfo.order_by];
+                const filters = req.querySelectorAll(".filter-content");
 
-                const conditionInfo = filterInfo.conditions[condition];
-                const conditionType = conditionInfo.type;
+                allFilters = []
+                allSums = []
+                allCounts = []
+                allOrderBys = []
 
-                ast.push(
-                    {
-                        "category": category,
-                        "model": categoryModel,
-                        "student_field": studentField,
-                        "sum": sum,
-                        "count": count,
-                        "order_by": orderBy,
-                        "filter": {
+                filters.forEach(filterContent => {
+                    const filter = filterContent.querySelector(".filter_label")?.value;
+                    const condition = filterContent.querySelector(".condition")?.value;
+                    const valueList = filterContent.querySelectorAll(".value");
+                    const values = [...valueList].map(node => node.value);
+                    
+                    if (!filter || !condition || !noValuesEmpty(values)) {
+                        return; // TODO: give error message
+                    }
+                    
+                    const filterInfo = categoryInfo.filters[filter];
+                    const sum = [...filterInfo.sum];
+                    const count = [...filterInfo.count];
+                    const orderBy = [...filterInfo.order_by];
+
+                    const conditionInfo = filterInfo.conditions[condition];
+                    const conditionType = conditionInfo.type;
+
+                    allFilters.push(
+                        {
                             "field": filter,
                             "condition": {
                                 "type": conditionType,
@@ -255,14 +295,43 @@ window.RequirementEditor = {
                                 "values": values,
                             }
                         }
+                    )
+
+                    // Don't add if there is nothing in the lists
+                    if (sum.length != 0) {
+                        allSums.push(...sum);
+                    }
+                    
+                    if (count.length != 0) {
+                        allCounts.push(...count);
+                    }
+
+                    if (orderBy.length != 0) {
+                        allOrderBys.push(...orderBy);
+                    }
+                });
+
+                if (allFilters.length === 0) {
+                        return; // TODO: give error message
+                    }
+
+                ast.push(
+                    {
+                        "category": category,
+                        "model": categoryModel,
+                        "student_field": studentField,
+                        "sum": allSums,
+                        "count": allCounts,
+                        "order_by": allOrderBys,
+                        "filters": allFilters
                     }
                 );
                 
             });
 
             input.value = JSON.stringify(ast);
+            console.log(ast);
         }
     }
-
 
 };

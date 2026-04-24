@@ -248,32 +248,31 @@ def get_students_who_meet_badge_requirement(requirements):
         for c in requirement["count"]:
             objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
 
-
         for o in requirement["order_by"]:
             objs_treated.order_by(f"{o}")
         
-        # TODO: Bring back iteration through filters. Implement a button to add more filters under the same category in the creation widget.
-        f = requirement["filter"]
-        variable = f["field"]
-        condition = f["condition"]
-        values = condition["values"]
-        
-        if condition["type"] == "object":
-            model = apps.get_model(condition["keyword"])
-
-            id = int(values[0])
-            obj = model.objects.filter(pk=id).first()
-            objs_treated = objs_treated.filter(**{variable: obj})
-        else:
-            if condition["type"] == "number":
-                for index in range(len(values)):
-                    values[index] = (int(values[index]))
-            if len(values) < 2:
-                values = values[0]
-            else:
-                values = tuple(condition["values"])
+        for filter in requirement["filters"]:
+            print(filter)
+            variable = filter["field"]
+            condition = filter["condition"]
+            values = condition["values"]
             
-            objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
+            if condition["type"] == "object":
+                model = apps.get_model(condition["keyword"])
+
+                id = int(values[0])
+                obj = model.objects.filter(pk=id).first()
+                objs_treated = objs_treated.filter(**{variable: obj})
+            else:
+                if condition["type"] == "number":
+                    for index in range(len(values)):
+                        values[index] = (int(values[index]))
+                if len(values) < 2:
+                    values = values[0]
+                else:
+                    values = tuple(condition["values"])
+                
+                objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
 
         #  TODO: Implement a limitation field in the badge requirement editor
         # if requirement["limit"]:

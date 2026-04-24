@@ -1,5 +1,5 @@
 # Developed partly using Microsoft CoPilot
-NUMBER_COMPARATOR_FILTERS = {
+NUMBER_COMPARATOR_CONDITIONS = {
     "exact": {
         "display_name": "equals",
         "type": "number",
@@ -31,14 +31,14 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
             "filters": {
                 "score": {
                     "display_name": "Score",
-                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "conditions": NUMBER_COMPARATOR_CONDITIONS,
                     "sum": [],
                     "count": [],
                     "order_by": [],
                 },
                 "num_tasks": {
                     "display_name": "Amount",
-                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "conditions": NUMBER_COMPARATOR_CONDITIONS,
                     "sum": [],
                     "count": [
                         {
@@ -72,7 +72,7 @@ BADGE_REQUIREMENT_FORM_FIELDS = {
                 },
                 "num_events": {
                     "display_name": "Amount",
-                    "conditions": NUMBER_COMPARATOR_FILTERS,
+                    "conditions": NUMBER_COMPARATOR_CONDITIONS,
                     "sum": [],
                     "count": [
                         {
