@@ -27,6 +27,12 @@ window.RequirementEditor = {
         let numValueContainers = 0;
         let numValues = 0;
 
+        function removeRequirement(event) {
+            requirementContainer = event.target.parentNode.parentNode;
+            requirementContainer.remove();
+            renumberRequirements();
+        }
+
         function addNewRequirement(event) {
             numRequirements++;
             numCategories++;
@@ -35,7 +41,7 @@ window.RequirementEditor = {
                 <div id=requirement_${numRequirements} class="requirement">
                     <div class="requirement-header">
                         <span class="requirement-label"></span>
-                        <button type="button" class="deletebutton" title="Delete requirement"></button>
+                        <button id=remove_requirement_${numRequirements} type="button" class="deletebutton" title="Remove requirement"></button>
                     </div>
                     <div class="requirement-row">
                         <label for="category_${numCategories}"><b>Select category:</b></label>
@@ -53,7 +59,15 @@ window.RequirementEditor = {
             }
             category.addEventListener("change", categoryChanged);
             renumberRequirements();
+
+            const removeButton = container.querySelector(`#remove_requirement_${numRequirements}`);
+            removeButton.addEventListener("click", removeRequirement);
         };
+
+        function removeFilter(event) {
+            filterContainer = event.target.parentNode.parentNode.parentNode;
+            filterContainer.remove();
+        }
 
         function categoryChanged(event) {
             const category = event.target;
@@ -70,7 +84,6 @@ window.RequirementEditor = {
                                 <div id="filter_${numFilters}"  class="filter-content">
                                     <div class="requirement-row">
                                         <div class="filter-label-container">
-                                            <button type="button" class="deletebutton delete-filter" title="Delete filter"></button>    
                                             <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
                                         </div>
                                         <select id="filter_label_${numFilters}" class="filter_label"></select>
@@ -95,7 +108,6 @@ window.RequirementEditor = {
                     }
                     filterLabel.addEventListener("change", filterChanged);
                 });
-
             } else {
                 filterContainer.remove();
             }
@@ -112,7 +124,10 @@ window.RequirementEditor = {
                 `
                 <div id="filter_${numFilters}" class="filter-content">
                     <div class="requirement-row">
-                    <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
+                        <div class="filter-label-container">
+                        <button id="remove_filter_${numFilters}" type="button" class="deletebutton delete-filter" title="Remove filter"></button>
+                        <label for="filter_label_${numFilters}"><b>Select filter:</b></label>
+                        </div>
                     <select id="filter_label_${numFilters}" class="filter_label"></select>
                     </div>
                 </div>
@@ -126,6 +141,9 @@ window.RequirementEditor = {
                 filterLabel.innerHTML += `<option value=${key}>${value.display_name}</option>`;
             }
             filterLabel.addEventListener("change", filterChanged);
+
+            const removeButton = filterContainer.querySelector(`#remove_filter_${numFilters}`);
+            removeButton.addEventListener("click", removeFilter);
         };
 
         function filterChanged(event) {
