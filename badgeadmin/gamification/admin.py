@@ -115,9 +115,13 @@ class GamificationAdmin(admin.ModelAdmin):
             post_url = reverse("index", current_app=self.admin_site.name)
         return HttpResponseRedirect(post_url)
 
+from gamification.forms import BadgeForm
 class BadgeAdmin(GamificationAdmin):
     search_fields = ["badge_name", "badge_description"]
     ordering = ["badge_ordering"]
+    
+    def get_form(self, request, obj = ..., change = ..., **kwargs):
+        return BadgeForm
 
     def get_has_badge(self, obj):
         return obj.has_badge

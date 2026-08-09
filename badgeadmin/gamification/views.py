@@ -6,7 +6,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.apps import apps
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Sum, Case, When, Value, IntegerField, Q
+from django.db.models import Sum, Case, When, Value, IntegerField, Q, Count
 from django.core.exceptions import PermissionDenied
 from datetime import datetime, timedelta
 from gamification.apps import GamificationConfig
@@ -21,6 +21,8 @@ from django.utils.dateparse import parse_datetime
 from util import run_select_students, generate_timed_relative_url
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature, BadData
 from django.utils import timezone
+import json
+from django.http import JsonResponse
 
 
 app_name = GamificationConfig.name
@@ -49,6 +51,20 @@ def change(request, model_name, pk):
     admin_class = gamification_site._registry.get(model)
 
     return admin_class.change_view(request, pk)
+
+@login_required
+def get_model_objects(request, model_name):
+    try: 
+        model = apps.get_model(model_name)
+    except LookupError:
+        return JsonResponse({"error": f"Model {model_name} not found."}, status=404)
+    
+    if not request.user.has_perm(f"{model._meta.app_label}.view_{model._meta.model_name}"):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
+    objects = model.objects.all()
+    results = [{"id": obj.pk, "display_name": str(obj)} for obj in objects]
+    return JsonResponse({"results": results})
 
 @login_required
 def history(request, model_name, pk):
@@ -214,15 +230,78 @@ def register_donetask(request):
     mittuib.register_donetask(students, tasks)
     return redirect("gamification:changelist", "donetask")
 
+
+def get_students_who_meet_badge_requirement(requirements):
+    """
+    Takes the json requirement field from a badge as argument and returns all students who meet the badge's requirement.
+    """
+    result = []
+    for i, requirement in enumerate(requirements):
+        objs = apps.get_model(requirement["model"]).objects
+        objs_students = objs.values(requirement["student_field"])
+
+        objs_treated = objs_students
+
+        for s in requirement["sum"]:
+            objs_treated = objs_treated.annotate(**{s["name"]: Sum(s["field"])})
+        
+        for c in requirement["count"]:
+            objs_treated = objs_treated.annotate(**{c["name"]: Count(c["field"])})
+
+        for o in requirement["order_by"]:
+            objs_treated.order_by(f"{o}")
+        
+        for filter in requirement["filters"]:
+            print(filter)
+            variable = filter["field"]
+            condition = filter["condition"]
+            values = condition["values"]
+            
+            if condition["type"] == "object":
+                model = apps.get_model(condition["keyword"])
+
+                id = int(values[0])
+                obj = model.objects.filter(pk=id).first()
+                objs_treated = objs_treated.filter(**{variable: obj})
+            else:
+                if condition["type"] == "number":
+                    for index in range(len(values)):
+                        values[index] = (int(values[index]))
+                if len(values) < 2:
+                    values = values[0]
+                else:
+                    values = tuple(condition["values"])
+                
+                objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
+
+        #  TODO: Implement a limitation field in the badge requirement editor
+        # if requirement["limit"]:
+        #     objs_treated = objs_treated[:requirement["limit"]]
+        temp_res = objs_treated.values_list("student_id")
+        if i == 0:
+            result = temp_res
+        else:
+            result = list(set(result).intersection(set(temp_res)))
+
+    return result
+
+
 def register_hasbadge(request):
     badges = Badge.objects.all()
 
     for badge in badges:
-        students = run_select_students(command=badge.badge_req_code)
+        try:
+            students = get_students_who_meet_badge_requirement(badge.badge_requirement)
+            for student in students:
+                student = Student.objects.get(id=student[0])
+                HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
+        except KeyError as e:
+            print(f"[KeyError] The badge {badge.badge_name} (pk={badge.pk}) is missing a field in the requirement code: {e}")
+            continue
+        except Exception as e:
+            print(f"The badge {badge.badge_name} (pk={badge.pk}) produced the following error: {e}")
 
-        for student in students:
-            student = Student.objects.get(id=student[0])
-            HasBadge.objects.get_or_create(student=student, badge=badge, defaults={"timestamp": timezone.now()})
+        
 
     return redirect("gamification:changelist", "hasbadge")
 

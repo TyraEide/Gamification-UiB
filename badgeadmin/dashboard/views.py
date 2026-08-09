@@ -34,8 +34,8 @@ def index(request):
     }
     
     #---------- STUDENT DASHBOARD ---------------
-    student = Student.objects.filter(user=user).first()
-    if (student):
+    if (user.groups.filter(name="Student").exists()):
+        student = Student.objects.filter(user=user).first()
         #---------- NON-REGISTERED STUDENT ---------------
         if (Setting.objects.get(name="discord").on and not student.student_discord_id):
             return redirect("verification")
