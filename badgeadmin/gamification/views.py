@@ -272,7 +272,7 @@ def get_students_who_meet_badge_requirement(requirements):
                 else:
                     values = tuple(condition["values"])
                 
-                objs_treated = objs_treated.filter(**{f"{variable}__{condition["keyword"]}": values})
+                objs_treated = objs_treated.filter(**{f"{variable}__{condition['keyword']}": values})
 
         #  TODO: Implement a limitation field in the badge requirement editor
         # if requirement["limit"]:
